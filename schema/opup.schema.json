@@ -1,0 +1,959 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://popboll.com/sdk/schema/opup.schema.json",
+  "title": "Opup (opups 2, draft for 0.4.3)",
+  "description": "An opup record as popboll.com and the hub keep it and return it to its sender (OPUPS.md §4). The send body is #/$defs/send. Rules a schema can't say are bollardeck.opups.problems()'s.",
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "type",
+    "sender",
+    "to",
+    "notice",
+    "respoptions",
+    "urgency",
+    "ttl_s",
+    "created_ms",
+    "expires_ms",
+    "state",
+    "content_hash",
+    "need"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "$ref": "#/$defs/v"
+    },
+    "type": {
+      "$ref": "#/$defs/type"
+    },
+    "notice": {
+      "$ref": "#/$defs/record_notice"
+    },
+    "details": {
+      "$ref": "#/$defs/details"
+    },
+    "facts": {
+      "$ref": "#/$defs/facts"
+    },
+    "subject": {
+      "$ref": "#/$defs/subject"
+    },
+    "respoptions": {
+      "$ref": "#/$defs/respoptions"
+    },
+    "urgency": {
+      "$ref": "#/$defs/urgency"
+    },
+    "ttl_s": {
+      "$ref": "#/$defs/ttl_s"
+    },
+    "dedupe_key": {
+      "$ref": "#/$defs/dedupe_key"
+    },
+    "locale": {
+      "$ref": "#/$defs/locale"
+    },
+    "to": {
+      "$ref": "#/$defs/to_sub"
+    },
+    "clickthru_url": {
+      "$ref": "#/$defs/https_url"
+    },
+    "callback_url": {
+      "$ref": "#/$defs/https_url"
+    },
+    "min_assurance": {
+      "$ref": "#/$defs/level"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/record_item"
+      }
+    },
+    "id": {
+      "$ref": "#/$defs/opup_id"
+    },
+    "sender": {
+      "$ref": "#/$defs/sender"
+    },
+    "created_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expires_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "state": {
+      "$ref": "#/$defs/state"
+    },
+    "reason": {
+      "$ref": "#/$defs/reason"
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "subject_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "need": {
+      "$ref": "#/$defs/level"
+    },
+    "answer": {
+      "$ref": "opup-answer.schema.json#/$defs/answer"
+    },
+    "assurance": {
+      "$ref": "#/$defs/level"
+    },
+    "receipts": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/jws"
+      }
+    },
+    "link_requested": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "request"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "respoptions"
+        ],
+        "properties": {
+          "respoptions": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "choice",
+                  "scale",
+                  "approve"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "request"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "respoptions": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "ack",
+                  "none"
+                ]
+              }
+            }
+          },
+          "ttl_s": {
+            "maximum": 86400
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "items"
+              ]
+            },
+            {
+              "required": [
+                "min_assurance"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "declined",
+              "expired"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "const": "answered"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "answer",
+          "assurance"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "subject"
+        ]
+      },
+      "then": {
+        "required": [
+          "subject_hash"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "items",
+          "respoptions"
+        ],
+        "properties": {
+          "respoptions": {
+            "properties": {
+              "kind": {
+                "const": "approve"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "items": {
+            "items": {
+              "required": [
+                "subject",
+                "subject_hash"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "v": {
+      "type": "integer",
+      "const": 1
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "notice",
+        "request"
+      ],
+      "default": "notice"
+    },
+    "to_handle": {
+      "type": "object",
+      "required": [
+        "handle"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "handle": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0020\\u007f@/]{3,24}$"
+        }
+      },
+      "description": "Only on a send by a person (kind `person`): the recipient's handle (server/app.py sanitize_screenname makes handles). Agents and apps never name one."
+    },
+    "to_sub": {
+      "type": "object",
+      "required": [
+        "sub"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sub": {
+          "$ref": "#/$defs/sub"
+        }
+      }
+    },
+    "sub": {
+      "type": "string",
+      "pattern": "^[A-Z2-7]{20}$",
+      "description": "The person's pairwise subject for one sender (OPUPS.md §3.5)."
+    },
+    "notice": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001f\\u007f]{1,60}$"
+        },
+        "body": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f]{0,280}$"
+        },
+        "image_url": {
+          "type": "string",
+          "allOf": [
+            {
+              "pattern": "^.{9,512}$"
+            },
+            {
+              "pattern": "^https://[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+(:443)?(/[^\\u0000-\\u0020\\u007f]*)?$"
+            },
+            {
+              "not": {
+                "pattern": "^https://([^/:]*\\.)?[0-9]+(:443)?(/|$)"
+              }
+            }
+          ],
+          "description": "https on port 443, a host name with no userinfo, at most 512 characters; not a host whose last label is all digits (an IPv4 literal in any spelling); 2+ labels, none empty, no trailing dot. The server parses the host strictly as well (OPUPS.md §11.4)."
+        },
+        "image_alt": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001f\\u007f]{1,120}$"
+        }
+      },
+      "if": {
+        "required": [
+          "image_url"
+        ]
+      },
+      "then": {
+        "required": [
+          "image_alt"
+        ]
+      },
+      "description": "body: at most 2 newlines (problems()). No URL-like run in any text (problems())."
+    },
+    "record_notice": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001f\\u007f]{1,60}$"
+        },
+        "body": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f]{0,280}$"
+        },
+        "image_url": {
+          "type": "string",
+          "allOf": [
+            {
+              "pattern": "^.{9,512}$"
+            },
+            {
+              "pattern": "^https://[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+(:443)?(/[^\\u0000-\\u0020\\u007f]*)?$"
+            },
+            {
+              "not": {
+                "pattern": "^https://([^/:]*\\.)?[0-9]+(:443)?(/|$)"
+              }
+            }
+          ],
+          "description": "https on port 443, a host name with no userinfo, at most 512 characters; not a host whose last label is all digits (an IPv4 literal in any spelling); 2+ labels, none empty, no trailing dot. The server parses the host strictly as well (OPUPS.md §11.4)."
+        },
+        "image_alt": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001f\\u007f]{1,120}$"
+        },
+        "image_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "description": "image_sha256 (server): the re-encoded PNG the person was shown; absent when the fetch failed."
+    },
+    "details": {
+      "type": "string",
+      "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f]{0,16000}$",
+      "description": "Long plain text, at most 400 lines (problems())."
+    },
+    "fact": {
+      "type": "object",
+      "required": [
+        "label",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001f\\u007f]{1,24}$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001f\\u007f]{1,120}$"
+        }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/fact"
+      }
+    },
+    "subject": {
+      "type": "object",
+      "description": "What is being decided, for the sender's machine (OPUPS.md §6.3). Checked by the server and problems(): keys match ^[A-Za-z0-9_.:-]{1,64}$, numbers are integers within ±(2^53 − 1), no lone surrogates, depth ≤ 8, ≤ 4 KiB canonical."
+    },
+    "option": {
+      "type": "object",
+      "required": [
+        "id",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]{1,32}$"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001f\\u007f]{1,24}$"
+        }
+      }
+    },
+    "respoptions": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "ack"
+            },
+            "label": {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u001f\\u007f]{1,16}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "none"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "options"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "choice"
+            },
+            "options": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 6,
+              "items": {
+                "$ref": "#/$defs/option"
+              }
+            },
+            "multi": {
+              "type": "boolean",
+              "default": false
+            },
+            "min_picks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "max_picks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "min",
+            "max"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "scale"
+            },
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "labels": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "min": {
+                  "type": "string",
+                  "pattern": "^[^\\u0000-\\u001f\\u007f]{1,20}$"
+                },
+                "max": {
+                  "type": "string",
+                  "pattern": "^[^\\u0000-\\u001f\\u007f]{1,20}$"
+                }
+              }
+            },
+            "start": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "approve"
+            },
+            "go_label": {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u001f\\u007f]{1,16}$"
+            },
+            "hold_label": {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u001f\\u007f]{1,16}$"
+            }
+          }
+        }
+      ],
+      "description": "OPUPS.md §4.2. problems() adds: unique option ids; min_picks ≤ max_picks ≤ options, only with multi; max > min and (max − min) / step + 1 is 2 to 11; start on the scale."
+    },
+    "send_item": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001f\\u007f]{1,60}$"
+        },
+        "body": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f]{0,140}$"
+        },
+        "facts": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/fact"
+          }
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        }
+      }
+    },
+    "record_item": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001f\\u007f]{1,60}$"
+        },
+        "body": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f]{0,140}$"
+        },
+        "facts": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/fact"
+          }
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
+        "subject_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "urgency": {
+      "type": "string",
+      "enum": [
+        "low",
+        "normal",
+        "high"
+      ],
+      "default": "normal"
+    },
+    "level": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,31}$",
+      "description": "An assurance level name (OPUPS.md §7). Known in 0.4.3, in rank order: tap (10), device (20), passkey (30), security_key (40). The list is open: a level a reader doesn't know ranks below every minimum.",
+      "examples": [
+        "tap",
+        "device",
+        "passkey",
+        "security_key"
+      ]
+    },
+    "ttl_s": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 604800,
+      "description": "Notices ≤ 86,400 (default 900). Requests: agents and people ≤ 604,800, other senders ≤ 86,400 (the server checks the sender's kind); default 3,600 (OPUPS.md §4.4)."
+    },
+    "dedupe_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{1,64}$"
+    },
+    "locale": {
+      "type": "string",
+      "allOf": [
+        {
+          "pattern": "^.{2,35}$"
+        },
+        {
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+        }
+      ]
+    },
+    "https_url": {
+      "type": "string",
+      "allOf": [
+        {
+          "pattern": "^.{9,512}$"
+        },
+        {
+          "pattern": "^https://[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+(:443)?(/[^\\u0000-\\u0020\\u007f]*)?$"
+        },
+        {
+          "not": {
+            "pattern": "^https://([^/:]*\\.)?[0-9]+(:443)?(/|$)"
+          }
+        }
+      ],
+      "description": "https on port 443, a host name with no userinfo, at most 512 characters; not a host whose last label is all digits (an IPv4 literal in any spelling); 2+ labels, none empty, no trailing dot. The server parses the host strictly as well (OPUPS.md §11.4)."
+    },
+    "opup_id": {
+      "type": "string",
+      "pattern": "^opup_[0-9a-f]{16}$"
+    },
+    "sender_id": {
+      "type": "string",
+      "pattern": "^([a-z0-9][a-z0-9-]{2,31}|ak_[0-9a-f]{16}|ps_[0-9a-f]{16}|local:[a-z0-9][a-z0-9._/-]{0,63}|popboll)$",
+      "description": "app: ^[a-z0-9][a-z0-9-]{2,31}$; agent: ak_ + 16 hex; person: ps_ + 16 hex; local: + name; popboll (OPUPS.md §3)."
+    },
+    "sender_kind": {
+      "type": "string",
+      "enum": [
+        "agent",
+        "person",
+        "app",
+        "local",
+        "popboll"
+      ]
+    },
+    "sender": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/sender_kind"
+        },
+        "id": {
+          "$ref": "#/$defs/sender_id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001f\\u007f]{1,40}$"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "new": {
+          "type": "boolean",
+          "description": "an agent linked through the device grant less than 24 h ago"
+        }
+      }
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "shown",
+        "answered",
+        "dismissed",
+        "expired",
+        "cancelled",
+        "declined"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "user_settings",
+        "unavailable",
+        "rate_limited",
+        "revoked"
+      ]
+    },
+    "jws": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$",
+      "description": "A compact JWS: a decision/1 receipt (decision.schema.json)."
+    },
+    "send": {
+      "type": "object",
+      "required": [
+        "v",
+        "notice"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "type": {
+          "$ref": "#/$defs/type"
+        },
+        "notice": {
+          "$ref": "#/$defs/notice"
+        },
+        "details": {
+          "$ref": "#/$defs/details"
+        },
+        "facts": {
+          "$ref": "#/$defs/facts"
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
+        "respoptions": {
+          "$ref": "#/$defs/respoptions"
+        },
+        "urgency": {
+          "$ref": "#/$defs/urgency"
+        },
+        "ttl_s": {
+          "$ref": "#/$defs/ttl_s"
+        },
+        "dedupe_key": {
+          "$ref": "#/$defs/dedupe_key"
+        },
+        "locale": {
+          "$ref": "#/$defs/locale"
+        },
+        "to": {
+          "$ref": "#/$defs/to_handle"
+        },
+        "clickthru_url": {
+          "$ref": "#/$defs/https_url"
+        },
+        "callback_url": {
+          "$ref": "#/$defs/https_url"
+        },
+        "min_assurance": {
+          "$ref": "#/$defs/level"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/send_item"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "request"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "respoptions"
+            ],
+            "properties": {
+              "respoptions": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "choice",
+                      "scale",
+                      "approve"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "request"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "respoptions": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ack",
+                      "none"
+                    ]
+                  }
+                }
+              },
+              "ttl_s": {
+                "maximum": 86400
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "items"
+                  ]
+                },
+                {
+                  "required": [
+                    "min_assurance"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "items",
+              "respoptions"
+            ],
+            "properties": {
+              "respoptions": {
+                "properties": {
+                  "kind": {
+                    "const": "approve"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "items": {
+                  "required": [
+                    "subject"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "What a sender POSTs to /api/opups (OPUPS.md §4). A server member here is refused."
+    }
+  }
+}

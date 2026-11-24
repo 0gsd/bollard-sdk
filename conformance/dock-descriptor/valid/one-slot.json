@@ -1,13 +1,12 @@
 {
-  "v": 1,
+  "v": 2,
   "class": "speaker",
-  "model": "BOLL-A",
-  "serial": "BA0001",
+  "model": "SPK-1",
+  "serial": "SP0001",
   "fw": "0.1.0",
   "slots": [
     {
       "index": 0,
-      "role": "primary",
       "occupied": true,
       "pd": {
         "volts": [

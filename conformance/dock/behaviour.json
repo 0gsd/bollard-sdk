@@ -1,0 +1,4025 @@
+{
+ "version": 1,
+ "about": "Behaviour vectors for bollardeck.device.dock (Python) and bollardeck.dock (JavaScript). apply: apply(desc, msg) gives want. peer: peer_may_have_changed(msg) (JS peerMayHaveChanged) gives want. active: is_active(desc) and other(desc) (JS isActive, other) give want. lines: parse_line(line) gives want, null for a line that is not a message. art: suggest_art(w, h, scale) gives want, null where the functions refuse (Python raises ValueError, JavaScript a RangeError). Every document is made up.",
+ "apply": [
+  {
+   "name": "hello-from-nothing",
+   "desc": null,
+   "msg": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    },
+    "t": "hello"
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "A hello is the whole descriptor, without t."
+  },
+  {
+   "name": "hello-replaces-everything",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "OLD",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    },
+    "t": "hello"
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "A new hello says everything again."
+  },
+  {
+   "name": "swap-replaces-the-slot",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "swap",
+    "by": "lamp",
+    "slot": {
+     "index": 1,
+     "active": true,
+     "other": "unknown"
+    }
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": true,
+     "other": "unknown"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "The screen came to this cart."
+  },
+  {
+   "name": "swap-to-a-lone-cart",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "swap",
+    "by": "forced",
+    "slot": {
+     "index": 1,
+     "active": true,
+     "other": "empty"
+    }
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": true,
+     "other": "empty"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "The other cart left with the screen."
+  },
+  {
+   "name": "link-replaces-link-and-slot",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "link",
+    "link": {
+     "via": "bridge",
+     "up": false
+    },
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown"
+    }
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": false
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "The other cart closed its port."
+  },
+  {
+   "name": "display-replaces-display",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "display",
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": false
+    }
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": false
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "Only the display changes."
+  },
+  {
+   "name": "knob-changes-nothing",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "knob",
+    "knob": "volume",
+    "delta": 3
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "A knob turn is an event, not state."
+  },
+  {
+   "name": "key-changes-nothing",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "key",
+    "i": 1,
+    "down": 0,
+    "hold_ms": 120,
+    "t_ms": null
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "A button press is not a dock message."
+  },
+  {
+   "name": "cart-message-changes-nothing",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "colour",
+    "rgb": "#1e90ff"
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "A dock never sends colour."
+  },
+  {
+   "name": "hello-claiming-one-person-refused",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "same_person"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    },
+    "t": "hello"
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "A dock cannot know who owns a cart: the whole hello is refused."
+  },
+  {
+   "name": "link-claiming-one-person-refused",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "link",
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "same_person"
+    }
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "Nor in a link message."
+  },
+  {
+   "name": "swap-claiming-another-person-refused",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "swap",
+    "by": "lamp",
+    "slot": {
+     "index": 1,
+     "active": true,
+     "other": "other_person"
+    }
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "Nor in a swap."
+  },
+  {
+   "name": "swap-to-another-slot-refused",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "swap",
+    "by": "lamp",
+    "slot": {
+     "index": 0,
+     "active": true,
+     "other": "unknown"
+    }
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "A cart changes slots only by leaving, which closes its port."
+  },
+  {
+   "name": "swap-in-a-one-slot-dock-refused",
+   "desc": {
+    "v": 2,
+    "class": "speaker"
+   },
+   "msg": {
+    "t": "swap",
+    "by": "lamp",
+    "slot": {
+     "index": 0,
+     "active": true,
+     "other": "empty"
+    }
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker"
+   },
+   "why": "A dock that gave no slot has nothing to swap."
+  },
+  {
+   "name": "link-up-to-nobody-refused",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "link",
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "empty"
+    }
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "A link that is up has a cart at its other end."
+  },
+  {
+   "name": "swap-soon-changes-nothing",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "swap_soon",
+    "by": "lamp",
+    "wait_ms": 1500
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "A warning is an event: the screen has not moved yet."
+  },
+  {
+   "name": "other-colour-set",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "other_colour",
+    "rgb": "#1e90ff"
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#1e90ff"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "The other cart said its colour."
+  },
+  {
+   "name": "other-colour-gone",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "other_colour",
+    "rgb": null
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "The other cart's colour is not known any more."
+  },
+  {
+   "name": "other-colour-with-no-one-there",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": true,
+     "other": "empty"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": {
+    "t": "other_colour",
+    "rgb": "#1e90ff"
+   },
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": true,
+     "other": "empty"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "No cart in the other slot, no colour."
+  },
+  {
+   "name": "swap-before-hello",
+   "desc": null,
+   "msg": {
+    "t": "swap",
+    "by": "lamp",
+    "slot": {
+     "index": 0,
+     "active": true,
+     "other": "unknown"
+    }
+   },
+   "want": null,
+   "why": "Nothing to apply it to until the dock has described itself."
+  },
+  {
+   "name": "swap-on-plain",
+   "desc": {
+    "v": 2,
+    "class": "plain"
+   },
+   "msg": {
+    "t": "swap",
+    "by": "lamp",
+    "slot": {
+     "index": 0,
+     "active": true,
+     "other": "unknown"
+    }
+   },
+   "want": {
+    "v": 2,
+    "class": "plain"
+   },
+   "why": "A hub that sent no descriptor has no slots."
+  },
+  {
+   "name": "not-an-object",
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "msg": [
+    1,
+    2
+   ],
+   "want": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "why": "Only a message object is applied."
+  }
+ ],
+ "peer": [
+  {
+   "msg": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    },
+    "t": "hello"
+   },
+   "want": true,
+   "why": "A hello: the port was opened again, and anything may have changed."
+  },
+  {
+   "msg": {
+    "t": "link",
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "slot": {
+     "index": 0,
+     "active": true,
+     "other": "unknown"
+    }
+   },
+   "want": true,
+   "why": "A link message: a cart came, went, or opened or closed its port."
+  },
+  {
+   "msg": {
+    "t": "link"
+   },
+   "want": true,
+   "why": "Even a link message that is not valid."
+  },
+  {
+   "msg": {
+    "t": "swap",
+    "by": "lamp",
+    "slot": {
+     "index": 0,
+     "active": false,
+     "other": "unknown"
+    }
+   },
+   "want": false,
+   "why": "A swap moves the screen, not the carts."
+  },
+  {
+   "msg": {
+    "t": "display",
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": false
+    }
+   },
+   "want": false,
+   "why": "The screen changed, not the carts."
+  },
+  {
+   "msg": {
+    "t": "swap_soon",
+    "by": "lamp",
+    "wait_ms": 1500
+   },
+   "want": false,
+   "why": "A warning before a swap: the carts stay."
+  },
+  {
+   "msg": {
+    "t": "other_colour",
+    "rgb": "#1e90ff"
+   },
+   "want": false,
+   "why": "A colour, not another cart."
+  },
+  {
+   "msg": {
+    "t": "knob",
+    "knob": "volume",
+    "delta": 1
+   },
+   "want": false,
+   "why": "A knob turn."
+  },
+  {
+   "msg": "1 120 5000",
+   "want": false,
+   "why": "A line that has not been parsed is not a message."
+  }
+ ],
+ "active": [
+  {
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 1,
+     "active": false,
+     "other": "unknown",
+     "other_colour": "#ff8800"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "want": {
+    "active": false,
+    "other": "unknown"
+   },
+   "why": "The pairtree vector is the cart that is not shown, with a cart beside it."
+  },
+  {
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 0,
+     "active": true,
+     "other": "empty"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "want": {
+    "active": true,
+    "other": "empty"
+   },
+   "why": "Alone and shown."
+  },
+  {
+   "desc": {
+    "v": 2,
+    "class": "speaker"
+   },
+   "want": {
+    "active": true,
+    "other": "empty"
+   },
+   "why": "A dock that gives no slot: one cart, nothing to share."
+  },
+  {
+   "desc": {
+    "v": 2,
+    "class": "plain"
+   },
+   "want": {
+    "active": true,
+    "other": "empty"
+   },
+   "why": "A hub or screen with no descriptor shows the cart."
+  },
+  {
+   "desc": {
+    "v": 2,
+    "class": "none"
+   },
+   "want": {
+    "active": false,
+    "other": "empty"
+   },
+   "why": "Nothing on the Bollport: nothing shows it."
+  },
+  {
+   "desc": null,
+   "want": {
+    "active": false,
+    "other": "empty"
+   },
+   "why": "No descriptor at all."
+  },
+  {
+   "desc": {
+    "v": 2,
+    "class": "speaker",
+    "model": "PAIRTREE-A",
+    "serial": "PT0001",
+    "fw": "0.1.0",
+    "slots": [
+     {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     },
+     {
+      "index": 1,
+      "occupied": true,
+      "pd": {
+       "volts": [
+        5,
+        9,
+        15
+       ],
+       "amps": 3
+      }
+     }
+    ],
+    "slot": {
+     "index": 0,
+     "active": "yes",
+     "other": "unknown"
+    },
+    "display": {
+     "w": 1024,
+     "h": 600,
+     "touch": true,
+     "on": true
+    },
+    "link": {
+     "via": "bridge",
+     "up": true
+    },
+    "knobs": [
+     "volume"
+    ],
+    "swap": [
+     "lamp",
+     "request",
+     "forced"
+    ],
+    "charge_w": 5,
+    "inputs": [
+     "buttons",
+     "encoder"
+    ],
+    "lights": {
+     "count": 2,
+     "layout": "slot-lamps"
+    },
+    "audio": {
+     "device": "usb-audio",
+     "outputs": [
+      "speaker",
+      "phones"
+     ]
+    }
+   },
+   "want": {
+    "active": false,
+    "other": "unknown"
+   },
+   "why": "Only true is active."
+  }
+ ],
+ "lines": [
+  {
+   "line": "{\"t\":\"knob\",\"knob\":\"volume\",\"delta\":-2}\n",
+   "want": {
+    "t": "knob",
+    "knob": "volume",
+    "delta": -2
+   },
+   "why": "A JSON line, newline and all."
+  },
+  {
+   "line": "  {\"t\":\"swap_request\"}\r\n",
+   "want": {
+    "t": "swap_request"
+   },
+   "why": "Spaces, CR and LF around a line are not part of it."
+  },
+  {
+   "line": "{\"t\":\"teleport\"}",
+   "want": {
+    "t": "teleport"
+   },
+   "why": "An unknown t still parses: checking is message_problems's job."
+  },
+  {
+   "line": "{\"t\":\"knob\",\"knob\":\"volume\",\"delta\":NaN}",
+   "want": null,
+   "why": "NaN is not JSON."
+  },
+  {
+   "line": "{\"t\":\"knob\",\"t\":\"swap_request\"}",
+   "want": {
+    "t": "swap_request"
+   },
+   "why": "A repeated member: the last one counts, as JSON readers do."
+  },
+  {
+   "line": "1 120 5000",
+   "want": {
+    "t": "key",
+    "i": 1,
+    "down": 0,
+    "hold_ms": 120,
+    "t_ms": 5000
+   },
+   "why": "A complete press, as the hal reads it."
+  },
+  {
+   "line": "2 0120",
+   "want": {
+    "t": "key",
+    "i": 2,
+    "down": 0,
+    "hold_ms": 120,
+    "t_ms": null
+   },
+   "why": "Leading zeros are digits too."
+  },
+  {
+   "line": "3 down 4880",
+   "want": {
+    "t": "key",
+    "i": 3,
+    "down": 1,
+    "t_ms": 4880
+   },
+   "why": "A press beginning."
+  },
+  {
+   "line": "2 down",
+   "want": {
+    "t": "key",
+    "i": 2,
+    "down": 1,
+    "t_ms": null
+   },
+   "why": "A press beginning with no time."
+  },
+  {
+   "line": "1\t120",
+   "want": {
+    "t": "key",
+    "i": 1,
+    "down": 0,
+    "hold_ms": 120,
+    "t_ms": null
+   },
+   "why": "A tab between the words."
+  },
+  {
+   "line": "3 DOWN",
+   "want": null,
+   "why": "The word down is lower case."
+  },
+  {
+   "line": "4 120",
+   "want": null,
+   "why": "There are three buttons."
+  },
+  {
+   "line": "1 -5",
+   "want": null,
+   "why": "A hold is not negative."
+  },
+  {
+   "line": "1 1_000",
+   "want": null,
+   "why": "Digits only."
+  },
+  {
+   "line": "1 ١٢٠",
+   "want": null,
+   "why": "ASCII digits only."
+  },
+  {
+   "line": "1 120 5000 9",
+   "want": null,
+   "why": "Nothing after the release time."
+  },
+  {
+   "line": "1 1234567890123456",
+   "want": null,
+   "why": "At most fifteen digits."
+  },
+  {
+   "line": " 1 120",
+   "want": null,
+   "why": "Only spaces, tabs, CR and LF are trimmed."
+  },
+  {
+   "line": "﻿{\"t\":\"x\"}",
+   "want": null,
+   "why": "A byte order mark is a character: the line does not start with {."
+  },
+  {
+   "line": "{\"t\":\"x\",\"a\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+   "want": null,
+   "why": "64 arrays inside the object: 65 deep in all."
+  },
+  {
+   "line": "{\"t\":\"x\",\"a\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+   "want": {
+    "t": "x",
+    "a": [
+     [
+      [
+       [
+        [
+         [
+          [
+           [
+            [
+             [
+              [
+               [
+                [
+                 [
+                  [
+                   [
+                    [
+                     [
+                      [
+                       [
+                        [
+                         [
+                          [
+                           [
+                            [
+                             [
+                              [
+                               [
+                                [
+                                 [
+                                  [
+                                   [
+                                    [
+                                     [
+                                      [
+                                       [
+                                        [
+                                         [
+                                          [
+                                           [
+                                            [
+                                             [
+                                              [
+                                               [
+                                                [
+                                                 [
+                                                  [
+                                                   [
+                                                    [
+                                                     [
+                                                      [
+                                                       [
+                                                        [
+                                                         [
+                                                          [
+                                                           [
+                                                            [
+                                                             [
+                                                              [
+                                                               [
+                                                                [
+                                                                 [
+                                                                  []
+                                                                 ]
+                                                                ]
+                                                               ]
+                                                              ]
+                                                             ]
+                                                            ]
+                                                           ]
+                                                          ]
+                                                         ]
+                                                        ]
+                                                       ]
+                                                      ]
+                                                     ]
+                                                    ]
+                                                   ]
+                                                  ]
+                                                 ]
+                                                ]
+                                               ]
+                                              ]
+                                             ]
+                                            ]
+                                           ]
+                                          ]
+                                         ]
+                                        ]
+                                       ]
+                                      ]
+                                     ]
+                                    ]
+                                   ]
+                                  ]
+                                 ]
+                                ]
+                               ]
+                              ]
+                             ]
+                            ]
+                           ]
+                          ]
+                         ]
+                        ]
+                       ]
+                      ]
+                     ]
+                    ]
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   },
+   "why": "64 deep in all, the most a line may be."
+  },
+  {
+   "line": "{\"t\":\"x\",\"s\":\"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[\"}",
+   "want": {
+    "t": "x",
+    "s": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
+   },
+   "why": "Brackets inside a string do not count."
+  },
+  {
+   "line": "{\"t\":\"x\",\"a\":9007199254740991}",
+   "want": {
+    "t": "x",
+    "a": 9007199254740991
+   },
+   "why": "The largest whole number every reader holds exactly."
+  },
+  {
+   "line": "{\"t\":\"x\",\"a\":-9007199254740992}",
+   "want": null,
+   "why": "One beyond it, negative."
+  },
+  {
+   "line": "{\"t\":\"x\",\"a\":99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999}",
+   "want": null,
+   "why": "Far beyond it: some readers refuse the digits, all refuse the number."
+  },
+  {
+   "line": "{\"t\":\"x\",\"a\":1e999}",
+   "want": null,
+   "why": "Not a finite number."
+  },
+  {
+   "line": "{\"t\":\"x\",\"a\":1e300}",
+   "want": null,
+   "why": "Finite, but a whole number beyond what every reader holds exactly."
+  },
+  {
+   "line": "{\"t\":\"x\",\"a\":2.5}",
+   "want": {
+    "t": "x",
+    "a": 2.5
+   },
+   "why": "A fraction is fine."
+  },
+  {
+   "line": "",
+   "want": null,
+   "why": "A blank line."
+  },
+  {
+   "line": "[1,2]",
+   "want": null,
+   "why": "Not an object."
+  },
+  {
+   "line": "{\"knob\":\"volume\"}",
+   "want": null,
+   "why": "No t."
+  },
+  {
+   "line": "{\"t\":7}",
+   "want": null,
+   "why": "t is a string."
+  },
+  {
+   "line": "{\"t\":\"knob\"",
+   "want": null,
+   "why": "Not JSON."
+  }
+ ],
+ "art": [
+  {
+   "w": 1024,
+   "h": 600,
+   "scale": null,
+   "want": {
+    "x": 62,
+    "y": 0,
+    "scale": 6
+   },
+   "why": "The Pairtree's panel: 6x fills its height."
+  },
+  {
+   "w": 1024,
+   "h": 600,
+   "scale": 5,
+   "want": {
+    "x": 137,
+    "y": 50,
+    "scale": 5
+   },
+   "why": "5x leaves bands for the sender line and the button legend."
+  },
+  {
+   "w": 1920,
+   "h": 1080,
+   "scale": null,
+   "want": {
+    "x": 210,
+    "y": 40,
+    "scale": 10
+   },
+   "why": "1080p: 10x."
+  },
+  {
+   "w": 800,
+   "h": 480,
+   "scale": null,
+   "want": {
+    "x": 100,
+    "y": 40,
+    "scale": 4
+   },
+   "why": "The old 5-inch panel: 4x."
+  },
+  {
+   "w": 720,
+   "h": 480,
+   "scale": 4,
+   "want": {
+    "x": 60,
+    "y": 40,
+    "scale": 4
+   },
+   "why": "A masked 720 x 480 window at 4x."
+  },
+  {
+   "w": 1024,
+   "h": 600,
+   "scale": 7,
+   "want": null,
+   "why": "7x does not fit."
+  },
+  {
+   "w": 100,
+   "h": 600,
+   "scale": null,
+   "want": null,
+   "why": "Narrower than the art at 1x."
+  }
+ ]
+}

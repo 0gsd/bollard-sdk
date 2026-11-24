@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://popboll.com/sdk/schema/decision.schema.json",
+  "title": "decision/1 receipt claims (opups 2, draft for 0.4.3)",
+  "description": "The payload of a decision receipt: a compact JWS signed by popboll.com with an Ed25519 key, header #/$defs/header (OPUPS.md §9). Never carries the device, the authenticator, the credential, the uid or the email. #/$defs/keyset is /.well-known/opups-keys.json.",
+  "type": "object",
+  "required": [
+    "iss",
+    "aud",
+    "sub",
+    "jti",
+    "iat",
+    "ver",
+    "opup",
+    "sender_kind",
+    "assurance",
+    "content_hash"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "iss": {
+      "const": "https://popboll.com"
+    },
+    "aud": {
+      "$ref": "opup.schema.json#/$defs/sender_id"
+    },
+    "sub": {
+      "$ref": "opup.schema.json#/$defs/sub"
+    },
+    "jti": {
+      "type": "string",
+      "pattern": "^rcpt_[0-9a-f]{20}$"
+    },
+    "iat": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ver": {
+      "type": "integer",
+      "const": 1
+    },
+    "opup": {
+      "$ref": "opup.schema.json#/$defs/opup_id"
+    },
+    "sender_kind": {
+      "$ref": "opup.schema.json#/$defs/sender_kind"
+    },
+    "assurance": {
+      "$ref": "opup.schema.json#/$defs/level"
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "subject_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "answer": {
+      "$ref": "opup-answer.schema.json#/$defs/answer"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": [
+          "i",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "i": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 49
+          },
+          "subject_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "value": {
+            "$ref": "opup-answer.schema.json#/$defs/item_value"
+          }
+        }
+      }
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "answer"
+      ]
+    },
+    {
+      "required": [
+        "items"
+      ]
+    }
+  ],
+  "not": {
+    "required": [
+      "answer",
+      "items"
+    ]
+  },
+  "$defs": {
+    "header": {
+      "type": "object",
+      "required": [
+        "alg",
+        "kid",
+        "typ"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alg": {
+          "const": "Ed25519"
+        },
+        "kid": {
+          "type": "string",
+          "pattern": "^opr-[0-9]{8}$"
+        },
+        "typ": {
+          "const": "opups-decision+jwt"
+        }
+      },
+      "description": "alg Ed25519 is RFC 9864's fully-specified algorithm (EdDSA is deprecated there)."
+    },
+    "key": {
+      "type": "object",
+      "required": [
+        "kty",
+        "crv",
+        "x",
+        "kid",
+        "alg",
+        "use",
+        "opups_use"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kty": {
+          "const": "OKP"
+        },
+        "crv": {
+          "const": "Ed25519"
+        },
+        "x": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "kid": {
+          "type": "string",
+          "pattern": "^op[rh]-[0-9]{8}$"
+        },
+        "alg": {
+          "const": "Ed25519"
+        },
+        "use": {
+          "const": "sig"
+        },
+        "opups_use": {
+          "type": "string",
+          "enum": [
+            "receipt",
+            "webhook"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "opups_use": {
+                "const": "receipt"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "kid": {
+                "pattern": "^opr-"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "opups_use": {
+                "const": "webhook"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "kid": {
+                "pattern": "^oph-"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "keyset": {
+      "type": "object",
+      "required": [
+        "keys"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/key"
+          }
+        }
+      }
+    }
+  }
+}

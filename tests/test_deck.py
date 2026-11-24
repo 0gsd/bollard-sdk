@@ -243,17 +243,29 @@ class TrustAndLimits(unittest.TestCase):
                 good = deck.connect_unix(server.path)
                 dock = SimDock(good, dict(SIM_DOCK, pid=9))
                 dock.hello()
+                for _ in range(500):                      # both peers are in before the burst: no pass by default
+                    if len(self.deck.sessions()) == 2:
+                        break
+                    time.sleep(0.01)
+                self.assertEqual(len(self.deck.sessions()), 2)
                 big = dict(self.player.now_playing(), title="x" * 20000)
                 t0 = time.monotonic()
                 for i in range(30):
                     self.deck.publish("nowplaying", dict(big, position_ms=i))
                 self.assertLess(time.monotonic() - t0, 3.0, "publish never waits on a peer")
-                for _ in range(800):                      # the stuck write gives up after 2 s
-                    if len(self.deck.sessions()) == 1 and dock.nowplaying and dock.nowplaying[-1]["position_ms"] == 29:
+                # Keep the news coming until the stuck peer is dropped. nowplaying coalesces, so a burst may reach
+                # the stuck socket as two or three messages: that fills macOS's 8 KiB Unix-socket buffer at once,
+                # but not Linux's (about 200 KiB), where the write would never stall and the test would never end.
+                last = 29
+                for _ in range(1500):                     # the stuck write gives up 2 s after its buffer fills
+                    if len(self.deck.sessions()) > 1:
+                        last += 1
+                        self.deck.publish("nowplaying", dict(big, position_ms=last))
+                    elif dock.nowplaying and dock.nowplaying[-1]["position_ms"] == last:
                         break
                     time.sleep(0.01)
                 self.assertEqual(len(self.deck.sessions()), 1, "the peer that does not read is disconnected")
-                self.assertEqual(dock.nowplaying[-1]["position_ms"], 29, "the reading peer has the latest state")
+                self.assertEqual(dock.nowplaying[-1]["position_ms"], last, "the reading peer has the latest state")
                 stuck.close()
                 good.close()
             finally:

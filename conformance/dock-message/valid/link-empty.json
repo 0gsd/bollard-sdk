@@ -1,0 +1,12 @@
+{
+  "t": "link",
+  "link": {
+    "via": "bridge",
+    "up": false
+  },
+  "slot": {
+    "index": 0,
+    "active": true,
+    "other": "empty"
+  }
+}

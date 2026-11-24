@@ -1,0 +1,9 @@
+{
+  "t": "display",
+  "display": {
+    "w": 1024,
+    "h": 600,
+    "touch": true,
+    "on": false
+  }
+}

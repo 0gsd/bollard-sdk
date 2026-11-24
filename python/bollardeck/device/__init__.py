@@ -8,7 +8,8 @@ bollardeck.device: the device layer. Buttons, lights, identity, and the boards u
     bollardeck.device.gestures   button presses in, gestures out (`tap1`, `tap3x3`, `hold2`), on a clock you supply
     bollardeck.device.keymap     gesture + what is showing -> the action the keymap gives it
     bollardeck.device.identity   device serials, maker codes, a device's own identity file
-    bollardeck.device.dock       reserved for the Dock protocol; empty until its specification exists
+    bollardeck.device.dock       the dock link (descriptor 2, a draft): what a dock and a cart tell each other,
+                                 apply, and a simulated dock; the Dock protocol as a transport waits for Bollard v2
 
 A button is its number, 1, 2 or 3, everywhere here. "inner", "middle" and "outer" are labels for
 people, and the names the bollardeck wire still uses; `cues.to_wire` and `cues.from_wire` are the

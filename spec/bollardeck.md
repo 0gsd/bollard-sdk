@@ -1,10 +1,10 @@
 # bollardeck API
 
-Version 0.2-draft · Status: speculative draft · Updated 2026-11-19 · As of Bollawax 0.4.2 and Bollard SDK 0.6.0
+Version 0.2-draft · Status: speculative draft · Updated 2026-11-23 · As of Bollawax 0.4.3 and Bollard SDK 0.7.0
 
 > **Speculative draft.** No Pop Boll hardware has shipped, and most of this API has not run against a real Boll yet. Message names, fields and limits will change without notice, and nothing here is an offer, a commitment or a promise of compatibility. We would love to hear about partnership, OEM and dev-kit ideas: use the contact form on this site.
 
-> **Note:** The band's brain is a removable cart, the **Poptridge**. It lives in the ball, and the same cart can also go into other docks, such as the Pop Snipler. The deck is the cart's service, so where Part A says "the Boll" it means the deck on the cart. Part A was written before the cart and is still a draft: the SDK has a minimal draft deck service for it (§17.1), and no Pop Boll runs one yet. Part B is built. The old Part C (foot cartridges) is retired; Part C is now the Bollard SDK.
+> **Note:** The band's brain is a removable cart, the **Poptridge**. It lives in the ball, and the same cart can also go into other docks, such as the Pop Snipler. The deck is the cart's service, so where Part A says "the Boll" it means the deck on the cart. Part A was written before the cart and is still a draft: the SDK has a minimal draft deck service for it (§17.1), and no Boll runs one yet. Part B is built. The old Part C (foot cartridges) is retired; Part C is now the Bollard SDK.
 
 bollardeck is the software side of Bollard: everything above the physical connector, which is specified in the [Bollard Physical Specification](bollard.md). It is also the import name of the **Bollard SDK**, the open library (Apache-2.0) that the Pop Boll's own image and popboll.com are built on. The [overview page](index.md) explains how the pieces fit together.
 
@@ -12,14 +12,14 @@ bollardeck is the software side of Bollard: everything above the physical connec
 
 | Part | For | What it covers |
 | :--- | :--- | :--- |
-| **A. Docks** (§2–§10) | anyone building a dock or an accessory | what a dock can read from a Pop Boll (now playing, MRPH5 stems, LED frames, buttons, battery, corpus labels) and what it can send (audio routing, volume, transport, remix and stem-balance requests, light sync), over USB or BLE |
+| **A. Docks** (§2–§10) | anyone building a dock or an accessory | what a dock can read from a Boll (now playing, MRPH5 stems, LED frames, buttons, battery, corpus labels) and what it can send (audio routing, volume, transport, remix and stem-balance requests, light sync), over USB or BLE |
 | **B. Routines** (§11–§16) | anyone who wants to change how the Boll writes songs | custom Python logic that runs inside the song factory on your own Boll, working only with the corpora already on the device |
 | **C. The Bollard SDK** (§17–§20) | anyone writing software against the platform | what `import bollardeck` gives you today: routines, buttons and gestures, cues, the keymap, the light matrix engine, the corpus client and its gate, help, Pop Snip files, a draft deck and the schemas; and what is decided about the cart and its docks |
 
 | Item | Version |
 | :--- | :--- |
 | This document | 0.2-draft |
-| Bollard SDK | 0.6.0 (the first, 0.1.0, shipped with Bollawax 0.2.4) |
+| Bollard SDK | 0.7.0 (the first, 0.1.0, shipped with Bollawax 0.2.4) |
 | Wire protocol (Part A) | `bollardeck/1` |
 | Message envelope | `"v": 1` |
 | Routine API (Part B) | `api: 1` |
@@ -29,7 +29,7 @@ bollardeck is the software side of Bollard: everything above the physical connec
 **Status.**
 
 - **Built:** Part B (routines) and everything in Part C marked as shipped. The Pop Boll's image and popboll.com run on the same SDK code.
-- **Not built:** the deck service of Part A on a device (the USB and BLE transports, the BLE layout, the consent prompts on a Boll), sign-in, the sandbox for third-party apps, the registry, and the Pop Snipler's capability boundary. They are planned, and this page gives no date for them. Meanwhile the SDK's `bollardeck.deck` is a minimal draft that runs in one process or over a Unix socket, `bollardeck.device.dock` holds only draft dock and cart descriptors, and `bollardeck.snipler` is a placeholder.
+- **Not built:** the deck service of Part A on a device (the USB and BLE transports, the BLE layout, the consent prompts on a Boll), sign-in, the sandbox for third-party apps, the registry, and the Pop Snipler's capability boundary. They are planned, and this page gives no date for them. Meanwhile the SDK's `bollardeck.deck` is a minimal draft that runs in one process or over a Unix socket, `bollardeck.device.dock` holds the draft dock link (§20.1) that no dock speaks yet, and `bollardeck.snipler` is a placeholder.
 - §22 lists everything that is still open.
 
 Conventions:
@@ -44,8 +44,8 @@ Conventions:
 **Read this part as a draft of the message shapes.** No device runs a deck service yet (the SDK's draft deck, §17.1, runs in one process or over a Unix socket), and the part was written when the computer was built into the ball. What the cart changes:
 
 - The deck runs on the cart. "The Boll" below means the deck on the cart, and the cart is the USB host and the only radio.
-- A Pop Boll or a Pop Snipler is itself a dock for the cart. How such a dock introduces itself (its descriptor and its slots) is decided in outline (§20) and not written.
-- The transports, the BLE roles, the `dock.profile` values and the light messages below still describe the Bollard v1 foot. They will be rewritten with Bollard v2. No message yet carries a dock's encoder or its EJECT button.
+- A Pairtree or a Pop Snipler is itself a dock for the cart. How such a dock introduces itself and talks to its carts is drafted in §20.1, the dock link; Bollard v2 will make it normative.
+- The transports, the BLE roles, the `dock.profile` values and the light messages below still describe the Bollard v1 foot. They will be rewritten with Bollard v2. A dock's knobs reach its carts on the dock link (§20.1); no message yet carries an EJECT button.
 - Buttons are numbered 1, 2 and 3 on the SDK's surface (§18). On the `bollardeck/1` wire of this part they keep the labels `inner`, `middle` and `outer`.
 
 A **dock** is anything that mates with the Boll's foot, on any Bollard profile, or an accessory with no physical connection that talks over BLE. A dock always talks to the Boll's bollardeck service. The song factory itself never talks to a dock.
@@ -202,6 +202,7 @@ The first time a given dock asks for a consent capability, the user approves it 
 | `remix`, `stem_balance` | write | **consent** | remix and re-balance requests (§7.4, §7.5) |
 | `audio_out` | write | granted | the Boll's mix to the dock over USB Audio (§7.6); not over BLE |
 | `audio_in` | write | **consent** | the dock's audio into the Boll over USB Audio (§7.6); not over BLE |
+| `opups` | write | **consent** | the dock raises its own opups on the device (§7.9) |
 
 ## 6. Boll to dock messages
 
@@ -393,6 +394,25 @@ Audio itself flows over USB Audio Class 2 or the analog A-BUS. Only the routing 
 {"v":1,"t":"plugin","name":"examplelabs/bass-lean","ref":"sha256:…","state":"running"}
 ```
 
+### 7.9 opup (draft)
+
+A dock with the `opups` grant may put its own opups on the device: polite modals with a notice and the answers the
+dock offers. Their full form, the person's settings and their exits are popboll.com's opups specification.
+
+```json
+{"v":1,"t":"opup","id":31,"opup":{"v":1,"notice":{"title":"Kit loaded"},"ttl_s":120}}
+{"v":1,"t":"opup_state","re":31,"opup_id":"opup_1a2b3c4d5e6f7081","state":"queued"}
+{"v":1,"t":"opup_cancel","id":32,"opup_id":"opup_1a2b3c4d5e6f7081"}
+```
+
+- `opup` carries a send body. The device refuses one that is not a good opup from a module on the device: it is
+  answered at the `tap` level only, gets no receipt, and has no recipient or callback, since it never leaves the
+  device. The person allows or blocks the dock as a sender, and the dock starts as "ask first".
+- `opup_state` is the device's answer, then each change of that dock's own opups (`shown`, `answered` with the
+  answer, `dismissed`, `expired`, `cancelled`, `declined`). Nothing tells the dock about anyone else's opups, and no
+  message names a person.
+- `opup_cancel` withdraws one of the dock's opups.
+
 ## 8. Stems and rights
 
 ### 8.1 MRPH5 bundles
@@ -472,9 +492,9 @@ for raw in port:
 
 ## 11. Part B: Routines
 
-A **routine** is a small piece of Python that changes how your Pop Boll writes songs. It hooks into the song factory on the Boll, runs only on **your own Boll**, and works only with the corpora already on the device.
+A **routine** is a small piece of Python that changes how your Boll writes songs. It hooks into the song factory on the Boll, runs only on **your own Boll**, and works only with the corpora already on the device.
 
-The routine API is the SDK's `bollardeck.routines` package, and the Pop Boll's song factory loads and runs routines through it. Where a table below restates a limit or a field, the SDK is the authority: the hard caps are `bollardeck.routines.HARD_LIMITS` and the manifest is the `routine-manifest` schema. You can try a routine without a Boll:
+The routine API is the SDK's `bollardeck.routines` package, and the Boll's song factory loads and runs routines through it. Where a table below restates a limit or a field, the SDK is the authority: the hard caps are `bollardeck.routines.HARD_LIMITS` and the manifest is the `routine-manifest` schema. You can try a routine without a Boll:
 
 - `python3 -m bollardeck.routines <paths>` lists what would load, in what order, and what would be skipped and why.
 - `bollardeck.routines.sim` is a toy song factory that calls every hook of a loaded routine on a made-up song. It checks that your hooks keep the rules. It writes no music, and its chord list is wider than the Boll's.
@@ -804,7 +824,8 @@ Bollard SDK 0.6.0, shipped with Bollawax 0.4.2, adds that check in the browser t
 | `bollardeck.constants` | one source of the timings, button names, cue values and keymap, generated into Python and JavaScript | shipped |
 | `bollardeck.help` | help packs, the detectors that offer help when a person seems stuck, director scripts for guided tours and captioned videos, and the page helpers in JavaScript | shipped |
 | `bollardeck.pxs` | reads, writes and checks `.pxs`, the Pop Snip format: an Impulse Tracker module followed by a block with the song's credits, licences and MIDI. Python only | shipped |
-| `bollardeck.device.dock`, `bollardeck.device.cart` | draft dock and cart descriptors and their checks; the dock protocol itself waits for Bollard v2 and the deck rewrite (§20) | draft |
+| `bollardeck.opups` | opups, in Python and JavaScript: the checks a schema can't make, the canonical form and hashes, the card's layout and its buttons, and the checks on decision receipts and webhooks. In Python only: a sender client, the `opups` command, the `opups-mcp` server, and a Claude Code hook that asks before a push | draft (the service ships with Bollawax 0.4.3) |
+| `bollardeck.device.dock`, `bollardeck.device.cart` | the dock link of §20.1 (the dock descriptor, the messages each way, a reader that applies them, and a simulated dock with one or two slots, in Python and JavaScript) and the cart descriptor; the dock protocol as a transport waits for Bollard v2 | draft |
 | `bollardeck.deck` | a minimal deck service and client for Part A: `hello` and `welcome`, grants with the user's consent per dock, subscriptions, the `nowplaying` and `transport` messages, in one process or over a Unix socket. No USB or BLE | draft |
 | `bollardeck.snipler` | Snipler types and data formats | placeholder; two draft schemas ship |
 
@@ -828,8 +849,10 @@ Every format has a JSON Schema in the SDK, identified as `https://popboll.com/sd
 | `image-release` | the `latest.json` record of an image release |
 | `snipler-events`, `snipler-frame` | the Snipler's events and frame (drafts) |
 | `dock-descriptor`, `cart-descriptor` | what a dock and a cart say about themselves (drafts for Bollard v2) |
+| `dock-message` | one line on the dock link: `hello`, `swap`, `link`, `display` and `knob` from the dock, `colour` and `swap_request` from the cart (§20.1) |
 | `nowplaying`, `transport` | the draft deck's now-playing message and its transport requests |
 | `help-pack`, `help-director` | a help pack (topics, intros and the scenarios that offer them) and a director script (a guided tour or an INTRO video) |
+| `opup`, `opup-answer`, `opup-event`, `decision`, `agent-key`, `opups-setting` | an opup and its send body, an answer, a webhook event, a decision receipt's claims (with its header and the key set), an agent key's record, and one opups setting |
 
 ### 17.3 What is planned and not available
 
@@ -839,7 +862,7 @@ Every format has a JSON Schema in the SDK, identified as `https://popboll.com/sd
 - **A signed registry** at bollawax.org with an affirmation step, and sideloading in hacker mode (both in §21).
 - **The Pop Snipler's capability boundary:** third-party code asks the deck for Snipler capabilities and never imports the engine, which stays closed.
 - **Signed layers.** Image releases are signed since Bollawax 0.2.5 (each release record carries Pop Boll's signature); the Snipler Layer is not signed yet.
-- **A C header.** `bollardeck.h` will carry the descriptor structs and message names.
+- **The descriptor in C.** `bollardeck.h` carries the dock link's port name, version and limits; the descriptor's structs are not written.
 
 No version or date is promised yet for any of these, sign-in included.
 
@@ -921,7 +944,7 @@ if not verdict.allowed:
 - A capability is one of `bollardeck.corpus.licence.CAPABILITIES` (`transcode`, `store_audio`, `stream_audio`, `store_art`, `store_morpus`, `musicians_may_study`, `export_morpus`, `device_copies`, `stream_render`) or `see`. `study` is short for `musicians_may_study`.
 - `stream_render`, the ninth, lets a corpus's MIDI be played rendered through Pop Boll's own sounds, never as a recording. A public-domain MIDI corpus has it by default; other scopes have it only when the licence grants it. An edition signed before the ninth capability existed holds it at its scope's default.
 - `bollardeck.corpus.gate.listen(manifest, identity, render=False)` asks whether a person may listen: a recording needs `stream_audio`, a render `stream_render`.
-- **Renders.** A corpus whose licence grants `stream_render` may carry renders: each piece of its MIDI played through Pop Boll's own sounds and stored as a pack beside its albums (`renders/<album>.wbol`). The hub lists them at `/api/corpi/<ID>/renders` and serves them only while the licence grants `stream_render`, and a track list made from them marks each track `source: render`, labelled "played from the score". popboll.com plays a render-only corpus, such as the public-domain Beethoven corpus 0006-BONNBINGO once its renders are published, to everyone signed in, whatever their tier. Recordings keep their tiers, and signed out you hear neither. A Pop Boll needs no render from the hub: it plays a corpus's MIDI through its own sounds, on the device.
+- **Renders.** A corpus whose licence grants `stream_render` may carry renders: each piece of its MIDI played through Pop Boll's own sounds and stored as a pack beside its albums (`renders/<album>.wbol`). The hub lists them at `/api/corpi/<ID>/renders` and serves them only while the licence grants `stream_render`, and a track list made from them marks each track `source: render`, labelled "played from the score". popboll.com plays a render-only corpus, such as the public-domain Beethoven corpus 0006-BONNBINGO once its renders are published, to everyone signed in, whatever their tier. Recordings keep their tiers, and signed out you hear neither. A Boll needs no render from the hub: it plays a corpus's MIDI through its own sounds, on the device.
 - The answer is a `Verdict`: allowed or not, with one reason from `bollardeck.corpus.gate.REASONS`.
 - Every accessor that returns content demands a fresh verdict and raises `GateRequired` without one.
 
@@ -953,16 +976,77 @@ The gate fails closed. `REASONS` is the full list; the rules that surprise peopl
 
 The bollardeck text for the cart is not written. This section records what is decided, so that nobody builds against the retired arrangement.
 
-- **The Poptridge is the core.** The cart holds the computer, the corpora, a secure element and the only radio, and runs Bollawax and the deck. A Pop Boll and a Pop Snipler are docks for it.
+- **The Poptridge is the core.** The cart holds the computer, the corpora, a secure element and the only radio, and runs Bollawax and the deck. A Pairtree and a Pop Snipler are docks for it.
 - **The cart is the USB host** of whatever dock it stands in, and takes its power from the dock. The connection is the Bollport ([Bollard §25](bollard.md#25-bollard-v2-what-is-decided)).
-- **A dock describes itself** with the Bollard JSON descriptor and a bollardeck `hello`, with fields for the dock added and a `slots` field for its cart positions. The field list, the dock classes and the transport are for Bollard v2 to fix.
+- **A dock describes itself** to each cart with the dock descriptor, sent as the `hello` of the dock link (§20.1). Its slots, its screen and the link between the carts are in it. Bollard v2 will make it normative.
 - **One image, picked by the dock.** A cart runs one Bollawax image and chooses what to be from the dock's class.
-- **At most two carts in one dock.** The cart in the first slot is the brain. A second cart is a guest: a USB device of the first, lending its corpora and its computing, and showing nothing of its own.
+- **At most two carts in one dock, and both are in use.** Both slots take the same cart. Each cart runs its own software and its own band, and the dock sums both carts' sound into its outputs, so a second player or a second band can play along.
+- **One cart drives the screen.** The active cart has the screen, its touch and the dock's three buttons. By default the cart in the first slot is active; a swap hands the screen to the other. The cart that is not shown keeps running and rendering, so only the dock can say which one is seen.
+- **The other stays reachable.** The dock links the two carts directly, so the active cart can browse the other cart's library and move musicians, songs and sounds between them. The carts may be two people's, or one person's two carts (a cart kept for long audio jobs, for example). Anything that changes or reads a person's band, songs or Files needs that person's consent on their own cart, and a band never merges into another.
 - **The serial belongs to the cart** until its owner registers it with their account; from then on the cart carries the account's PB number. A dock has a model and a serial of its own in its descriptor and no device serial.
 
-Since Bollawax 0.2.5, the image has carried the cart's software for pocket mode (a cart running with no dock, on a battery of its own) and a revised dock descriptor. No cart exists yet, and none of it is verified on hardware. This section describes the cart as it was introduced in Bollawax 0.2.4; the one change since is the serial's rule, revised in Bollawax 0.4.2.
+Since Bollawax 0.2.5, the image has carried the cart's software for pocket mode (a cart running with no dock, on a battery of its own) and a revised dock descriptor. No cart exists yet, and none of it is verified on hardware. This section describes the cart as it was introduced in Bollawax 0.2.4, with two changes since: the serial's rule, revised in Bollawax 0.4.2, and the two-cart rule, revised in Bollawax 0.4.3.
 
-Not written: who sends `hello` first between a cart and its dock, the link between two carts, the guest's `hello` and how its secure element proves its licences, and the events for a dock's encoder and EJECT button.
+The dock link of §20.1 was drafted with Bollawax 0.4.3 for the Pairtree and the Pop Snipler, and no dock speaks it yet.
+
+Not written: how two carts prove to each other who they are, and so whether they are one person's (a dock cannot say; §20.1), what travels between them over the link, a dock's EJECT button, and Bollard v2 itself.
+
+### 20.1 The dock link (draft)
+
+This is a draft for Bollard v2. The SDK has its schemas (`dock-descriptor` version 2 and `dock-message`), a reader, and a simulated dock with one or two slots (`bollardeck.device.dock`; `bollardeck.dock` in JavaScript).
+
+**The port.** Each slot of a dock has a small controller on its own cart's USB hub. The cart finds it by the interface string of its CDC interface, `bollard-dock`, never by port number or USB ids. The two exchange JSON lines: one object per line, UTF-8, at most 64 KiB, each with a `t`. A reader ignores members it does not know, and a message whose `t` it does not know. There are no replies and no error messages on this link. The dock's three buttons are not JSON: they stay the key lines a button bridge writes (`"<button> <hold_ms> [release_ms]"` at the release, `"<button> down [t_ms]"` at the press), sent to the cart on screen only.
+
+**From the dock:**
+
+| `t` | Sent when | Carries |
+| :--- | :--- | :--- |
+| `hello` | every time the cart opens the port | the dock descriptor, version 2 |
+| `swap_soon` | the cart on screen is about to lose it | `by` (`lamp` or `request`) and `wait_ms`, how long the dock waits for `swap_ready` (1.5 s) before it swaps anyway |
+| `swap` | the screen moved to the other cart | `by` (`lamp`, `request` or `forced`) and the cart's `slot` |
+| `link` | a cart arrived in or left the other slot, or opened or closed its port | `link` and the cart's `slot` |
+| `display` | the dock started or stopped powering the screen | `display` |
+| `other_colour` | the cart in the other slot said its colour, or it is no longer known | `rgb`, as `#rrggbb`, or null |
+| `knob` | this cart's own knob turned, on screen or not | `knob` (its name: `volume` on the Pairtree), `delta` (detents since the last message, clockwise positive, never 0, at most 127 either way), and `t_ms` if the dock keeps time |
+
+**From the cart:**
+
+| `t` | Carries | What the dock does |
+| :--- | :--- | :--- |
+| `colour` | `rgb`, as `#rrggbb` | shows it on the cart's slot lamp and on a light ring under its knob (the knob caps are neutral), and tells the other cart |
+| `swap_request` | nothing | from the cart on screen: starts a swap when the dock allows requests and the other cart has a picture. The answer is `swap_soon` or `swap`; nothing within 2 seconds means no. From the cart not on screen: blinks its lamp, for a person to press, and nothing else |
+| `swap_ready` | nothing | the answer to `swap_soon`: the cart has let go of the drive and any signing, and the dock swaps now |
+
+```json
+{"t":"hello","v":2,"class":"speaker","model":"PAIRTREE-A","fw":"0.1.0",
+ "slots":[{"index":0,"occupied":true},{"index":1,"occupied":true}],
+ "slot":{"index":1,"active":false,"other":"unknown","other_colour":"#ff8800"},
+ "display":{"w":1024,"h":600,"touch":true,"on":true},
+ "link":{"via":"bridge","up":true},"knobs":["volume"],"swap":["lamp","request","forced"]}
+{"t":"knob","knob":"volume","delta":-2}
+{"t":"colour","rgb":"#1e90ff"}
+{"t":"swap","by":"lamp","slot":{"index":1,"active":true,"other":"unknown","other_colour":"#ff8800"}}
+```
+
+**What the descriptor adds.**
+
+- `slot`: the slot this cart is in (`index` 0 or 1; 0 is the slot labelled 1), whether it is `active` (on screen), what is in the `other` slot, and that cart's colour (`other_colour`) once it has sent one. A one-slot dock may leave it out, and the cart is then active.
+- `display`, as the dock knows it: the panel's own size (`w`, `h`, from its EDID at start-up), `touch` (the screen has touch), `on` (the dock is powering the screen; a monitor with its own power button may still be dark), and an optional visible `window` in the panel's pixels. The dock can't see the video mode a cart sends, so that, and where the cart's picture goes, are the cart's own business. The Uno Q may not drive 1024 × 600 through DisplayPort to HDMI, so a cart lays out for 1080p first, and the panel scales it.
+- `link`: how the carts reach each other through the dock (`bridge`: the dock's host-to-host USB bridge; `relay`: the slot controllers relaying a slower network link over their own serial line), and whether it is `up`: a cart is in the other slot and has opened its port.
+- `knobs`, the knobs whose turns reach this cart, and `swap`, what may move the screen: `lamp` (a press on a slot's lit lamp), `request` (the cart on screen asks), `forced` (a lamp held 2 seconds).
+- `slots` lists the dock's positions, at most two. Its `role` member (`primary`, `guest`) is gone.
+
+**The rules.**
+
+- **`slot.active` is the only truth about whether a cart is seen.** The dock keeps the unseen cart's video link up behind a copy of the screen's EDID, so nothing a cart can measure in its video says otherwise.
+- **The screen and what follows it.** The cart on screen has the picture and, on one bus that moves with it, the screen's touch, the dock's two security-key ports (USB-A and USB-C) and, on a Pop Snipler, its drive. Only the cart on screen can reach a security key or the drive. The three buttons, and the Pop Snipler's force-frame and air-layer events, go to it alone: nothing is mirrored to the other cart.
+- **The first cart with a picture to arrive is on screen,** and with both in at power-up, the first slot. When the cart on screen leaves, the other gets the screen with its `link` message. A cart that sends its picture up its own top port has no picture in the dock and is never put on screen. A one-slot dock's cart always is.
+- **The swap is the dock's.** The slot controllers read the lamps, so the screen can be taken from a cart that has hung. A press on a slot's lamp, or a `swap_request` from the cart on screen, sends that cart `swap_soon`. It lets go of the drive and cancels any signing, then answers `swap_ready`, and the dock swaps; with no answer within 1.5 seconds it swaps anyway. A lamp held 2 seconds swaps at once, with no warning. Both carts get `swap`. Touch, the keys and the drive reach the new cart about a second after it: a swap cancels a signing in progress.
+- **A dock never knows who owns a cart.** For the other slot it says `empty`, or `unknown` when a cart is there, and nothing else is valid in a descriptor or a message: anything can be plugged into a slot, so nothing a dock sends may claim that two carts are one person's. Whether they are is proved between the two carts over the link and kept by the carts, never in the descriptor. A cart drops that proof at every `link` and every `hello`.
+- **A message is taken whole or not at all.** One that fails its schema changes nothing. A `swap` or `link` naming another slot than the cart's is refused: a cart changes slots only by leaving, which closes its port. A `link` that is `up` always has a cart in the other slot. No number in a line may be infinite, or a whole number beyond 2^53 − 1, and a line is nested at most 64 deep.
+- **Each cart gets only its own knob,** on screen or not. The cart on screen may use its knob for what is on the screen (a focused scale); otherwise a knob is its cart's volume.
+- **A dock is not a security boundary.** It has no secure element and can't authenticate a cart. `slot.active` routes the screen, the buttons and the ports; a person's touch on their own security key is the proof.
+- **A closed port hears nothing.** What a dock sends while a cart's port is closed is lost, and the `hello` sent when it opens says everything.
 
 ## 21. Distribution (planned)
 
@@ -983,7 +1067,7 @@ The packaging format, the label names and the review steps will be published wit
 Not yet validated on hardware. Nothing in Part A has run on a Boll.
 
 - **Not built yet:** everything in §17.3, the BLE UUID allocation (the UUIDs in §3.2 are placeholders), the binary LED characteristic, and `remix` in `render` mode.
-- **Not written yet:** the bollardeck text for the cart (§20) and Bollard v2.
+- **Not written yet:** Bollard v2, and the parts of the bollardeck text for the cart that §20 lists. The dock link (§20.1) is a draft that no dock speaks yet.
 - **Part A against the SDK.** The `matrix` message of §6.3 splits a frame into `px` and `rgb`; the SDK's engine packs a frame as 113 bytes, the 104 pixels and then the three RGB LEDs. One of the two will change. The `led` messages describe a 24-LED ring, and the lights of the cart's docks are not fixed.
 - **Estimates:** every latency, rate and transfer time in this document.
 - **Undefined grants:** the grant that covers `get` with `"what": "routine"`, and the grant that covers `audio` with `"dir": "abus"`.
@@ -994,6 +1078,8 @@ Not yet validated on hardware. Nothing in Part A has run on a Boll.
 
 ### Changes
 
+- **2026-11-23.** For Bollawax 0.4.3: a dock may raise its own opups (the `opups` capability, §5.4, and §7.9's `opup`, `opup_state` and `opup_cancel`); the SDK's `bollardeck.opups` and its six schemas (§17.1, §17.2).
+- **2026-11-23.** For Bollawax 0.4.3 and the Pairtree: the two-cart rule is the Pop Snipler's (both carts run and sound, one drives the screen, the other stays reachable), replacing "a second cart is a guest showing nothing of its own"; and the dock link is drafted (§20.1): dock descriptor 2 with `slot`, `display`, `link`, `knobs` and `swap`, the `swap`, `link`, `display` and `knob` messages, and the cart's `colour` and `swap_request`; then, from the hardware's answer, the lamp swap with `swap_soon` and `swap_ready`, `forced`, the security-key ports and the drive following the screen, `other_colour`, and a `display` that says only what a dock can know. A dock never says whose a cart is. The draft descriptor's `slots[].role` is gone. No message of `bollardeck/1` changed.
 - **2026-11-17.** The Bolltridge cart is now called the Poptridge, and the Glass Snipler is retired: the Pop Snipler's top tier is the Pop Snipler Clear Dev Pass Edition. No message, field or schema changed.
 - **2026-11-19.** Brought up to Bollawax 0.4.2 and Bollard SDK 0.6.0: the device check for a Pop Snip app in the browser (§17.1). No message, field or schema of `bollardeck/1` changed.
 - **2026-11-17.** Brought up to Bollawax 0.3.7 and Bollard SDK 0.5.0: the paged Pop Snip revocation list and the device check (§17.1). No message, field or schema of `bollardeck/1` changed.

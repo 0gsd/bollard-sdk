@@ -1,0 +1,58 @@
+{
+  "v": 2,
+  "class": "speaker",
+  "model": "PAIRTREE-A",
+  "serial": "PT0001",
+  "fw": "0.1.0",
+  "slots": [
+    {
+      "index": 0
+    },
+    {
+      "index": 1
+    },
+    {
+      "index": 1
+    }
+  ],
+  "slot": {
+    "index": 1,
+    "active": false,
+    "other": "unknown",
+    "other_colour": "#ff8800"
+  },
+  "display": {
+    "w": 1024,
+    "h": 600,
+    "touch": true,
+    "on": true
+  },
+  "link": {
+    "via": "bridge",
+    "up": true
+  },
+  "knobs": [
+    "volume"
+  ],
+  "swap": [
+    "lamp",
+    "request",
+    "forced"
+  ],
+  "charge_w": 5,
+  "inputs": [
+    "buttons",
+    "encoder"
+  ],
+  "lights": {
+    "count": 2,
+    "layout": "slot-lamps"
+  },
+  "audio": {
+    "device": "usb-audio",
+    "outputs": [
+      "speaker",
+      "phones"
+    ]
+  }
+}

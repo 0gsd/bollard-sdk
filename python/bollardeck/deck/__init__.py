@@ -60,6 +60,12 @@ every transport): in one process (`pair`) they run on the publisher's own thread
 
 Nothing here reads a clock or starts a thread except the Unix-socket server and client, which run
 one reader thread per connection. Standard library only.
+
+Opups. A dock may raise its own local opups (popbollard docs/OPUPS.md §17.4): register the `opups`
+capability (write, consent) with a handler for the types `opup` ({"opup": <a send body>}) and `opup_cancel`
+({"opup_id": ...}). The deck refuses a body that is not a good local opup before the handler sees it
+(`bollardeck.opups.problems`, level tap only, nothing that leaves the device); the device sends that dock
+`opup_state` for its own opups, and never anything that names a person.
 """
 
 from __future__ import annotations
@@ -115,6 +121,7 @@ CAPABILITIES: Dict[str, Tuple[str, str]] = {
     "stem_balance": ("write", "consent"),
     "audio_out": ("write", "granted"),
     "audio_in": ("write", "consent"),
+    "opups": ("write", "consent"),           # a dock's own local opups (popbollard docs/OPUPS.md §17.4)
 }
 
 # What a physical dock whose hello does not match its header is left with (spec 5.2).
@@ -125,6 +132,26 @@ ERROR_CODES = ("unknown_type", "bad_request", "not_granted", "pending_consent", 
 
 # Writes checked against a schema before their handler sees them, and topics before they are sent.
 _WRITE_SCHEMAS = {"volume": "transport", "transport": "transport"}
+# A dock's opups: `opup` carries a send body ({"t": "opup", "id": 12, "opup": {...}}) that must be a good local opup;
+# `opup_cancel` names one ({"opup_id": "opup_..."}). The device answers `opup_state` itself, for that dock's opups only.
+OPUP_TYPES = ("opup", "opup_cancel")
+
+
+def _opup_problems(t: str, msg: Mapping[str, Any]) -> List[str]:
+    from .. import opups
+    if t == "opup_cancel":
+        oid = msg.get("opup_id")
+        return [] if isinstance(oid, str) and len(oid) == 21 and oid.startswith("opup_") and \
+            all(c in "0123456789abcdef" for c in oid[5:]) else ["/opup_id: opup_ and 16 hex"]
+    body = msg.get("opup")
+    out = opups.problems(body, "send", sender_kind="local")
+    if isinstance(body, Mapping):
+        if body.get("min_assurance", "tap") != "tap":
+            out.append("/opup/min_assurance: a dock's opups get no receipts, so their level is tap")
+        for k in ("to", "callback_url"):
+            if k in body:
+                out.append("/opup/%s: a dock's opups stay on the device" % k)
+    return out
 _TOPIC_SCHEMAS = {"nowplaying": "nowplaying"}
 # Message types that are the deck's own.
 _DECK_TYPES = ("hello", "subscribe", "unsubscribe", "welcome", "grants", "error", "ok")
@@ -425,6 +452,10 @@ class Session:
                 problems = _schema.validate(_WRITE_SCHEMAS[t], dict(msg))
                 if problems:
                     raise DeckError("bad_request", "; ".join(str(p) for p in problems[:3]))
+            if t in OPUP_TYPES and self.deck._caps.get("opups") is not None:
+                found = _opup_problems(t, msg)
+                if found:
+                    raise DeckError("bad_request", "; ".join(found[:3]))
             try:
                 answer = handler(self, dict(msg))
             except DeckError:

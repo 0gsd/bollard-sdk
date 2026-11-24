@@ -1,0 +1,1035 @@
+{
+ "version": 1,
+ "about": "Vectors for parts of the opups schemas (OPUPS.md §19.1) that conformance/index.json cannot name: a schema name with a JSON pointer, as bollardeck.schema.validate takes it. From popbollard's OP01 contract tests (tests/test_opups_schemas.py) and docs/opups/examples/. Every document is made up; the keys are published TEST keys.",
+ "vectors": [
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": true,
+   "why": "OPUPS.md's example send body send-approve-agent.json."
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Your topic got 3 replies",
+     "body": "Want a digest every evening? You can change it any time.",
+     "image_url": "https://cores.fyi/uploads/digest-icon.png",
+     "image_alt": "The forum's logo"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "multi": false,
+     "options": [
+      {
+       "id": "daily",
+       "label": "Yes, evenings"
+      },
+      {
+       "id": "weekly",
+       "label": "Weekly"
+      },
+      {
+       "id": "no",
+       "label": "No thanks"
+      }
+     ]
+    },
+    "clickthru_url": "https://cores.fyi/t/digest-settings/812",
+    "ttl_s": 3600,
+    "dedupe_key": "digest-offer-2026w47",
+    "locale": "en",
+    "callback_url": "https://cores.fyi/hooks/popboll/opups"
+   },
+   "valid": true,
+   "why": "OPUPS.md's example send body send-choice-app.json."
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Approve 3 dependency bumps",
+     "body": "server/requirements.txt, tests green on each."
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Bump",
+     "hold_label": "Hold"
+    },
+    "items": [
+     {
+      "title": "Bump requests 2.32.3 → 2.32.4",
+      "subject": {
+       "pkg": "requests",
+       "from": "2.32.3",
+       "to": "2.32.4"
+      }
+     },
+     {
+      "title": "Bump pillow 11.0.0 → 11.1.0",
+      "subject": {
+       "pkg": "pillow",
+       "from": "11.0.0",
+       "to": "11.1.0"
+      }
+     },
+     {
+      "title": "Bump cryptography 50.0.1 → 50.0.2",
+      "facts": [
+       {
+        "label": "advisory",
+        "value": "none"
+       }
+      ],
+      "subject": {
+       "pkg": "cryptography",
+       "from": "50.0.1",
+       "to": "50.0.2"
+      }
+     }
+    ],
+    "min_assurance": "device",
+    "ttl_s": 86400,
+    "urgency": "low"
+   },
+   "valid": true,
+   "why": "OPUPS.md's example send body send-bundle-agent.json."
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "notice",
+    "to": {
+     "handle": "jo_plays"
+    },
+    "notice": {
+     "title": "Jam tonight at 8?",
+     "body": "Bring the Pairtree. I'll set up the second cart."
+    },
+    "respoptions": {
+     "kind": "ack",
+     "label": "Got it"
+    },
+    "ttl_s": 21600
+   },
+   "valid": true,
+   "why": "OPUPS.md's example send body send-person-notice.json."
+  },
+  {
+   "schema": "decision#/$defs/header",
+   "doc": {
+    "alg": "Ed25519",
+    "kid": "opr-20000101",
+    "typ": "opups-decision+jwt"
+   },
+   "valid": true,
+   "why": "The receipt header."
+  },
+  {
+   "schema": "decision#/$defs/keyset",
+   "doc": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "FMqgn23sHwgiYHwZKx-vedynZmY2uKq5aL_uDXgo89o",
+      "kid": "opr-20000101",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "receipt"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "E9DaCJCoPeCsi0TNOYfXxAepjU8-Ta87u6xzICLwg-w",
+      "kid": "oph-20000101",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "webhook"
+     }
+    ]
+   },
+   "valid": true,
+   "why": "The example key set: one receipt key, one webhook key (TEST keys)."
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "id": "opup_0000000000000000"
+   },
+   "valid": false,
+   "why": "a sender may not set a server member"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "a title over 60"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "a\nb"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "a title on two lines"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "notice": {
+     "title": "Hi"
+    },
+    "min_assurance": "passkey"
+   },
+   "valid": false,
+   "why": "a notice asking for assurance"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "notice": {
+     "title": "Hi"
+    },
+    "respoptions": {
+     "kind": "approve"
+    }
+   },
+   "valid": false,
+   "why": "a notice with approve"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "notice": {
+     "title": "Hi"
+    },
+    "ttl_s": 604800
+   },
+   "valid": false,
+   "why": "a notice living 7 days"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi"
+    }
+   },
+   "valid": false,
+   "why": "a request without respoptions"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Approve 3 dependency bumps",
+     "body": "server/requirements.txt, tests green on each."
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Bump",
+     "hold_label": "Hold"
+    },
+    "items": [
+     {
+      "title": "a",
+      "subject": {
+       "n": 1
+      }
+     },
+     {
+      "title": "b"
+     }
+    ],
+    "min_assurance": "device",
+    "ttl_s": 86400,
+    "urgency": "low"
+   },
+   "valid": false,
+   "why": "an approve bundle item with no subject"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "image_url": "https://a.example/i.png"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "an image with no alt"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "image_url": "http://a.example/i",
+     "image_alt": "x"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "an http image"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "song": {
+     "pack_url": "https://a.example/p.zip"
+    }
+   },
+   "valid": false,
+   "why": "a song (0.4.4)"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "options": [
+      {
+       "id": "0",
+       "label": "0"
+      },
+      {
+       "id": "1",
+       "label": "1"
+      },
+      {
+       "id": "2",
+       "label": "2"
+      },
+      {
+       "id": "3",
+       "label": "3"
+      },
+      {
+       "id": "4",
+       "label": "4"
+      },
+      {
+       "id": "5",
+       "label": "5"
+      },
+      {
+       "id": "6",
+       "label": "6"
+      }
+     ]
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "seven options"
+  },
+  {
+   "schema": "decision#/$defs/header",
+   "doc": {
+    "alg": "EdDSA",
+    "kid": "opr-20000101",
+    "typ": "opups-decision+jwt"
+   },
+   "valid": false,
+   "why": "a receipt signed EdDSA"
+  },
+  {
+   "schema": "decision#/$defs/header",
+   "doc": {
+    "alg": "Ed25519",
+    "kid": "opr-20000101"
+   },
+   "valid": false,
+   "why": "a header without its typ"
+  },
+  {
+   "schema": "decision#/$defs/keyset",
+   "doc": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "E9DaCJCoPeCsi0TNOYfXxAepjU8-Ta87u6xzICLwg-w",
+      "kid": "opr-20000101",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "webhook"
+     }
+    ]
+   },
+   "valid": false,
+   "why": "a webhook key under a receipt kid"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "image_url": "https://127.0.0.1/i.png",
+     "image_alt": "x"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "an image on https://127.0.0.1"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "image_url": "https://2130706433/i.png",
+     "image_alt": "x"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "an image on https://2130706433"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "image_url": "https://0x7f.1/i.png",
+     "image_alt": "x"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "an image on https://0x7f.1"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "image_url": "https://127.1/i.png",
+     "image_alt": "x"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "an image on https://127.1"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "image_url": "https://localhost/i.png",
+     "image_alt": "x"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "an image on https://localhost"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "image_url": "https://cores.fyi./i.png",
+     "image_alt": "x"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "an image on https://cores.fyi."
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "image_url": "https://a..b/i.png",
+     "image_alt": "x"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "an image on https://a..b"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "image_url": "https://.cores.fyi/i.png",
+     "image_alt": "x"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "an image on https://.cores.fyi"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "image_url": "https://user@cores.fyi/i.png",
+     "image_alt": "x"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "an image on https://user@cores.fyi"
+  },
+  {
+   "schema": "opup#/$defs/send",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "image_url": "https://cores.fyi:8443/i.png",
+     "image_alt": "x"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "valid": false,
+   "why": "an image on https://cores.fyi:8443"
+  }
+ ]
+}

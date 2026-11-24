@@ -12,6 +12,10 @@ authors = [{ name = "Graham Smith (Pop Boll)" }]
 dynamic = ["version"]
 dependencies = []
 
+[project.scripts]
+opups = "bollardeck.opups.cli:main"
+opups-mcp = "bollardeck.opups.mcp:main"
+
 [project.urls]
 Homepage = "https://popboll.com/sdk"
 Specification = "https://popboll.com/spec"

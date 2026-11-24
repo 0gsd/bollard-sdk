@@ -1,0 +1,4518 @@
+{
+ "version": 1,
+ "about": "Behaviour vectors for bollardeck.opups (Python) and its JavaScript twin. canonical: the UTF-8 text of canonical(value). hashes: subject_hash and content_hash. loads: whether loads(text) reads it. problems: the sorted set of places (the text before \": \") problems(doc, what, sender_kind) reports. answers: the places answer_problems reports. hosts and addresses: host_problems is empty, has_address. layouts: layout(opup, w, h, touch, kind, shared, levels). resolve: resolve(None, gesture, focus, order). steps: step_scale. Every document is made up.",
+ "canonical": [
+  {
+   "value": {
+    "b": [
+     1,
+     true,
+     null
+    ],
+    "a": "é\n\u001f\"\\",
+    "A": {
+     "z": -9007199254740991
+    }
+   },
+   "want": "{\"A\":{\"z\":-9007199254740991},\"a\":\"é\\n\\u001f\\\"\\\\\",\"b\":[1,true,null]}"
+  },
+  {
+   "value": {
+    "t": "opups-subject/1",
+    "subject": {
+     "pr": 1112,
+     "repo": "0gsd/popbollard"
+    }
+   },
+   "want": "{\"subject\":{\"pr\":1112,\"repo\":\"0gsd/popbollard\"},\"t\":\"opups-subject/1\"}"
+  },
+  {
+   "value": {
+    "z": " \u0000",
+    "a": [],
+    "m": {}
+   },
+   "want": "{\"a\":[],\"m\":{},\"z\":\" \\u0000\"}"
+  },
+  {
+   "value": "plain",
+   "want": "\"plain\""
+  },
+  {
+   "value": 0,
+   "want": "0"
+  },
+  {
+   "value": [
+    [
+     []
+    ]
+   ],
+   "want": "[[[]]]"
+  }
+ ],
+ "hashes": [
+  {
+   "subject": {
+    "action": "merge",
+    "repo": "0gsd/popbollard",
+    "pr": 1112,
+    "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+   },
+   "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1"
+  },
+  {
+   "subject": {
+    "emoji": "🎛",
+    "n": -1,
+    "list": [
+     true,
+     null
+    ]
+   },
+   "subject_hash": "7c83d15d5a0a233ecf16b008e49169d04cbcec142e3d5bbf1acf58e79a17e9cf"
+  }
+ ],
+ "content": [
+  {
+   "record": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "min_assurance": "passkey",
+    "id": "opup_9f2c41d07a1be3c5",
+    "sender": {
+     "kind": "agent",
+     "id": "ak_0123456789abcdef",
+     "name": "deploy bot"
+    },
+    "to": {
+     "sub": "K3QFZ7WBNM2XDYP4RA6T"
+    },
+    "created_ms": 1795132800000,
+    "expires_ms": 1795134600000,
+    "state": "answered",
+    "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+    "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+    "need": "passkey",
+    "answer": {
+     "kind": "approve",
+     "value": {
+      "approved": true
+     }
+    },
+    "assurance": "passkey",
+    "receipts": [
+     "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAxIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6IjI1NDMwZjA5MTRlNDhhYmJlMzNhMzk0OWE5ZTQ3NDI5NjViODIwODRlMzk3OTNlYzJmYjJmYzEwOTgxZTI0MmQiLCJpYXQiOjE3OTUxMzI5ODAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzNjOWE1MWUwN2QyYjg0ZjZhMWUwIiwib3B1cCI6Im9wdXBfOWYyYzQxZDA3YTFiZTNjNSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6IjJhMjdkZDI5Y2VmMzJhNTg1YzBjOWYyZTE4MDc3N2NhYmQzNTllMTdjMmVjNTJiM2JlM2ZhNWM3YmM2MzE4YzEiLCJ2ZXIiOjF9.fbvXXp0dC6I_LAs4edSW0IZohs-CrNurThWvx2W2wzmxOFpIbKTUJl_lvNRYIGkJvuygd1mwvFBxMae4K8viCw"
+    ],
+    "link_requested": false
+   },
+   "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d"
+  },
+  {
+   "name": "bundle",
+   "record": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Approve 3 dependency bumps",
+     "body": "server/requirements.txt, tests green on each."
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Bump",
+     "hold_label": "Hold"
+    },
+    "items": [
+     {
+      "title": "Bump requests 2.32.3 → 2.32.4",
+      "subject": {
+       "pkg": "requests",
+       "from": "2.32.3",
+       "to": "2.32.4"
+      }
+     },
+     {
+      "title": "Bump pillow 11.0.0 → 11.1.0",
+      "subject": {
+       "pkg": "pillow",
+       "from": "11.0.0",
+       "to": "11.1.0"
+      }
+     },
+     {
+      "title": "Bump cryptography 50.0.1 → 50.0.2",
+      "facts": [
+       {
+        "label": "advisory",
+        "value": "none"
+       }
+      ],
+      "subject": {
+       "pkg": "cryptography",
+       "from": "50.0.1",
+       "to": "50.0.2"
+      }
+     }
+    ],
+    "min_assurance": "device",
+    "ttl_s": 86400,
+    "urgency": "low",
+    "id": "opup_0011223344556677",
+    "sender": {
+     "kind": "agent",
+     "id": "ak_0123456789abcdef",
+     "name": "deps bot"
+    }
+   },
+   "content_hash": "8785793b8707e6ab63c6dd6388e0b1e510f5247ea09a08a965f8afb64f67481c"
+  },
+  {
+   "name": "choice with a link",
+   "record": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Your topic got 3 replies",
+     "body": "Want a digest every evening? You can change it any time.",
+     "image_url": "https://cores.fyi/uploads/digest-icon.png",
+     "image_alt": "The forum's logo"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "multi": false,
+     "options": [
+      {
+       "id": "daily",
+       "label": "Yes, evenings"
+      },
+      {
+       "id": "weekly",
+       "label": "Weekly"
+      },
+      {
+       "id": "no",
+       "label": "No thanks"
+      }
+     ]
+    },
+    "clickthru_url": "https://cores.fyi:443/t/42",
+    "ttl_s": 3600,
+    "dedupe_key": "digest-offer-2026w47",
+    "locale": "en",
+    "callback_url": "https://cores.fyi/hooks/popboll/opups",
+    "sender": {
+     "kind": "app",
+     "id": "cores-fyi",
+     "name": "cores.fyi"
+    }
+   },
+   "content_hash": "7d46274c82eadd93fa1927b74d7f8957fa76bc098259a7faf965a81e9f6bf8d3"
+  }
+ ],
+ "loads": [
+  {
+   "text": "{\"a\":1}",
+   "ok": true
+  },
+  {
+   "text": "{\"a\":1,\"a\":2}",
+   "ok": false
+  },
+  {
+   "text": "{\"a\":{\"b\":1,\"b\":1}}",
+   "ok": false
+  },
+  {
+   "text": "{\"a\":1,\"b\":{\"a\":1}}",
+   "ok": true
+  },
+  {
+   "text": "[{\"a\":1},{\"a\":1}]",
+   "ok": true
+  },
+  {
+   "text": "{\"a\":1.0}",
+   "ok": false
+  },
+  {
+   "text": "{\"a\":1e2}",
+   "ok": false
+  },
+  {
+   "text": "{\"a\":-0}",
+   "ok": false
+  },
+  {
+   "text": "{\"a\":-1}",
+   "ok": true
+  },
+  {
+   "text": "{\"a\":9007199254740991}",
+   "ok": true
+  },
+  {
+   "text": "{\"a\":9007199254740992}",
+   "ok": false
+  },
+  {
+   "text": "{\"a\":-9007199254740992}",
+   "ok": false
+  },
+  {
+   "text": "{\"a\":\"\\ud800\"}",
+   "ok": false
+  },
+  {
+   "text": "{\"a\":\"\\ud83c\\udf9b\"}",
+   "ok": true
+  },
+  {
+   "text": "{\"a\":NaN}",
+   "ok": false
+  },
+  {
+   "text": "{\"a\":\"1.0\"}",
+   "ok": true
+  },
+  {
+   "text": "{\"k\\\"ey\":1,\"k\\u0022ey\":2}",
+   "ok": false
+  },
+  {
+   "text": "1]}",
+   "ok": false
+  },
+  {
+   "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+   "ok": false
+  },
+  {
+   "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+   "ok": true
+  }
+ ],
+ "problems": [
+  {
+   "name": "the example approve",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": []
+  },
+  {
+   "name": "the example bundle",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Approve 3 dependency bumps",
+     "body": "server/requirements.txt, tests green on each."
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Bump",
+     "hold_label": "Hold"
+    },
+    "items": [
+     {
+      "title": "Bump requests 2.32.3 → 2.32.4",
+      "subject": {
+       "pkg": "requests",
+       "from": "2.32.3",
+       "to": "2.32.4"
+      }
+     },
+     {
+      "title": "Bump pillow 11.0.0 → 11.1.0",
+      "subject": {
+       "pkg": "pillow",
+       "from": "11.0.0",
+       "to": "11.1.0"
+      }
+     },
+     {
+      "title": "Bump cryptography 50.0.1 → 50.0.2",
+      "facts": [
+       {
+        "label": "advisory",
+        "value": "none"
+       }
+      ],
+      "subject": {
+       "pkg": "cryptography",
+       "from": "50.0.1",
+       "to": "50.0.2"
+      }
+     }
+    ],
+    "min_assurance": "device",
+    "ttl_s": 86400,
+    "urgency": "low"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": []
+  },
+  {
+   "name": "the example choice",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Your topic got 3 replies",
+     "body": "Want a digest every evening? You can change it any time.",
+     "image_url": "https://cores.fyi/uploads/digest-icon.png",
+     "image_alt": "The forum's logo"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "multi": false,
+     "options": [
+      {
+       "id": "daily",
+       "label": "Yes, evenings"
+      },
+      {
+       "id": "weekly",
+       "label": "Weekly"
+      },
+      {
+       "id": "no",
+       "label": "No thanks"
+      }
+     ]
+    },
+    "clickthru_url": "https://cores.fyi/t/digest-settings/812",
+    "ttl_s": 3600,
+    "dedupe_key": "digest-offer-2026w47",
+    "locale": "en",
+    "callback_url": "https://cores.fyi/hooks/popboll/opups"
+   },
+   "what": "send",
+   "sender_kind": "app",
+   "want": []
+  },
+  {
+   "name": "the example notice",
+   "doc": {
+    "v": 1,
+    "type": "notice",
+    "to": {
+     "handle": "jo_plays"
+    },
+    "notice": {
+     "title": "Jam tonight at 8?",
+     "body": "Bring the Pairtree. I'll set up the second cart."
+    },
+    "respoptions": {
+     "kind": "ack",
+     "label": "Got it"
+    },
+    "ttl_s": 21600
+   },
+   "what": "send",
+   "sender_kind": "person",
+   "want": []
+  },
+  {
+   "name": "the example record",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "min_assurance": "passkey",
+    "id": "opup_9f2c41d07a1be3c5",
+    "sender": {
+     "kind": "agent",
+     "id": "ak_0123456789abcdef",
+     "name": "deploy bot"
+    },
+    "to": {
+     "sub": "K3QFZ7WBNM2XDYP4RA6T"
+    },
+    "created_ms": 1795132800000,
+    "expires_ms": 1795134600000,
+    "state": "answered",
+    "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+    "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+    "need": "passkey",
+    "answer": {
+     "kind": "approve",
+     "value": {
+      "approved": true
+     }
+    },
+    "assurance": "passkey",
+    "receipts": [
+     "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAxIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6IjI1NDMwZjA5MTRlNDhhYmJlMzNhMzk0OWE5ZTQ3NDI5NjViODIwODRlMzk3OTNlYzJmYjJmYzEwOTgxZTI0MmQiLCJpYXQiOjE3OTUxMzI5ODAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzNjOWE1MWUwN2QyYjg0ZjZhMWUwIiwib3B1cCI6Im9wdXBfOWYyYzQxZDA3YTFiZTNjNSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6IjJhMjdkZDI5Y2VmMzJhNTg1YzBjOWYyZTE4MDc3N2NhYmQzNTllMTdjMmVjNTJiM2JlM2ZhNWM3YmM2MzE4YzEiLCJ2ZXIiOjF9.fbvXXp0dC6I_LAs4edSW0IZohs-CrNurThWvx2W2wzmxOFpIbKTUJl_lvNRYIGkJvuygd1mwvFBxMae4K8viCw"
+    ],
+    "link_requested": false
+   },
+   "what": "record",
+   "sender_kind": null,
+   "want": []
+  },
+  {
+   "name": "an address in the title",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "See example.com"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": []
+  },
+  {
+   "name": "www in the body",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "body": "go to www.x"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/notice/body"
+   ]
+  },
+  {
+   "name": "a scheme in a label",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "ftp://a"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/respoptions/go_label"
+   ]
+  },
+  {
+   "name": "a file name is not an address",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Edit RELEASING.md for 0.4.2"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": []
+  },
+  {
+   "name": "an own agent's details may hold an address",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Logs at https://ci.example.org/run/1",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": []
+  },
+  {
+   "name": "an own agent may name socket.io in a title",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Bump socket.io to 4.8"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": []
+  },
+  {
+   "name": "but not a scheme",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "See https://ci.example.org"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/notice/title"
+   ]
+  },
+  {
+   "name": "an app may not name socket.io",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Bump socket.io to 4.8"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "multi": false,
+     "options": [
+      {
+       "id": "daily",
+       "label": "Yes, evenings"
+      },
+      {
+       "id": "weekly",
+       "label": "Weekly"
+      },
+      {
+       "id": "no",
+       "label": "No thanks"
+      }
+     ]
+    },
+    "clickthru_url": "https://cores.fyi/t/digest-settings/812",
+    "ttl_s": 3600,
+    "dedupe_key": "digest-offer-2026w47",
+    "locale": "en",
+    "callback_url": "https://cores.fyi/hooks/popboll/opups"
+   },
+   "what": "send",
+   "sender_kind": "app",
+   "want": [
+    "/notice/title"
+   ]
+  },
+  {
+   "name": "nor anyone, untold the kind",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Bump socket.io to 4.8"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": null,
+   "want": [
+    "/notice/title"
+   ]
+  },
+  {
+   "name": "another sender's details may not",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Logs at https://ci.example.org/run/1",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "app",
+   "want": [
+    "/details"
+   ]
+  },
+  {
+   "name": "not NFC",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Café"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/notice/title"
+   ]
+  },
+  {
+   "name": "three newlines in the body",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "body": "a\nb\nc\nd"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/notice/body"
+   ]
+  },
+  {
+   "name": "401 lines of details",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "x\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/details"
+   ]
+  },
+  {
+   "name": "repeated option ids",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Your topic got 3 replies",
+     "body": "Want a digest every evening? You can change it any time.",
+     "image_url": "https://cores.fyi/uploads/digest-icon.png",
+     "image_alt": "The forum's logo"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "options": [
+      {
+       "id": "a",
+       "label": "A"
+      },
+      {
+       "id": "a",
+       "label": "B"
+      }
+     ]
+    },
+    "clickthru_url": "https://cores.fyi/t/digest-settings/812",
+    "ttl_s": 3600,
+    "dedupe_key": "digest-offer-2026w47",
+    "locale": "en",
+    "callback_url": "https://cores.fyi/hooks/popboll/opups"
+   },
+   "what": "send",
+   "sender_kind": "app",
+   "want": [
+    "/respoptions/options"
+   ]
+  },
+  {
+   "name": "picks without multi",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Your topic got 3 replies",
+     "body": "Want a digest every evening? You can change it any time.",
+     "image_url": "https://cores.fyi/uploads/digest-icon.png",
+     "image_alt": "The forum's logo"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "options": [
+      {
+       "id": "a",
+       "label": "A"
+      },
+      {
+       "id": "b",
+       "label": "B"
+      }
+     ],
+     "min_picks": 1
+    },
+    "clickthru_url": "https://cores.fyi/t/digest-settings/812",
+    "ttl_s": 3600,
+    "dedupe_key": "digest-offer-2026w47",
+    "locale": "en",
+    "callback_url": "https://cores.fyi/hooks/popboll/opups"
+   },
+   "what": "send",
+   "sender_kind": "app",
+   "want": [
+    "/respoptions/min_picks"
+   ]
+  },
+  {
+   "name": "too many picks",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Your topic got 3 replies",
+     "body": "Want a digest every evening? You can change it any time.",
+     "image_url": "https://cores.fyi/uploads/digest-icon.png",
+     "image_alt": "The forum's logo"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "multi": true,
+     "max_picks": 3,
+     "options": [
+      {
+       "id": "a",
+       "label": "A"
+      },
+      {
+       "id": "b",
+       "label": "B"
+      }
+     ]
+    },
+    "clickthru_url": "https://cores.fyi/t/digest-settings/812",
+    "ttl_s": 3600,
+    "dedupe_key": "digest-offer-2026w47",
+    "locale": "en",
+    "callback_url": "https://cores.fyi/hooks/popboll/opups"
+   },
+   "what": "send",
+   "sender_kind": "app",
+   "want": [
+    "/respoptions"
+   ]
+  },
+  {
+   "name": "a scale of 12 positions",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Rate it"
+    },
+    "respoptions": {
+     "kind": "scale",
+     "min": 0,
+     "max": 11,
+     "step": 1,
+     "labels": {
+      "min": "low",
+      "max": "high"
+     }
+    }
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/respoptions"
+   ]
+  },
+  {
+   "name": "a scale that steps past max",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Rate it"
+    },
+    "respoptions": {
+     "kind": "scale",
+     "min": 0,
+     "max": 10,
+     "step": 3,
+     "labels": {
+      "min": "low",
+      "max": "high"
+     }
+    }
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/respoptions/step"
+   ]
+  },
+  {
+   "name": "a start off the scale",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Rate it"
+    },
+    "respoptions": {
+     "kind": "scale",
+     "min": 0,
+     "max": 10,
+     "step": 2,
+     "start": 3,
+     "labels": {
+      "min": "low",
+      "max": "high"
+     }
+    }
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/respoptions/start"
+   ]
+  },
+  {
+   "name": "a good scale",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Rate it"
+    },
+    "respoptions": {
+     "kind": "scale",
+     "min": 1,
+     "max": 7,
+     "step": 1,
+     "start": 4,
+     "labels": {
+      "min": "low",
+      "max": "high"
+     }
+    }
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": []
+  },
+  {
+   "name": "a subject key with a space",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "a key": 1
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/subject"
+   ]
+  },
+  {
+   "name": "a subject nine deep",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "a": {
+      "b": {
+       "c": {
+        "d": {
+         "e": {
+          "f": {
+           "g": {
+            "h": {
+             "i": 1
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/subject/a/b/c/d/e/f/g/h"
+   ]
+  },
+  {
+   "name": "a subject over 4 KiB",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "blob": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/subject"
+   ]
+  },
+  {
+   "name": "a fraction in a subject",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "n": 1.5
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/subject/n"
+   ]
+  },
+  {
+   "name": "two items with one subject",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Approve 3 dependency bumps",
+     "body": "server/requirements.txt, tests green on each."
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Bump",
+     "hold_label": "Hold"
+    },
+    "items": [
+     {
+      "title": "a",
+      "subject": {
+       "n": 1
+      }
+     },
+     {
+      "title": "b",
+      "subject": {
+       "n": 1
+      }
+     }
+    ],
+    "min_assurance": "device",
+    "ttl_s": 86400,
+    "urgency": "low"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/items"
+   ]
+  },
+  {
+   "name": "a request living a week from an app",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Your topic got 3 replies",
+     "body": "Want a digest every evening? You can change it any time.",
+     "image_url": "https://cores.fyi/uploads/digest-icon.png",
+     "image_alt": "The forum's logo"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "multi": false,
+     "options": [
+      {
+       "id": "daily",
+       "label": "Yes, evenings"
+      },
+      {
+       "id": "weekly",
+       "label": "Weekly"
+      },
+      {
+       "id": "no",
+       "label": "No thanks"
+      }
+     ]
+    },
+    "clickthru_url": "https://cores.fyi/t/digest-settings/812",
+    "ttl_s": 604800,
+    "dedupe_key": "digest-offer-2026w47",
+    "locale": "en",
+    "callback_url": "https://cores.fyi/hooks/popboll/opups"
+   },
+   "what": "send",
+   "sender_kind": "app",
+   "want": [
+    "/ttl_s"
+   ]
+  },
+  {
+   "name": "a request living a week from an agent",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 604800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": []
+  },
+  {
+   "name": "a level the SDK does not know",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "biometric",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/min_assurance"
+   ]
+  },
+  {
+   "name": "an image on a hex address",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Hi",
+     "image_url": "https://0x7f.0.0.1/i.png",
+     "image_alt": "x"
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/notice/image_url"
+   ]
+  },
+  {
+   "name": "a click-through to a local name",
+   "doc": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "min_assurance": "passkey",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "clickthru_url": "https://printer.local/x"
+   },
+   "what": "send",
+   "sender_kind": "agent",
+   "want": [
+    "/clickthru_url"
+   ]
+  }
+ ],
+ "answers": [
+  {
+   "name": "approve",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "min_assurance": "passkey",
+    "id": "opup_9f2c41d07a1be3c5",
+    "sender": {
+     "kind": "agent",
+     "id": "ak_0123456789abcdef",
+     "name": "deploy bot"
+    },
+    "to": {
+     "sub": "K3QFZ7WBNM2XDYP4RA6T"
+    },
+    "created_ms": 1795132800000,
+    "expires_ms": 1795134600000,
+    "state": "answered",
+    "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+    "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+    "need": "passkey",
+    "answer": {
+     "kind": "approve",
+     "value": {
+      "approved": true
+     }
+    },
+    "assurance": "passkey",
+    "receipts": [
+     "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAxIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6IjI1NDMwZjA5MTRlNDhhYmJlMzNhMzk0OWE5ZTQ3NDI5NjViODIwODRlMzk3OTNlYzJmYjJmYzEwOTgxZTI0MmQiLCJpYXQiOjE3OTUxMzI5ODAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzNjOWE1MWUwN2QyYjg0ZjZhMWUwIiwib3B1cCI6Im9wdXBfOWYyYzQxZDA3YTFiZTNjNSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6IjJhMjdkZDI5Y2VmMzJhNTg1YzBjOWYyZTE4MDc3N2NhYmQzNTllMTdjMmVjNTJiM2JlM2ZhNWM3YmM2MzE4YzEiLCJ2ZXIiOjF9.fbvXXp0dC6I_LAs4edSW0IZohs-CrNurThWvx2W2wzmxOFpIbKTUJl_lvNRYIGkJvuygd1mwvFBxMae4K8viCw"
+    ],
+    "link_requested": false
+   },
+   "answer": {
+    "kind": "approve",
+    "value": {
+     "approved": true
+    }
+   },
+   "want": []
+  },
+  {
+   "name": "approve as a bare boolean",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "min_assurance": "passkey",
+    "id": "opup_9f2c41d07a1be3c5",
+    "sender": {
+     "kind": "agent",
+     "id": "ak_0123456789abcdef",
+     "name": "deploy bot"
+    },
+    "to": {
+     "sub": "K3QFZ7WBNM2XDYP4RA6T"
+    },
+    "created_ms": 1795132800000,
+    "expires_ms": 1795134600000,
+    "state": "answered",
+    "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+    "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+    "need": "passkey",
+    "answer": {
+     "kind": "approve",
+     "value": {
+      "approved": true
+     }
+    },
+    "assurance": "passkey",
+    "receipts": [
+     "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAxIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6IjI1NDMwZjA5MTRlNDhhYmJlMzNhMzk0OWE5ZTQ3NDI5NjViODIwODRlMzk3OTNlYzJmYjJmYzEwOTgxZTI0MmQiLCJpYXQiOjE3OTUxMzI5ODAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzNjOWE1MWUwN2QyYjg0ZjZhMWUwIiwib3B1cCI6Im9wdXBfOWYyYzQxZDA3YTFiZTNjNSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6IjJhMjdkZDI5Y2VmMzJhNTg1YzBjOWYyZTE4MDc3N2NhYmQzNTllMTdjMmVjNTJiM2JlM2ZhNWM3YmM2MzE4YzEiLCJ2ZXIiOjF9.fbvXXp0dC6I_LAs4edSW0IZohs-CrNurThWvx2W2wzmxOFpIbKTUJl_lvNRYIGkJvuygd1mwvFBxMae4K8viCw"
+    ],
+    "link_requested": false
+   },
+   "answer": {
+    "kind": "approve",
+    "value": true
+   },
+   "want": [
+    "(answer)",
+    "/value"
+   ]
+  },
+  {
+   "name": "the wrong kind",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "min_assurance": "passkey",
+    "id": "opup_9f2c41d07a1be3c5",
+    "sender": {
+     "kind": "agent",
+     "id": "ak_0123456789abcdef",
+     "name": "deploy bot"
+    },
+    "to": {
+     "sub": "K3QFZ7WBNM2XDYP4RA6T"
+    },
+    "created_ms": 1795132800000,
+    "expires_ms": 1795134600000,
+    "state": "answered",
+    "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+    "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+    "need": "passkey",
+    "answer": {
+     "kind": "approve",
+     "value": {
+      "approved": true
+     }
+    },
+    "assurance": "passkey",
+    "receipts": [
+     "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAxIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6IjI1NDMwZjA5MTRlNDhhYmJlMzNhMzk0OWE5ZTQ3NDI5NjViODIwODRlMzk3OTNlYzJmYjJmYzEwOTgxZTI0MmQiLCJpYXQiOjE3OTUxMzI5ODAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzNjOWE1MWUwN2QyYjg0ZjZhMWUwIiwib3B1cCI6Im9wdXBfOWYyYzQxZDA3YTFiZTNjNSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6IjJhMjdkZDI5Y2VmMzJhNTg1YzBjOWYyZTE4MDc3N2NhYmQzNTllMTdjMmVjNTJiM2JlM2ZhNWM3YmM2MzE4YzEiLCJ2ZXIiOjF9.fbvXXp0dC6I_LAs4edSW0IZohs-CrNurThWvx2W2wzmxOFpIbKTUJl_lvNRYIGkJvuygd1mwvFBxMae4K8viCw"
+    ],
+    "link_requested": false
+   },
+   "answer": {
+    "kind": "ack",
+    "value": null
+   },
+   "want": [
+    "/kind"
+   ]
+  },
+  {
+   "name": "a choice",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Your topic got 3 replies",
+     "body": "Want a digest every evening? You can change it any time.",
+     "image_url": "https://cores.fyi/uploads/digest-icon.png",
+     "image_alt": "The forum's logo"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "multi": false,
+     "options": [
+      {
+       "id": "daily",
+       "label": "Yes, evenings"
+      },
+      {
+       "id": "weekly",
+       "label": "Weekly"
+      },
+      {
+       "id": "no",
+       "label": "No thanks"
+      }
+     ]
+    },
+    "clickthru_url": "https://cores.fyi/t/digest-settings/812",
+    "ttl_s": 3600,
+    "dedupe_key": "digest-offer-2026w47",
+    "locale": "en",
+    "callback_url": "https://cores.fyi/hooks/popboll/opups"
+   },
+   "answer": {
+    "kind": "choice",
+    "value": [
+     "daily"
+    ]
+   },
+   "want": []
+  },
+  {
+   "name": "two picks without multi",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Your topic got 3 replies",
+     "body": "Want a digest every evening? You can change it any time.",
+     "image_url": "https://cores.fyi/uploads/digest-icon.png",
+     "image_alt": "The forum's logo"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "multi": false,
+     "options": [
+      {
+       "id": "daily",
+       "label": "Yes, evenings"
+      },
+      {
+       "id": "weekly",
+       "label": "Weekly"
+      },
+      {
+       "id": "no",
+       "label": "No thanks"
+      }
+     ]
+    },
+    "clickthru_url": "https://cores.fyi/t/digest-settings/812",
+    "ttl_s": 3600,
+    "dedupe_key": "digest-offer-2026w47",
+    "locale": "en",
+    "callback_url": "https://cores.fyi/hooks/popboll/opups"
+   },
+   "answer": {
+    "kind": "choice",
+    "value": [
+     "daily",
+     "weekly"
+    ]
+   },
+   "want": [
+    "/value"
+   ]
+  },
+  {
+   "name": "an id the opup does not have",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Your topic got 3 replies",
+     "body": "Want a digest every evening? You can change it any time.",
+     "image_url": "https://cores.fyi/uploads/digest-icon.png",
+     "image_alt": "The forum's logo"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "multi": false,
+     "options": [
+      {
+       "id": "daily",
+       "label": "Yes, evenings"
+      },
+      {
+       "id": "weekly",
+       "label": "Weekly"
+      },
+      {
+       "id": "no",
+       "label": "No thanks"
+      }
+     ]
+    },
+    "clickthru_url": "https://cores.fyi/t/digest-settings/812",
+    "ttl_s": 3600,
+    "dedupe_key": "digest-offer-2026w47",
+    "locale": "en",
+    "callback_url": "https://cores.fyi/hooks/popboll/opups"
+   },
+   "answer": {
+    "kind": "choice",
+    "value": [
+     "nope"
+    ]
+   },
+   "want": [
+    "/value"
+   ]
+  },
+  {
+   "name": "bundle items",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Approve 3 dependency bumps",
+     "body": "server/requirements.txt, tests green on each."
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Bump",
+     "hold_label": "Hold"
+    },
+    "items": [
+     {
+      "title": "Bump requests 2.32.3 → 2.32.4",
+      "subject": {
+       "pkg": "requests",
+       "from": "2.32.3",
+       "to": "2.32.4"
+      }
+     },
+     {
+      "title": "Bump pillow 11.0.0 → 11.1.0",
+      "subject": {
+       "pkg": "pillow",
+       "from": "11.0.0",
+       "to": "11.1.0"
+      }
+     },
+     {
+      "title": "Bump cryptography 50.0.1 → 50.0.2",
+      "facts": [
+       {
+        "label": "advisory",
+        "value": "none"
+       }
+      ],
+      "subject": {
+       "pkg": "cryptography",
+       "from": "50.0.1",
+       "to": "50.0.2"
+      }
+     }
+    ],
+    "min_assurance": "device",
+    "ttl_s": 86400,
+    "urgency": "low"
+   },
+   "answer": {
+    "kind": "items",
+    "items": [
+     {
+      "i": 0,
+      "value": {
+       "approved": true
+      }
+     },
+     {
+      "i": 1,
+      "value": {
+       "approved": false
+      }
+     }
+    ]
+   },
+   "want": []
+  },
+  {
+   "name": "a bundle item twice",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Approve 3 dependency bumps",
+     "body": "server/requirements.txt, tests green on each."
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Bump",
+     "hold_label": "Hold"
+    },
+    "items": [
+     {
+      "title": "Bump requests 2.32.3 → 2.32.4",
+      "subject": {
+       "pkg": "requests",
+       "from": "2.32.3",
+       "to": "2.32.4"
+      }
+     },
+     {
+      "title": "Bump pillow 11.0.0 → 11.1.0",
+      "subject": {
+       "pkg": "pillow",
+       "from": "11.0.0",
+       "to": "11.1.0"
+      }
+     },
+     {
+      "title": "Bump cryptography 50.0.1 → 50.0.2",
+      "facts": [
+       {
+        "label": "advisory",
+        "value": "none"
+       }
+      ],
+      "subject": {
+       "pkg": "cryptography",
+       "from": "50.0.1",
+       "to": "50.0.2"
+      }
+     }
+    ],
+    "min_assurance": "device",
+    "ttl_s": 86400,
+    "urgency": "low"
+   },
+   "answer": {
+    "kind": "items",
+    "items": [
+     {
+      "i": 0,
+      "value": {
+       "approved": true
+      }
+     },
+     {
+      "i": 0,
+      "value": {
+       "approved": false
+      }
+     }
+    ]
+   },
+   "want": [
+    "/items/1/i"
+   ]
+  },
+  {
+   "name": "an item past the end",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Approve 3 dependency bumps",
+     "body": "server/requirements.txt, tests green on each."
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Bump",
+     "hold_label": "Hold"
+    },
+    "items": [
+     {
+      "title": "Bump requests 2.32.3 → 2.32.4",
+      "subject": {
+       "pkg": "requests",
+       "from": "2.32.3",
+       "to": "2.32.4"
+      }
+     },
+     {
+      "title": "Bump pillow 11.0.0 → 11.1.0",
+      "subject": {
+       "pkg": "pillow",
+       "from": "11.0.0",
+       "to": "11.1.0"
+      }
+     },
+     {
+      "title": "Bump cryptography 50.0.1 → 50.0.2",
+      "facts": [
+       {
+        "label": "advisory",
+        "value": "none"
+       }
+      ],
+      "subject": {
+       "pkg": "cryptography",
+       "from": "50.0.1",
+       "to": "50.0.2"
+      }
+     }
+    ],
+    "min_assurance": "device",
+    "ttl_s": 86400,
+    "urgency": "low"
+   },
+   "answer": {
+    "kind": "items",
+    "items": [
+     {
+      "i": 9,
+      "value": {
+       "approved": true
+      }
+     }
+    ]
+   },
+   "want": [
+    "/items/0/i"
+   ]
+  },
+  {
+   "name": "a bundle answered as one",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Approve 3 dependency bumps",
+     "body": "server/requirements.txt, tests green on each."
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Bump",
+     "hold_label": "Hold"
+    },
+    "items": [
+     {
+      "title": "Bump requests 2.32.3 → 2.32.4",
+      "subject": {
+       "pkg": "requests",
+       "from": "2.32.3",
+       "to": "2.32.4"
+      }
+     },
+     {
+      "title": "Bump pillow 11.0.0 → 11.1.0",
+      "subject": {
+       "pkg": "pillow",
+       "from": "11.0.0",
+       "to": "11.1.0"
+      }
+     },
+     {
+      "title": "Bump cryptography 50.0.1 → 50.0.2",
+      "facts": [
+       {
+        "label": "advisory",
+        "value": "none"
+       }
+      ],
+      "subject": {
+       "pkg": "cryptography",
+       "from": "50.0.1",
+       "to": "50.0.2"
+      }
+     }
+    ],
+    "min_assurance": "device",
+    "ttl_s": 86400,
+    "urgency": "low"
+   },
+   "answer": {
+    "kind": "approve",
+    "value": {
+     "approved": true
+    }
+   },
+   "want": [
+    "/kind"
+   ]
+  },
+  {
+   "name": "a scale position",
+   "opup": {
+    "respoptions": {
+     "kind": "scale",
+     "min": 0,
+     "max": 10,
+     "step": 2
+    }
+   },
+   "answer": {
+    "kind": "scale",
+    "value": 4
+   },
+   "want": []
+  },
+  {
+   "name": "between scale positions",
+   "opup": {
+    "respoptions": {
+     "kind": "scale",
+     "min": 0,
+     "max": 10,
+     "step": 2
+    }
+   },
+   "answer": {
+    "kind": "scale",
+    "value": 5
+   },
+   "want": [
+    "/value"
+   ]
+  },
+  {
+   "name": "an ack",
+   "opup": {
+    "respoptions": {
+     "kind": "ack"
+    }
+   },
+   "answer": {
+    "kind": "ack",
+    "value": null
+   },
+   "want": []
+  }
+ ],
+ "hosts": [
+  {
+   "url": "https://cores.fyi/x",
+   "ok": true
+  },
+  {
+   "url": "https://cores.fyi:443/x",
+   "ok": true
+  },
+  {
+   "url": "https://a.b.example.org/i.png?x=1",
+   "ok": true
+  },
+  {
+   "url": "https://127.0.0.1/i",
+   "ok": false
+  },
+  {
+   "url": "https://127.1/i",
+   "ok": false
+  },
+  {
+   "url": "https://2130706433/i",
+   "ok": false
+  },
+  {
+   "url": "https://0x7f.1/i",
+   "ok": false
+  },
+  {
+   "url": "https://0x7f.example.com/i",
+   "ok": false
+  },
+  {
+   "url": "https://localhost/i",
+   "ok": false
+  },
+  {
+   "url": "https://a.localhost/i",
+   "ok": false
+  },
+  {
+   "url": "https://printer.local/i",
+   "ok": false
+  },
+  {
+   "url": "https://metadata.google.internal/i",
+   "ok": false
+  },
+  {
+   "url": "https://1.0.0.127.in-addr.arpa/i",
+   "ok": false
+  },
+  {
+   "url": "https://cores.fyi./i",
+   "ok": false
+  },
+  {
+   "url": "https://a..b/i",
+   "ok": false
+  },
+  {
+   "url": "https://.cores.fyi/i",
+   "ok": false
+  },
+  {
+   "url": "https://user@cores.fyi/i",
+   "ok": false
+  },
+  {
+   "url": "https://cores.fyi:8443/i",
+   "ok": false
+  },
+  {
+   "url": "https://[::1]/i",
+   "ok": false
+  },
+  {
+   "url": "http://cores.fyi/i",
+   "ok": false
+  },
+  {
+   "url": "https://cores/i",
+   "ok": false
+  },
+  {
+   "url": "https://-a.example.com/i",
+   "ok": false
+  },
+  {
+   "url": "https://xn--bcher-kva.example/i",
+   "ok": true
+  }
+ ],
+ "addresses": [
+  {
+   "text": "See example.com",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "see EXAMPLE.COM now",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "www.x",
+   "want": true,
+   "own_agent": true
+  },
+  {
+   "text": "WWW.x",
+   "want": true,
+   "own_agent": true
+  },
+  {
+   "text": "ftp://a",
+   "want": true,
+   "own_agent": true
+  },
+  {
+   "text": "mailto:x",
+   "want": false,
+   "own_agent": false
+  },
+  {
+   "text": "Edit docs/RELEASING.md",
+   "want": false,
+   "own_agent": false
+  },
+  {
+   "text": "0.4.2 is out",
+   "want": false,
+   "own_agent": false
+  },
+  {
+   "text": "Wait.What",
+   "want": false,
+   "own_agent": false
+  },
+  {
+   "text": "a.b.c.io",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "x@example.com",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "e.g. this",
+   "want": false,
+   "own_agent": false
+  },
+  {
+   "text": "the end.com",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "ſee.com",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "café.com",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "node.js",
+   "want": false,
+   "own_agent": false
+  },
+  {
+   "text": "foo.dev2",
+   "want": false,
+   "own_agent": false
+  },
+  {
+   "text": "my-app.dev",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "v1.2.co",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "ab.com",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "x﻿y.com",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "z᠎w.io",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "a b.com",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "「example.com」",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "Bump socket.io to 4.8",
+   "want": true,
+   "own_agent": false
+  },
+  {
+   "text": "http://x",
+   "want": true,
+   "own_agent": true
+  }
+ ],
+ "layouts": [
+  {
+   "name": "a Pairtree",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "min_assurance": "passkey",
+    "id": "opup_9f2c41d07a1be3c5",
+    "sender": {
+     "kind": "agent",
+     "id": "ak_0123456789abcdef",
+     "name": "deploy bot"
+    },
+    "to": {
+     "sub": "K3QFZ7WBNM2XDYP4RA6T"
+    },
+    "created_ms": 1795132800000,
+    "expires_ms": 1795134600000,
+    "state": "answered",
+    "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+    "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+    "need": "passkey",
+    "answer": {
+     "kind": "approve",
+     "value": {
+      "approved": true
+     }
+    },
+    "assurance": "passkey",
+    "receipts": [
+     "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAxIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6IjI1NDMwZjA5MTRlNDhhYmJlMzNhMzk0OWE5ZTQ3NDI5NjViODIwODRlMzk3OTNlYzJmYjJmYzEwOTgxZTI0MmQiLCJpYXQiOjE3OTUxMzI5ODAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzNjOWE1MWUwN2QyYjg0ZjZhMWUwIiwib3B1cCI6Im9wdXBfOWYyYzQxZDA3YTFiZTNjNSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6IjJhMjdkZDI5Y2VmMzJhNTg1YzBjOWYyZTE4MDc3N2NhYmQzNTllMTdjMmVjNTJiM2JlM2ZhNWM3YmM2MzE4YzEiLCJ2ZXIiOjF9.fbvXXp0dC6I_LAs4edSW0IZohs-CrNurThWvx2W2wzmxOFpIbKTUJl_lvNRYIGkJvuygd1mwvFBxMae4K8viCw"
+    ],
+    "link_requested": false
+   },
+   "w": 1024,
+   "h": 600,
+   "touch": true,
+   "kind": "pairtree",
+   "shared": false,
+   "levels": [
+    "tap"
+   ],
+   "want": {
+    "layout": "dock",
+    "card": {
+     "x": 102,
+     "y": 50,
+     "w": 820,
+     "h": 500
+    },
+    "art": {
+     "x": 137,
+     "y": 50,
+     "scale": 5
+    },
+    "bands": {
+     "top": 50,
+     "bottom": 50
+    },
+    "font": {
+     "title": 28,
+     "body": 22,
+     "small": 18
+    },
+    "touch_min": 64,
+    "image_max": 96,
+    "focus_ring": 4,
+    "facts_rows": 4,
+    "subject_lines": 6,
+    "details": "scroll",
+    "choice_rows": [],
+    "show": [
+     "sender",
+     "title",
+     "body",
+     "image",
+     "details",
+     "facts",
+     "subject",
+     "items",
+     "respoptions",
+     "exits"
+    ],
+    "answer_here": false,
+    "badge": "passkey",
+    "for_line": false
+   }
+  },
+  {
+   "name": "a Pairtree at 1080p",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "min_assurance": "passkey",
+    "id": "opup_9f2c41d07a1be3c5",
+    "sender": {
+     "kind": "agent",
+     "id": "ak_0123456789abcdef",
+     "name": "deploy bot"
+    },
+    "to": {
+     "sub": "K3QFZ7WBNM2XDYP4RA6T"
+    },
+    "created_ms": 1795132800000,
+    "expires_ms": 1795134600000,
+    "state": "answered",
+    "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+    "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+    "need": "passkey",
+    "answer": {
+     "kind": "approve",
+     "value": {
+      "approved": true
+     }
+    },
+    "assurance": "passkey",
+    "receipts": [
+     "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAxIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6IjI1NDMwZjA5MTRlNDhhYmJlMzNhMzk0OWE5ZTQ3NDI5NjViODIwODRlMzk3OTNlYzJmYjJmYzEwOTgxZTI0MmQiLCJpYXQiOjE3OTUxMzI5ODAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzNjOWE1MWUwN2QyYjg0ZjZhMWUwIiwib3B1cCI6Im9wdXBfOWYyYzQxZDA3YTFiZTNjNSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6IjJhMjdkZDI5Y2VmMzJhNTg1YzBjOWYyZTE4MDc3N2NhYmQzNTllMTdjMmVjNTJiM2JlM2ZhNWM3YmM2MzE4YzEiLCJ2ZXIiOjF9.fbvXXp0dC6I_LAs4edSW0IZohs-CrNurThWvx2W2wzmxOFpIbKTUJl_lvNRYIGkJvuygd1mwvFBxMae4K8viCw"
+    ],
+    "link_requested": false
+   },
+   "w": 1920,
+   "h": 1080,
+   "touch": true,
+   "kind": "pairtree",
+   "shared": false,
+   "levels": [
+    "tap"
+   ],
+   "want": {
+    "layout": "dock-hd",
+    "card": {
+     "x": 190,
+     "y": 70,
+     "w": 1540,
+     "h": 940
+    },
+    "art": {
+     "x": 285,
+     "y": 90,
+     "scale": 9
+    },
+    "bands": {
+     "top": 70,
+     "bottom": 70
+    },
+    "font": {
+     "title": 52,
+     "body": 41,
+     "small": 34
+    },
+    "touch_min": 120,
+    "image_max": 180,
+    "focus_ring": 4,
+    "facts_rows": 4,
+    "subject_lines": 6,
+    "details": "scroll",
+    "choice_rows": [],
+    "show": [
+     "sender",
+     "title",
+     "body",
+     "image",
+     "details",
+     "facts",
+     "subject",
+     "items",
+     "respoptions",
+     "exits"
+    ],
+    "answer_here": false,
+    "badge": "passkey",
+    "for_line": false
+   }
+  },
+  {
+   "name": "a Pairtree at 1280 x 720",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Your topic got 3 replies",
+     "body": "Want a digest every evening? You can change it any time.",
+     "image_url": "https://cores.fyi/uploads/digest-icon.png",
+     "image_alt": "The forum's logo"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "multi": false,
+     "options": [
+      {
+       "id": "daily",
+       "label": "Yes, evenings"
+      },
+      {
+       "id": "weekly",
+       "label": "Weekly"
+      },
+      {
+       "id": "no",
+       "label": "No thanks"
+      }
+     ]
+    },
+    "clickthru_url": "https://cores.fyi/t/digest-settings/812",
+    "ttl_s": 3600,
+    "dedupe_key": "digest-offer-2026w47",
+    "locale": "en",
+    "callback_url": "https://cores.fyi/hooks/popboll/opups"
+   },
+   "w": 1280,
+   "h": 720,
+   "touch": true,
+   "kind": "pairtree",
+   "shared": false,
+   "levels": [
+    "tap",
+    "device"
+   ],
+   "want": {
+    "layout": "dock-hd",
+    "card": {
+     "x": 127,
+     "y": 47,
+     "w": 1027,
+     "h": 627
+    },
+    "art": {
+     "x": 190,
+     "y": 60,
+     "scale": 6
+    },
+    "bands": {
+     "top": 47,
+     "bottom": 47
+    },
+    "font": {
+     "title": 52,
+     "body": 41,
+     "small": 34
+    },
+    "touch_min": 120,
+    "image_max": 180,
+    "focus_ring": 4,
+    "facts_rows": 4,
+    "subject_lines": 6,
+    "details": "scroll",
+    "choice_rows": [
+     3
+    ],
+    "show": [
+     "sender",
+     "title",
+     "body",
+     "image",
+     "details",
+     "facts",
+     "subject",
+     "items",
+     "respoptions",
+     "exits"
+    ],
+    "answer_here": true,
+    "badge": null,
+    "for_line": false
+   }
+  },
+  {
+   "name": "a Pop Snipler",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "min_assurance": "passkey",
+    "id": "opup_9f2c41d07a1be3c5",
+    "sender": {
+     "kind": "agent",
+     "id": "ak_0123456789abcdef",
+     "name": "deploy bot"
+    },
+    "to": {
+     "sub": "K3QFZ7WBNM2XDYP4RA6T"
+    },
+    "created_ms": 1795132800000,
+    "expires_ms": 1795134600000,
+    "state": "answered",
+    "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+    "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+    "need": "passkey",
+    "answer": {
+     "kind": "approve",
+     "value": {
+      "approved": true
+     }
+    },
+    "assurance": "passkey",
+    "receipts": [
+     "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAxIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6IjI1NDMwZjA5MTRlNDhhYmJlMzNhMzk0OWE5ZTQ3NDI5NjViODIwODRlMzk3OTNlYzJmYjJmYzEwOTgxZTI0MmQiLCJpYXQiOjE3OTUxMzI5ODAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzNjOWE1MWUwN2QyYjg0ZjZhMWUwIiwib3B1cCI6Im9wdXBfOWYyYzQxZDA3YTFiZTNjNSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6IjJhMjdkZDI5Y2VmMzJhNTg1YzBjOWYyZTE4MDc3N2NhYmQzNTllMTdjMmVjNTJiM2JlM2ZhNWM3YmM2MzE4YzEiLCJ2ZXIiOjF9.fbvXXp0dC6I_LAs4edSW0IZohs-CrNurThWvx2W2wzmxOFpIbKTUJl_lvNRYIGkJvuygd1mwvFBxMae4K8viCw"
+    ],
+    "link_requested": false
+   },
+   "w": 1920,
+   "h": 1080,
+   "touch": true,
+   "kind": "snipler",
+   "shared": false,
+   "levels": [
+    "tap",
+    "device"
+   ],
+   "want": {
+    "layout": "hd",
+    "card": {
+     "x": 410,
+     "y": 190,
+     "w": 1100,
+     "h": 700
+    },
+    "art": null,
+    "bands": {
+     "top": 0,
+     "bottom": 0
+    },
+    "font": {
+     "title": 36,
+     "body": 26,
+     "small": 22
+    },
+    "touch_min": 56,
+    "image_max": 160,
+    "focus_ring": 4,
+    "facts_rows": 12,
+    "subject_lines": 12,
+    "details": "scroll",
+    "choice_rows": [],
+    "show": [
+     "sender",
+     "title",
+     "body",
+     "image",
+     "details",
+     "facts",
+     "subject",
+     "items",
+     "respoptions",
+     "exits"
+    ],
+    "answer_here": false,
+    "badge": "passkey",
+    "for_line": false
+   }
+  },
+  {
+   "name": "a TV",
+   "opup": {
+    "v": 1,
+    "type": "notice",
+    "to": {
+     "handle": "jo_plays"
+    },
+    "notice": {
+     "title": "Jam tonight at 8?",
+     "body": "Bring the Pairtree. I'll set up the second cart."
+    },
+    "respoptions": {
+     "kind": "ack",
+     "label": "Got it"
+    },
+    "ttl_s": 21600
+   },
+   "w": 1920,
+   "h": 1080,
+   "touch": false,
+   "kind": "tv",
+   "shared": false,
+   "levels": [
+    "tap"
+   ],
+   "want": {
+    "layout": "tv",
+    "card": {
+     "x": 480,
+     "y": 240,
+     "w": 960,
+     "h": 600
+    },
+    "art": null,
+    "bands": {
+     "top": 0,
+     "bottom": 0
+    },
+    "font": {
+     "title": 48,
+     "body": 34,
+     "small": 30
+    },
+    "touch_min": 0,
+    "image_max": 192,
+    "focus_ring": 6,
+    "facts_rows": 6,
+    "subject_lines": 8,
+    "details": "scroll",
+    "choice_rows": [],
+    "show": [
+     "sender",
+     "title",
+     "body",
+     "image",
+     "details",
+     "facts",
+     "subject",
+     "items",
+     "respoptions",
+     "exits"
+    ],
+    "answer_here": true,
+    "badge": null,
+    "for_line": false
+   }
+  },
+  {
+   "name": "a 4K TV",
+   "opup": {
+    "v": 1,
+    "type": "notice",
+    "to": {
+     "handle": "jo_plays"
+    },
+    "notice": {
+     "title": "Jam tonight at 8?",
+     "body": "Bring the Pairtree. I'll set up the second cart."
+    },
+    "respoptions": {
+     "kind": "ack",
+     "label": "Got it"
+    },
+    "ttl_s": 21600
+   },
+   "w": 3840,
+   "h": 2160,
+   "touch": false,
+   "kind": "tv",
+   "shared": false,
+   "levels": [
+    "tap"
+   ],
+   "want": {
+    "layout": "tv",
+    "card": {
+     "x": 960,
+     "y": 480,
+     "w": 1920,
+     "h": 1200
+    },
+    "art": null,
+    "bands": {
+     "top": 0,
+     "bottom": 0
+    },
+    "font": {
+     "title": 48,
+     "body": 34,
+     "small": 30
+    },
+    "touch_min": 0,
+    "image_max": 192,
+    "focus_ring": 6,
+    "facts_rows": 6,
+    "subject_lines": 8,
+    "details": "scroll",
+    "choice_rows": [],
+    "show": [
+     "sender",
+     "title",
+     "body",
+     "image",
+     "details",
+     "facts",
+     "subject",
+     "items",
+     "respoptions",
+     "exits"
+    ],
+    "answer_here": true,
+    "badge": null,
+    "for_line": false
+   }
+  },
+  {
+   "name": "a phone",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "min_assurance": "passkey",
+    "id": "opup_9f2c41d07a1be3c5",
+    "sender": {
+     "kind": "agent",
+     "id": "ak_0123456789abcdef",
+     "name": "deploy bot"
+    },
+    "to": {
+     "sub": "K3QFZ7WBNM2XDYP4RA6T"
+    },
+    "created_ms": 1795132800000,
+    "expires_ms": 1795134600000,
+    "state": "answered",
+    "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+    "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+    "need": "passkey",
+    "answer": {
+     "kind": "approve",
+     "value": {
+      "approved": true
+     }
+    },
+    "assurance": "passkey",
+    "receipts": [
+     "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAxIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6IjI1NDMwZjA5MTRlNDhhYmJlMzNhMzk0OWE5ZTQ3NDI5NjViODIwODRlMzk3OTNlYzJmYjJmYzEwOTgxZTI0MmQiLCJpYXQiOjE3OTUxMzI5ODAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzNjOWE1MWUwN2QyYjg0ZjZhMWUwIiwib3B1cCI6Im9wdXBfOWYyYzQxZDA3YTFiZTNjNSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6IjJhMjdkZDI5Y2VmMzJhNTg1YzBjOWYyZTE4MDc3N2NhYmQzNTllMTdjMmVjNTJiM2JlM2ZhNWM3YmM2MzE4YzEiLCJ2ZXIiOjF9.fbvXXp0dC6I_LAs4edSW0IZohs-CrNurThWvx2W2wzmxOFpIbKTUJl_lvNRYIGkJvuygd1mwvFBxMae4K8viCw"
+    ],
+    "link_requested": false
+   },
+   "w": 390,
+   "h": 844,
+   "touch": true,
+   "kind": "web",
+   "shared": false,
+   "levels": [
+    "tap",
+    "device",
+    "passkey"
+   ],
+   "want": {
+    "layout": "phone",
+    "card": {
+     "x": 0,
+     "y": null,
+     "w": 390,
+     "h": null
+    },
+    "art": null,
+    "bands": {
+     "top": 0,
+     "bottom": 0
+    },
+    "font": {
+     "title": 22,
+     "body": 17,
+     "small": 15
+    },
+    "touch_min": 48,
+    "image_max": 72,
+    "focus_ring": 4,
+    "facts_rows": null,
+    "subject_lines": null,
+    "details": "full",
+    "choice_rows": [],
+    "show": [
+     "sender",
+     "title",
+     "body",
+     "image",
+     "details",
+     "facts",
+     "subject",
+     "items",
+     "respoptions",
+     "exits"
+    ],
+    "answer_here": true,
+    "badge": null,
+    "for_line": false
+   }
+  },
+  {
+   "name": "a laptop page",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "min_assurance": "passkey",
+    "id": "opup_9f2c41d07a1be3c5",
+    "sender": {
+     "kind": "agent",
+     "id": "ak_0123456789abcdef",
+     "name": "deploy bot"
+    },
+    "to": {
+     "sub": "K3QFZ7WBNM2XDYP4RA6T"
+    },
+    "created_ms": 1795132800000,
+    "expires_ms": 1795134600000,
+    "state": "answered",
+    "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+    "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+    "need": "passkey",
+    "answer": {
+     "kind": "approve",
+     "value": {
+      "approved": true
+     }
+    },
+    "assurance": "passkey",
+    "receipts": [
+     "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAxIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6IjI1NDMwZjA5MTRlNDhhYmJlMzNhMzk0OWE5ZTQ3NDI5NjViODIwODRlMzk3OTNlYzJmYjJmYzEwOTgxZTI0MmQiLCJpYXQiOjE3OTUxMzI5ODAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzNjOWE1MWUwN2QyYjg0ZjZhMWUwIiwib3B1cCI6Im9wdXBfOWYyYzQxZDA3YTFiZTNjNSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6IjJhMjdkZDI5Y2VmMzJhNTg1YzBjOWYyZTE4MDc3N2NhYmQzNTllMTdjMmVjNTJiM2JlM2ZhNWM3YmM2MzE4YzEiLCJ2ZXIiOjF9.fbvXXp0dC6I_LAs4edSW0IZohs-CrNurThWvx2W2wzmxOFpIbKTUJl_lvNRYIGkJvuygd1mwvFBxMae4K8viCw"
+    ],
+    "link_requested": false
+   },
+   "w": 1280,
+   "h": 800,
+   "touch": true,
+   "kind": "web",
+   "shared": false,
+   "levels": [
+    "tap",
+    "passkey"
+   ],
+   "want": {
+    "layout": "web",
+    "card": {
+     "x": 360,
+     "y": null,
+     "w": 560,
+     "h": null
+    },
+    "art": null,
+    "bands": {
+     "top": 0,
+     "bottom": 0
+    },
+    "font": {
+     "title": 22,
+     "body": 16,
+     "small": 14
+    },
+    "touch_min": 40,
+    "image_max": 96,
+    "focus_ring": 4,
+    "facts_rows": null,
+    "subject_lines": null,
+    "details": "full",
+    "choice_rows": [],
+    "show": [
+     "sender",
+     "title",
+     "body",
+     "image",
+     "details",
+     "facts",
+     "subject",
+     "items",
+     "respoptions",
+     "exits"
+    ],
+    "answer_here": true,
+    "badge": null,
+    "for_line": false
+   }
+  },
+  {
+   "name": "a shared Pairtree",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "min_assurance": "passkey",
+    "id": "opup_9f2c41d07a1be3c5",
+    "sender": {
+     "kind": "agent",
+     "id": "ak_0123456789abcdef",
+     "name": "deploy bot"
+    },
+    "to": {
+     "sub": "K3QFZ7WBNM2XDYP4RA6T"
+    },
+    "created_ms": 1795132800000,
+    "expires_ms": 1795134600000,
+    "state": "answered",
+    "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+    "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+    "need": "passkey",
+    "answer": {
+     "kind": "approve",
+     "value": {
+      "approved": true
+     }
+    },
+    "assurance": "passkey",
+    "receipts": [
+     "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAxIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6IjI1NDMwZjA5MTRlNDhhYmJlMzNhMzk0OWE5ZTQ3NDI5NjViODIwODRlMzk3OTNlYzJmYjJmYzEwOTgxZTI0MmQiLCJpYXQiOjE3OTUxMzI5ODAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzNjOWE1MWUwN2QyYjg0ZjZhMWUwIiwib3B1cCI6Im9wdXBfOWYyYzQxZDA3YTFiZTNjNSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6IjJhMjdkZDI5Y2VmMzJhNTg1YzBjOWYyZTE4MDc3N2NhYmQzNTllMTdjMmVjNTJiM2JlM2ZhNWM3YmM2MzE4YzEiLCJ2ZXIiOjF9.fbvXXp0dC6I_LAs4edSW0IZohs-CrNurThWvx2W2wzmxOFpIbKTUJl_lvNRYIGkJvuygd1mwvFBxMae4K8viCw"
+    ],
+    "link_requested": false
+   },
+   "w": 1024,
+   "h": 600,
+   "touch": true,
+   "kind": "pairtree",
+   "shared": true,
+   "levels": [
+    "tap"
+   ],
+   "want": {
+    "layout": "dock",
+    "card": {
+     "x": 102,
+     "y": 50,
+     "w": 820,
+     "h": 500
+    },
+    "art": {
+     "x": 137,
+     "y": 50,
+     "scale": 5
+    },
+    "bands": {
+     "top": 50,
+     "bottom": 50
+    },
+    "font": {
+     "title": 28,
+     "body": 22,
+     "small": 18
+    },
+    "touch_min": 64,
+    "image_max": 96,
+    "focus_ring": 4,
+    "facts_rows": 4,
+    "subject_lines": 6,
+    "details": "scroll",
+    "choice_rows": [],
+    "show": [
+     "sender",
+     "title",
+     "for",
+     "exits"
+    ],
+    "answer_here": false,
+    "badge": "passkey",
+    "for_line": true
+   }
+  },
+  {
+   "name": "a shared phone",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Merge PR 1112 to main?",
+     "body": "Close-out 0.4.2. All checks passed."
+    },
+    "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+    "facts": [
+     {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+     },
+     {
+      "label": "checks",
+      "value": "41/41"
+     }
+    ],
+    "subject": {
+     "action": "merge",
+     "repo": "0gsd/popbollard",
+     "pr": 1112,
+     "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+    },
+    "respoptions": {
+     "kind": "approve",
+     "go_label": "Merge",
+     "hold_label": "Hold"
+    },
+    "urgency": "normal",
+    "ttl_s": 1800,
+    "dedupe_key": "pr-1112-merge",
+    "locale": "en",
+    "min_assurance": "passkey",
+    "id": "opup_9f2c41d07a1be3c5",
+    "sender": {
+     "kind": "agent",
+     "id": "ak_0123456789abcdef",
+     "name": "deploy bot"
+    },
+    "to": {
+     "sub": "K3QFZ7WBNM2XDYP4RA6T"
+    },
+    "created_ms": 1795132800000,
+    "expires_ms": 1795134600000,
+    "state": "answered",
+    "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+    "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+    "need": "passkey",
+    "answer": {
+     "kind": "approve",
+     "value": {
+      "approved": true
+     }
+    },
+    "assurance": "passkey",
+    "receipts": [
+     "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAxIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6IjI1NDMwZjA5MTRlNDhhYmJlMzNhMzk0OWE5ZTQ3NDI5NjViODIwODRlMzk3OTNlYzJmYjJmYzEwOTgxZTI0MmQiLCJpYXQiOjE3OTUxMzI5ODAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzNjOWE1MWUwN2QyYjg0ZjZhMWUwIiwib3B1cCI6Im9wdXBfOWYyYzQxZDA3YTFiZTNjNSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6IjJhMjdkZDI5Y2VmMzJhNTg1YzBjOWYyZTE4MDc3N2NhYmQzNTllMTdjMmVjNTJiM2JlM2ZhNWM3YmM2MzE4YzEiLCJ2ZXIiOjF9.fbvXXp0dC6I_LAs4edSW0IZohs-CrNurThWvx2W2wzmxOFpIbKTUJl_lvNRYIGkJvuygd1mwvFBxMae4K8viCw"
+    ],
+    "link_requested": false
+   },
+   "w": 390,
+   "h": 844,
+   "touch": true,
+   "kind": "web",
+   "shared": true,
+   "levels": [
+    "passkey"
+   ],
+   "want": {
+    "layout": "phone",
+    "card": {
+     "x": 0,
+     "y": null,
+     "w": 390,
+     "h": null
+    },
+    "art": null,
+    "bands": {
+     "top": 0,
+     "bottom": 0
+    },
+    "font": {
+     "title": 22,
+     "body": 17,
+     "small": 15
+    },
+    "touch_min": 48,
+    "image_max": 72,
+    "focus_ring": 4,
+    "facts_rows": null,
+    "subject_lines": null,
+    "details": "full",
+    "choice_rows": [],
+    "show": [
+     "sender",
+     "title",
+     "body",
+     "image",
+     "details",
+     "facts",
+     "subject",
+     "items",
+     "respoptions",
+     "exits"
+    ],
+    "answer_here": true,
+    "badge": null,
+    "for_line": false
+   }
+  },
+  {
+   "name": "six options on a Pairtree",
+   "opup": {
+    "v": 1,
+    "type": "request",
+    "notice": {
+     "title": "Your topic got 3 replies",
+     "body": "Want a digest every evening? You can change it any time.",
+     "image_url": "https://cores.fyi/uploads/digest-icon.png",
+     "image_alt": "The forum's logo"
+    },
+    "respoptions": {
+     "kind": "choice",
+     "options": [
+      {
+       "id": "0",
+       "label": "0"
+      },
+      {
+       "id": "1",
+       "label": "1"
+      },
+      {
+       "id": "2",
+       "label": "2"
+      },
+      {
+       "id": "3",
+       "label": "3"
+      },
+      {
+       "id": "4",
+       "label": "4"
+      },
+      {
+       "id": "5",
+       "label": "5"
+      }
+     ]
+    },
+    "clickthru_url": "https://cores.fyi/t/digest-settings/812",
+    "ttl_s": 3600,
+    "dedupe_key": "digest-offer-2026w47",
+    "locale": "en",
+    "callback_url": "https://cores.fyi/hooks/popboll/opups"
+   },
+   "w": 1024,
+   "h": 600,
+   "touch": true,
+   "kind": "pairtree",
+   "shared": false,
+   "levels": [
+    "tap"
+   ],
+   "want": {
+    "layout": "dock",
+    "card": {
+     "x": 102,
+     "y": 50,
+     "w": 820,
+     "h": 500
+    },
+    "art": {
+     "x": 137,
+     "y": 50,
+     "scale": 5
+    },
+    "bands": {
+     "top": 50,
+     "bottom": 50
+    },
+    "font": {
+     "title": 28,
+     "body": 22,
+     "small": 18
+    },
+    "touch_min": 64,
+    "image_max": 96,
+    "focus_ring": 4,
+    "facts_rows": 4,
+    "subject_lines": 6,
+    "details": "scroll",
+    "choice_rows": [
+     3,
+     3
+    ],
+    "show": [
+     "sender",
+     "title",
+     "body",
+     "image",
+     "details",
+     "facts",
+     "subject",
+     "items",
+     "respoptions",
+     "exits"
+    ],
+    "answer_here": true,
+    "badge": null,
+    "for_line": false
+   }
+  },
+  {
+   "name": "no kind, 1024 x 600",
+   "opup": {
+    "v": 1,
+    "type": "notice",
+    "to": {
+     "handle": "jo_plays"
+    },
+    "notice": {
+     "title": "Jam tonight at 8?",
+     "body": "Bring the Pairtree. I'll set up the second cart."
+    },
+    "respoptions": {
+     "kind": "ack",
+     "label": "Got it"
+    },
+    "ttl_s": 21600
+   },
+   "w": 1024,
+   "h": 600,
+   "touch": true,
+   "kind": null,
+   "shared": false,
+   "levels": [
+    "tap"
+   ],
+   "want": {
+    "layout": "dock",
+    "card": {
+     "x": 102,
+     "y": 50,
+     "w": 820,
+     "h": 500
+    },
+    "art": {
+     "x": 137,
+     "y": 50,
+     "scale": 5
+    },
+    "bands": {
+     "top": 50,
+     "bottom": 50
+    },
+    "font": {
+     "title": 28,
+     "body": 22,
+     "small": 18
+    },
+    "touch_min": 64,
+    "image_max": 96,
+    "focus_ring": 4,
+    "facts_rows": 4,
+    "subject_lines": 6,
+    "details": "scroll",
+    "choice_rows": [],
+    "show": [
+     "sender",
+     "title",
+     "body",
+     "image",
+     "details",
+     "facts",
+     "subject",
+     "items",
+     "respoptions",
+     "exits"
+    ],
+    "answer_here": true,
+    "badge": null,
+    "for_line": false
+   }
+  }
+ ],
+ "resolve": [
+  {
+   "order": [
+    "hold",
+    "go",
+    "exits"
+   ],
+   "gesture": "tap1",
+   "focus": "hold",
+   "want": {
+    "do": "scroll",
+    "by": -1
+   }
+  },
+  {
+   "order": [
+    "hold",
+    "go",
+    "exits"
+   ],
+   "gesture": "tap3",
+   "focus": "hold",
+   "want": {
+    "do": "focus",
+    "to": "go"
+   }
+  },
+  {
+   "order": [
+    "hold",
+    "go",
+    "exits"
+   ],
+   "gesture": "tap3",
+   "focus": "exits",
+   "want": {
+    "do": "scroll",
+    "by": 1
+   }
+  },
+  {
+   "order": [
+    "hold",
+    "go",
+    "exits"
+   ],
+   "gesture": "tap1",
+   "focus": null,
+   "want": {
+    "do": "focus",
+    "to": "hold"
+   }
+  },
+  {
+   "order": [
+    "hold",
+    "go",
+    "exits"
+   ],
+   "gesture": "tap2",
+   "focus": "exits",
+   "want": {
+    "do": "select",
+    "on": "exits"
+   }
+  },
+  {
+   "order": [
+    "hold",
+    "go",
+    "exits"
+   ],
+   "gesture": "hold2",
+   "focus": null,
+   "want": {
+    "do": "dismiss"
+   }
+  },
+  {
+   "order": [
+    "hold",
+    "go",
+    "exits"
+   ],
+   "gesture": "hold1",
+   "focus": null,
+   "want": {
+    "do": "exits"
+   }
+  },
+  {
+   "order": [
+    "hold",
+    "go",
+    "exits"
+   ],
+   "gesture": "hold3",
+   "focus": null,
+   "want": {
+    "do": "power"
+   }
+  },
+  {
+   "order": [
+    "hold",
+    "go",
+    "exits"
+   ],
+   "gesture": "tap1x3",
+   "focus": null,
+   "want": {
+    "do": null
+   }
+  },
+  {
+   "order": [
+    "hold",
+    "go",
+    "exits"
+   ],
+   "gesture": "tap2x2",
+   "focus": null,
+   "want": {
+    "do": null
+   }
+  },
+  {
+   "order": [
+    "option:daily",
+    "option:weekly",
+    "option:no",
+    "exits"
+   ],
+   "gesture": "tap1",
+   "focus": "option:daily",
+   "want": {
+    "do": "scroll",
+    "by": -1
+   }
+  },
+  {
+   "order": [
+    "option:daily",
+    "option:weekly",
+    "option:no",
+    "exits"
+   ],
+   "gesture": "tap3",
+   "focus": "option:daily",
+   "want": {
+    "do": "focus",
+    "to": "option:weekly"
+   }
+  },
+  {
+   "order": [
+    "option:daily",
+    "option:weekly",
+    "option:no",
+    "exits"
+   ],
+   "gesture": "tap3",
+   "focus": "exits",
+   "want": {
+    "do": "scroll",
+    "by": 1
+   }
+  },
+  {
+   "order": [
+    "option:daily",
+    "option:weekly",
+    "option:no",
+    "exits"
+   ],
+   "gesture": "tap1",
+   "focus": null,
+   "want": {
+    "do": "focus",
+    "to": "option:daily"
+   }
+  },
+  {
+   "order": [
+    "option:daily",
+    "option:weekly",
+    "option:no",
+    "exits"
+   ],
+   "gesture": "tap2",
+   "focus": "exits",
+   "want": {
+    "do": "select",
+    "on": "exits"
+   }
+  },
+  {
+   "order": [
+    "option:daily",
+    "option:weekly",
+    "option:no",
+    "exits"
+   ],
+   "gesture": "hold2",
+   "focus": null,
+   "want": {
+    "do": "dismiss"
+   }
+  },
+  {
+   "order": [
+    "option:daily",
+    "option:weekly",
+    "option:no",
+    "exits"
+   ],
+   "gesture": "hold1",
+   "focus": null,
+   "want": {
+    "do": "exits"
+   }
+  },
+  {
+   "order": [
+    "option:daily",
+    "option:weekly",
+    "option:no",
+    "exits"
+   ],
+   "gesture": "hold3",
+   "focus": null,
+   "want": {
+    "do": "power"
+   }
+  },
+  {
+   "order": [
+    "option:daily",
+    "option:weekly",
+    "option:no",
+    "exits"
+   ],
+   "gesture": "tap1x3",
+   "focus": null,
+   "want": {
+    "do": null
+   }
+  },
+  {
+   "order": [
+    "option:daily",
+    "option:weekly",
+    "option:no",
+    "exits"
+   ],
+   "gesture": "tap2x2",
+   "focus": null,
+   "want": {
+    "do": null
+   }
+  },
+  {
+   "order": [
+    "item:0",
+    "item:1",
+    "item:2",
+    "all_hold",
+    "all_go",
+    "exits"
+   ],
+   "gesture": "tap1",
+   "focus": "item:0",
+   "want": {
+    "do": "scroll",
+    "by": -1
+   }
+  },
+  {
+   "order": [
+    "item:0",
+    "item:1",
+    "item:2",
+    "all_hold",
+    "all_go",
+    "exits"
+   ],
+   "gesture": "tap3",
+   "focus": "item:0",
+   "want": {
+    "do": "focus",
+    "to": "item:1"
+   }
+  },
+  {
+   "order": [
+    "item:0",
+    "item:1",
+    "item:2",
+    "all_hold",
+    "all_go",
+    "exits"
+   ],
+   "gesture": "tap3",
+   "focus": "exits",
+   "want": {
+    "do": "scroll",
+    "by": 1
+   }
+  },
+  {
+   "order": [
+    "item:0",
+    "item:1",
+    "item:2",
+    "all_hold",
+    "all_go",
+    "exits"
+   ],
+   "gesture": "tap1",
+   "focus": null,
+   "want": {
+    "do": "focus",
+    "to": "item:0"
+   }
+  },
+  {
+   "order": [
+    "item:0",
+    "item:1",
+    "item:2",
+    "all_hold",
+    "all_go",
+    "exits"
+   ],
+   "gesture": "tap2",
+   "focus": "exits",
+   "want": {
+    "do": "select",
+    "on": "exits"
+   }
+  },
+  {
+   "order": [
+    "item:0",
+    "item:1",
+    "item:2",
+    "all_hold",
+    "all_go",
+    "exits"
+   ],
+   "gesture": "hold2",
+   "focus": null,
+   "want": {
+    "do": "dismiss"
+   }
+  },
+  {
+   "order": [
+    "item:0",
+    "item:1",
+    "item:2",
+    "all_hold",
+    "all_go",
+    "exits"
+   ],
+   "gesture": "hold1",
+   "focus": null,
+   "want": {
+    "do": "exits"
+   }
+  },
+  {
+   "order": [
+    "item:0",
+    "item:1",
+    "item:2",
+    "all_hold",
+    "all_go",
+    "exits"
+   ],
+   "gesture": "hold3",
+   "focus": null,
+   "want": {
+    "do": "power"
+   }
+  },
+  {
+   "order": [
+    "item:0",
+    "item:1",
+    "item:2",
+    "all_hold",
+    "all_go",
+    "exits"
+   ],
+   "gesture": "tap1x3",
+   "focus": null,
+   "want": {
+    "do": null
+   }
+  },
+  {
+   "order": [
+    "item:0",
+    "item:1",
+    "item:2",
+    "all_hold",
+    "all_go",
+    "exits"
+   ],
+   "gesture": "tap2x2",
+   "focus": null,
+   "want": {
+    "do": null
+   }
+  },
+  {
+   "order": [
+    "ack",
+    "exits"
+   ],
+   "gesture": "tap1",
+   "focus": "ack",
+   "want": {
+    "do": "scroll",
+    "by": -1
+   }
+  },
+  {
+   "order": [
+    "ack",
+    "exits"
+   ],
+   "gesture": "tap3",
+   "focus": "ack",
+   "want": {
+    "do": "focus",
+    "to": "exits"
+   }
+  },
+  {
+   "order": [
+    "ack",
+    "exits"
+   ],
+   "gesture": "tap3",
+   "focus": "exits",
+   "want": {
+    "do": "scroll",
+    "by": 1
+   }
+  },
+  {
+   "order": [
+    "ack",
+    "exits"
+   ],
+   "gesture": "tap1",
+   "focus": null,
+   "want": {
+    "do": "focus",
+    "to": "ack"
+   }
+  },
+  {
+   "order": [
+    "ack",
+    "exits"
+   ],
+   "gesture": "tap2",
+   "focus": "exits",
+   "want": {
+    "do": "select",
+    "on": "exits"
+   }
+  },
+  {
+   "order": [
+    "ack",
+    "exits"
+   ],
+   "gesture": "hold2",
+   "focus": null,
+   "want": {
+    "do": "dismiss"
+   }
+  },
+  {
+   "order": [
+    "ack",
+    "exits"
+   ],
+   "gesture": "hold1",
+   "focus": null,
+   "want": {
+    "do": "exits"
+   }
+  },
+  {
+   "order": [
+    "ack",
+    "exits"
+   ],
+   "gesture": "hold3",
+   "focus": null,
+   "want": {
+    "do": "power"
+   }
+  },
+  {
+   "order": [
+    "ack",
+    "exits"
+   ],
+   "gesture": "tap1x3",
+   "focus": null,
+   "want": {
+    "do": null
+   }
+  },
+  {
+   "order": [
+    "ack",
+    "exits"
+   ],
+   "gesture": "tap2x2",
+   "focus": null,
+   "want": {
+    "do": null
+   }
+  },
+  {
+   "order": [
+    "scale",
+    "exits"
+   ],
+   "gesture": "tap1",
+   "focus": "scale",
+   "want": {
+    "do": "scroll",
+    "by": -1
+   }
+  },
+  {
+   "order": [
+    "scale",
+    "exits"
+   ],
+   "gesture": "tap3",
+   "focus": "scale",
+   "want": {
+    "do": "focus",
+    "to": "exits"
+   }
+  },
+  {
+   "order": [
+    "scale",
+    "exits"
+   ],
+   "gesture": "tap3",
+   "focus": "exits",
+   "want": {
+    "do": "scroll",
+    "by": 1
+   }
+  },
+  {
+   "order": [
+    "scale",
+    "exits"
+   ],
+   "gesture": "tap1",
+   "focus": null,
+   "want": {
+    "do": "focus",
+    "to": "scale"
+   }
+  },
+  {
+   "order": [
+    "scale",
+    "exits"
+   ],
+   "gesture": "tap2",
+   "focus": "exits",
+   "want": {
+    "do": "select",
+    "on": "exits"
+   }
+  },
+  {
+   "order": [
+    "scale",
+    "exits"
+   ],
+   "gesture": "hold2",
+   "focus": null,
+   "want": {
+    "do": "dismiss"
+   }
+  },
+  {
+   "order": [
+    "scale",
+    "exits"
+   ],
+   "gesture": "hold1",
+   "focus": null,
+   "want": {
+    "do": "exits"
+   }
+  },
+  {
+   "order": [
+    "scale",
+    "exits"
+   ],
+   "gesture": "hold3",
+   "focus": null,
+   "want": {
+    "do": "power"
+   }
+  },
+  {
+   "order": [
+    "scale",
+    "exits"
+   ],
+   "gesture": "tap1x3",
+   "focus": null,
+   "want": {
+    "do": null
+   }
+  },
+  {
+   "order": [
+    "scale",
+    "exits"
+   ],
+   "gesture": "tap2x2",
+   "focus": null,
+   "want": {
+    "do": null
+   }
+  }
+ ],
+ "steps": [
+  {
+   "respoptions": {
+    "min": 0,
+    "max": 10,
+    "step": 2
+   },
+   "value": null,
+   "delta": 1,
+   "want": 6
+  },
+  {
+   "respoptions": {
+    "min": 0,
+    "max": 10,
+    "step": 2
+   },
+   "value": 10,
+   "delta": 3,
+   "want": 10
+  },
+  {
+   "respoptions": {
+    "min": 1,
+    "max": 7,
+    "start": 4
+   },
+   "value": null,
+   "delta": -1,
+   "want": 3
+  },
+  {
+   "respoptions": {
+    "min": -5,
+    "max": 5
+   },
+   "value": -5,
+   "delta": -2,
+   "want": -5
+  },
+  {
+   "respoptions": {
+    "min": 0,
+    "max": 9,
+    "step": 3
+   },
+   "value": null,
+   "delta": 0,
+   "want": 3
+  }
+ ]
+}

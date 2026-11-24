@@ -1,0 +1,12 @@
+{
+  "t": "link",
+  "link": {
+    "via": "bridge",
+    "up": true
+  },
+  "slot": {
+    "index": 0,
+    "active": true,
+    "other": "same_person"
+  }
+}

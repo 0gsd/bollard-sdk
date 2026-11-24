@@ -1,0 +1,73 @@
+{
+  "v": 2,
+  "class": "screen",
+  "model": "SNIPLER-B",
+  "serial": "SB0001",
+  "fw": "0.1.0",
+  "slots": [
+    {
+      "index": 0,
+      "occupied": true,
+      "pd": {
+        "volts": [
+          5,
+          9,
+          15
+        ],
+        "amps": 3
+      }
+    },
+    {
+      "index": 1,
+      "occupied": false,
+      "pd": {
+        "volts": [
+          5,
+          9,
+          15
+        ],
+        "amps": 3
+      }
+    }
+  ],
+  "slot": {
+    "index": 0,
+    "active": true,
+    "other": "empty",
+    "other_colour": "#ff8800"
+  },
+  "display": {
+    "w": 1920,
+    "h": 1080,
+    "touch": true,
+    "on": true
+  },
+  "link": {
+    "via": "relay",
+    "up": false
+  },
+  "knobs": [
+    "volume"
+  ],
+  "swap": [
+    "lamp",
+    "forced"
+  ],
+  "layer": "K",
+  "battery": null,
+  "inputs": [
+    "buttons",
+    "encoder",
+    "power"
+  ],
+  "audio": {
+    "outputs": [
+      "line",
+      "phones"
+    ]
+  },
+  "midi": {
+    "in": true,
+    "out": true
+  }
+}

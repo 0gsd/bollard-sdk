@@ -1,0 +1,17 @@
+{
+  "kind": "items",
+  "items": [
+    {
+      "i": 0,
+      "value": {
+        "approved": true
+      }
+    },
+    {
+      "i": 2,
+      "value": {
+        "approved": true
+      }
+    }
+  ]
+}

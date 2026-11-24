@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "id": "ak_0123456789abcdef",
+  "name": "deploy bot",
+  "hint": "opk_…Wq3Z",
+  "via": "device_grant",
+  "scope": [
+    "self"
+  ],
+  "callback_hosts": [
+    "ci.example.org"
+  ],
+  "floor": "passkey",
+  "created_ms": 1795046400000,
+  "last_used_ms": 1795132800000,
+  "revoked_ms": null
+}

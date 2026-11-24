@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "event": "opup.snoozed",
+  "event_id": "ev_5a1c0e9f3b7d2468",
+  "aud": "ak_0123456789abcdef",
+  "id": "opup_9f2c41d07a1be3c5",
+  "sub": "K3QFZ7WBNM2XDYP4RA6T",
+  "dedupe_key": "pr-1112-merge",
+  "state": "answered",
+  "answer": {
+    "kind": "approve",
+    "value": {
+      "approved": true
+    }
+  },
+  "assurance": "passkey",
+  "receipt": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAxIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6IjI1NDMwZjA5MTRlNDhhYmJlMzNhMzk0OWE5ZTQ3NDI5NjViODIwODRlMzk3OTNlYzJmYjJmYzEwOTgxZTI0MmQiLCJpYXQiOjE3OTUxMzI5ODAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzNjOWE1MWUwN2QyYjg0ZjZhMWUwIiwib3B1cCI6Im9wdXBfOWYyYzQxZDA3YTFiZTNjNSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6IjJhMjdkZDI5Y2VmMzJhNTg1YzBjOWYyZTE4MDc3N2NhYmQzNTllMTdjMmVjNTJiM2JlM2ZhNWM3YmM2MzE4YzEiLCJ2ZXIiOjF9.fbvXXp0dC6I_LAs4edSW0IZohs-CrNurThWvx2W2wzmxOFpIbKTUJl_lvNRYIGkJvuygd1mwvFBxMae4K8viCw",
+  "at_ms": 1795133011000,
+  "link_requested": false
+}

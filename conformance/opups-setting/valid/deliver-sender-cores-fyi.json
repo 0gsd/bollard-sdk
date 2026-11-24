@@ -1,0 +1,7 @@
+{
+  "key": "opups.deliver.sender.cores-fyi",
+  "val": {
+    "notice": "decline",
+    "request": "interrupt"
+  }
+}

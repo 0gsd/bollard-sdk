@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://popboll.com/sdk/schema/opup-event.schema.json",
+  "title": "Opup webhook event (opups 2, draft for 0.4.3)",
+  "description": "The body popboll.com POSTs to a sender's callback_url, signed in the Opups-Signature header with popboll.com's webhook key (OPUPS.md §11.2, §11.3). A receiver refuses a body whose aud isn't its own sender id, and deduplicates on event_id.",
+  "type": "object",
+  "required": [
+    "v",
+    "event",
+    "event_id",
+    "aud",
+    "id",
+    "sub",
+    "state",
+    "at_ms"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "type": "integer",
+      "const": 1
+    },
+    "event": {
+      "type": "string",
+      "enum": [
+        "opup.shown",
+        "opup.items_answered",
+        "opup.answered",
+        "opup.dismissed",
+        "opup.expired",
+        "opup.declined",
+        "opup.cancelled",
+        "opup.link_requested"
+      ]
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^ev_[0-9a-f]{16}$"
+    },
+    "aud": {
+      "$ref": "opup.schema.json#/$defs/sender_id"
+    },
+    "id": {
+      "$ref": "opup.schema.json#/$defs/opup_id"
+    },
+    "sub": {
+      "$ref": "opup.schema.json#/$defs/sub"
+    },
+    "dedupe_key": {
+      "$ref": "opup.schema.json#/$defs/dedupe_key"
+    },
+    "state": {
+      "$ref": "opup.schema.json#/$defs/state"
+    },
+    "reason": {
+      "$ref": "opup.schema.json#/$defs/reason"
+    },
+    "answer": {
+      "$ref": "opup-answer.schema.json#/$defs/answer"
+    },
+    "assurance": {
+      "$ref": "opup.schema.json#/$defs/level"
+    },
+    "receipt": {
+      "$ref": "opup.schema.json#/$defs/jws"
+    },
+    "at_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "link_requested": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "enum": [
+              "opup.answered",
+              "opup.items_answered"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "answer",
+          "assurance",
+          "receipt"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "enum": [
+              "opup.declined",
+              "opup.expired"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      }
+    }
+  ]
+}

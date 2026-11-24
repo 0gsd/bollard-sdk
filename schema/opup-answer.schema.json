@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://popboll.com/sdk/schema/opup-answer.schema.json",
+  "title": "Opup answer (opups 2, draft for 0.4.3)",
+  "description": "What a person answered (OPUPS.md §4.2, §4.3). For a bundle, `items` holds every item decided so far, each with the value its kind gives. Checked beyond this schema by bollardeck.opups.problems(): the value fits the opup's respoptions (an option id it offered, a scale position, one id when multi is false), and item indexes are unique and inside the bundle.",
+  "$ref": "#/$defs/answer",
+  "$defs": {
+    "value_choice": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_-]{1,32}$"
+      }
+    },
+    "value_scale": {
+      "type": "integer"
+    },
+    "value_approve": {
+      "type": "object",
+      "required": [
+        "approved"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "approved": {
+          "type": "boolean"
+        }
+      }
+    },
+    "item_value": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value_choice"
+        },
+        {
+          "$ref": "#/$defs/value_scale"
+        },
+        {
+          "$ref": "#/$defs/value_approve"
+        }
+      ]
+    },
+    "answer": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "ack"
+            },
+            "value": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "choice"
+            },
+            "value": {
+              "$ref": "#/$defs/value_choice"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "scale"
+            },
+            "value": {
+              "$ref": "#/$defs/value_scale"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "approve"
+            },
+            "value": {
+              "$ref": "#/$defs/value_approve"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "items"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "type": "object",
+                "required": [
+                  "i",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "i": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 49
+                  },
+                  "value": {
+                    "$ref": "#/$defs/item_value"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

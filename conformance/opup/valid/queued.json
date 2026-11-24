@@ -1,0 +1,51 @@
+{
+  "v": 1,
+  "type": "request",
+  "notice": {
+    "title": "Merge PR 1112 to main?",
+    "body": "Close-out 0.4.2. All checks passed."
+  },
+  "details": "Merges claude/0-4-2-closeout into main.\nTouches docs/RELEASING.md and docs/RELEASE_0.4.2.md.",
+  "facts": [
+    {
+      "label": "repo",
+      "value": "0gsd/popbollard"
+    },
+    {
+      "label": "checks",
+      "value": "41/41"
+    }
+  ],
+  "subject": {
+    "action": "merge",
+    "repo": "0gsd/popbollard",
+    "pr": 1112,
+    "head": "4715d0eb2c3f5e9a1d6b8c7e0f2a4b6c8d0e1f3a"
+  },
+  "respoptions": {
+    "kind": "approve",
+    "go_label": "Merge",
+    "hold_label": "Hold"
+  },
+  "urgency": "normal",
+  "ttl_s": 1800,
+  "dedupe_key": "pr-1112-merge",
+  "locale": "en",
+  "min_assurance": "passkey",
+  "id": "opup_9f2c41d07a1be3c5",
+  "sender": {
+    "kind": "agent",
+    "id": "ak_0123456789abcdef",
+    "name": "deploy bot"
+  },
+  "to": {
+    "sub": "K3QFZ7WBNM2XDYP4RA6T"
+  },
+  "created_ms": 1795132800000,
+  "expires_ms": 1795134600000,
+  "state": "queued",
+  "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+  "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+  "need": "passkey",
+  "link_requested": false
+}

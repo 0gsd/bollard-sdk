@@ -1,0 +1,9 @@
+{
+  "t": "swap",
+  "by": "lamp",
+  "slot": {
+    "index": 0,
+    "active": false,
+    "other": "unknown"
+  }
+}

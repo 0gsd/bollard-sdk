@@ -131,6 +131,100 @@ Vectors: `gestures/`, `keymap/`, `cues/`, `cue-render/`, `yaml/`.
   read differently: a repeated key, an exponent, a surrogate escape, nesting deeper than 64.
 - **A limit looser than its hard cap is read as the cap.** An unknown limit is refused.
 
+## The dock link
+
+Vectors: `dock-descriptor/`, `dock-message/`, `dock/behaviour.json`.
+
+- **`slot.active` is the only truth for "is this cart seen".** A two-slot dock keeps the unseen
+  cart's video link up behind a copy of the screen's EDID, so nothing a cart can measure says
+  otherwise. Both carts run everything; the screen, its touch and the three buttons follow
+  `active`, and each cart's knob is its own.
+- **A dock never names a person, and a descriptor never carries the carts' proof.** For the
+  other slot a dock says `empty` or `unknown`, and nothing else is valid there, in a descriptor or
+  a message: a dock is in the threat model (anything can be plugged into a slot), and a value a
+  dock could send must never grant what only the carts' own proof may. Whether two carts are one
+  person's is proved between them over the link and kept by them. `peer_may_have_changed` says
+  when a cart drops that proof: at every `link` and every `hello`, valid or not.
+- **A message that fails its schema changes nothing.** `apply` takes the message whole or not at
+  all; a dock's state is never half-updated. Before a `hello` there is nothing to apply to, and a
+  `swap` or `link` that names another slot index than the descriptor's is refused: a cart changes
+  slots only by leaving, which closes its port. A `link` that is `up` with the other slot `empty`
+  is refused by the schema.
+- **Numbers every reader holds.** A number that is not finite, or is whole and beyond 2^53 - 1
+  either way, anywhere in a descriptor or a message (members the schema does not name included),
+  is a problem, and `parse_line` refuses a line that holds one. Python and JavaScript would
+  otherwise read the same line as different values.
+- **Not cross-checked:** that `slot.index` is one of `slots[]`, that `display.window` fits the
+  panel, and repeated `knobs` or `swap` entries. A dock that gets these wrong is wrong; a
+  reader does not guess.
+- **No answer means no.** A dock does not answer a refused `swap_request`; a cart waits
+  `DOCK_SWAP_WAIT_MS` and takes silence as a refusal. There are no error lines on this link.
+- **A closed port hears nothing.** What a dock sends while a cart's port is closed is lost, and
+  the `hello` on opening says everything, so no message has to be queued.
+- **A line is read strictly**, so every reader agrees: JSON without NaN or Infinity, nested at
+  most 64 deep (counted before parsing, so no parser recurses on a hostile line), with no number
+  outside what every reader holds; a byte order mark is a character, not dropped; a key line of
+  ASCII digits (at most fifteen) and nothing after its times; only spaces, tabs, CR and LF trimmed.
+  The hal's own key-line reader is looser and stays as it is for the GPIO bridge. `line` writes a
+  message another reader may spell differently (`2.0` and `2`), never one `parse_line` reads
+  differently.
+- **The simulated dock** follows the same rules: the first cart with a picture to arrive is active
+  (slot 0 when the dock powers up with both in), a one-slot dock's cart is always active, closing a
+  port drops what was waiting for it, and a closed port cannot send.
+- **A dock says only what it can know.** `display` is the panel's own size (from its EDID), whether
+  it has touch, and whether the dock powers it. The mode a cart sends, and where its picture goes,
+  are the cart's own (`bollardeck.opups.layout`). The other cart's colour comes in its own
+  `other_colour` message, not in `link`, so a colour never makes the carts drop their proof.
+- **The swap is the slot controllers'.**
+  - A lamp press, or a request from the cart on screen, sends that cart `swap_soon`.
+    `swap_ready`, or 1.5 s, swaps.
+  - A lamp held 2 s swaps at once.
+  - A request from the cart not on screen only blinks its lamp.
+  - When the cart on screen leaves, the other gets the screen with its `link` message: no swap
+    reason is invented for it.
+
+## Opups
+
+Vectors: `opup/`, `opup-answer/`, `opup-event/`, `decision/`, `agent-key/`, `opups-setting/`,
+`opups/schema-parts.json`, `opups/behaviour.json`, `opups/receipts.json`, `opups/hooks.json`, `opups/url-like.json`. The contract is
+popbollard's `docs/OPUPS.md`; these are the places it left to the SDK.
+
+- **Nothing is ever shortened or rewritten.** `problems` names the member and the sender fixes it; the CLI exits 4.
+- **A URL-like run (§5) is the contract's one rule**, run by popboll.com through this same code:
+  - a scheme and `://`;
+  - `www.` at a word start;
+  - a dotted name ending in `OPUP_URL_TLDS` or `xn--`, with no label character before it or after it.
+
+  A person's own agent is held to the first two parts, and may put URLs in details and fact values. The label
+  character's whitespace is spelt out (U+0085, U+1680, U+180E and U+FEFF besides the ranges), because `\s` differs
+  between Python and JavaScript. popboll.com's word screens may refuse more from people, apps and popboll.
+- **A JSON text is read strictly** (`loads`): no repeated key, only whole numbers written as such within
+  ±(2^53 - 1) (`1.0`, `1e2` and `-0` are refused, never converted), no lone surrogate, at most 64 deep. A document
+  already parsed cannot show `1.0` apart from `1` in JavaScript, so read a sender's text with `loads` first.
+- **Hashes are of what is stored.** An empty body, details or facts list is left out, and defaults are not filled
+  in. A subject is hashed exactly as sent.
+- **A receipt is checked with the SDK's own Ed25519** in both languages: the RFC 8032 equation `bollardeck.popsnip`
+  pins, never a platform verifier. `answer` may be the value the caller needs (`{"approved": true}`) or the whole
+  answer. Given a `seen` store, a receipt is acted on once.
+- **Receipt keys come from popboll.com**, whatever base the client talks to, unless that base is a local test
+  server. A receipt's trust never follows a URL someone else chose. The set is refetched after an hour, or at most
+  once a minute for an unknown kid, a failed fetch included.
+- **The sender never follows a redirect** (the Authorization header would go along). A base is https, or a test
+  server on this machine, matched by host name exactly.
+- **A receipt is read strictly** (no repeated key, no fraction, at most 64 KiB), so two readers can't see
+  different claims under one signature.
+- **The routine guard is static**, as `BANNED_IMPORTS` is: it refuses importing the sender side by name, and
+  `__import__` or `importlib` get past it, as they get past the network bans.
+- **The card:**
+  - On a Pairtree, `dock-hd` comes first: §15's 1920 × 1080 card, which the 1024 × 600 panel scales down. A mode
+    that is neither 1920 × 1080 nor a native 1024 × 600 takes `dock-hd` scaled to it on each axis, with the art at
+    the largest whole scale that fits between the bands.
+  - Halves round up in both languages.
+  - While a card is up, a gesture only the idle map claims does nothing: nothing acts behind a card.
+- **Local opups** write `<data>/opups/inbox/<id>.json` (a record without `to`, at level `tap`).
+  `<data>/opups/answer.<id>.json` is `{"id", "state", "answer"?}`, written by whatever ended it. That shape is the
+  SDK's proposal for the device side.
+
 ## The browser binding
 
 - **The two validators report the same places.** For every schema vector they agree on the set of

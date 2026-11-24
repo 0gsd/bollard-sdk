@@ -5,7 +5,8 @@ bollardeck: the Bollawax Bollard SDK.
 Subpackages (each one's docstring is its usage guide; a placeholder says so):
 
     bollardeck.corpus    read corpora and respect their licence and settings
-    bollardeck.device    the hardware abstraction, button cues, gestures, the keymap, device identity
+    bollardeck.device    the hardware abstraction, button cues, gestures, the keymap, device identity, the dock link
+    bollardeck.opups     opups: checks, hashes, the card's layout and buttons, receipts, a sender client and CLI
     bollardeck.routines  the routine API
     bollardeck.deck      a minimal deck service and its client (a draft, as bollardeck Part A is)
     bollardeck.pxs       read, write and validate .pxs, the Pop Snip format (an IT module plus a PXS block)

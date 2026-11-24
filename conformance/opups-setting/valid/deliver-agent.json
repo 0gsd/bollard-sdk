@@ -1,0 +1,7 @@
+{
+  "key": "opups.deliver.agent",
+  "val": {
+    "notice": "inbox",
+    "request": "interrupt"
+  }
+}

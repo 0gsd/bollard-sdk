@@ -6,7 +6,7 @@ Written for Bollawax 0.2.4 and Bollard SDK 0.1.0 on 2026-11-10. The hardware it 
 
 > **Speculative draft.** No Pop Boll hardware has shipped, and nothing on this page has been built or validated on hardware. Dimensions, pinouts and protocols will change without notice, and nothing here is an offer, a commitment or a promise of compatibility. We would love to hear about partnership, OEM and dev-kit ideas: use the contact form on this site.
 
-> **Note:** This page is **Bollard v1**, drawn when the Pop Boll's computer was built into the ball and docks mated with its foot. Since 2026-11-09 the band's brain is a removable cart, the **Poptridge**: it lives in the ball, and the ball and the Pop Snipler are docks for it. That changes this page's premise, not its arithmetic. Please read it with these four corrections, and do not cut tooling to it.
+> **Note:** This page is **Bollard v1**, drawn when the Pop Boll's computer was built into the ball and docks mated with its foot. Since 2026-11-09 the band's brain is a removable cart, the **Poptridge**: it lives in a dock, and the **Pairtree** (the speaker dock with two cart slots that replaced the ball in 0.4.3) and the Pop Snipler are docks for it. That changes this page's premise, not its arithmetic. Since 0.4.3 **Pop Boll** names the whole ecosystem and never a piece of hardware, and **a Boll** is a person's band wherever its cart stands; where this v1 page says "the Boll" or "a Pop Boll" for hardware, it means the v1 ball. Please read it with these four corrections, and do not cut tooling to it.
 >
 > 1. **Bollard v2 will be the open specification for third-party docks.** It is built on the Bollport, the connection between a cart and its dock, and on a dock descriptor. It is not written. §25 records what is decided.
 > 2. **The cart is the USB host and takes its power from its dock.** Every rule below that makes "the Boll" the host, the power sink or the Bluetooth central describes v1.
@@ -657,7 +657,7 @@ Use these figures when you compute the tip angle of a dock or stack with a Boll 
 
 **Retired.** Earlier drafts of this chapter defined a Bolltridge as a cartridge that docked under the Boll's foot: a USB device of the Boll with its own small Linux computer, running one signed image, powering itself, chained up to four deep, with a reference design called the Dev Puck. None of that is current, and no product should be built to it.
 
-**A Poptridge (called the Bolltridge until 2026-11-17) is now the core cart**: the computer of the Pop Boll and of the Pop Snipler. It is the USB host of the dock it stands in, takes its power from that dock, runs Bollawax itself, and holds the corpora, a secure element and the only radio. At most two carts share a dock, joined through the dock and never cart to cart. §25 lists what is decided. The Poptridge's own specification is an open document and is not on this site yet.
+**A Poptridge (called the Bolltridge until 2026-11-17) is now the core cart**: the computer of the Pairtree and of the Pop Snipler. It is the USB host of the dock it stands in, takes its power from that dock, runs Bollawax itself, and holds the corpora, a secure element and the only radio. At most two carts share a dock, joined through the dock and never cart to cart. §25 lists what is decided. The Poptridge's own specification is an open document and is not on this site yet.
 
 What went with the old class: the class bits 12–14 and the `bolltridge` descriptor object (§12), the power profiles `self`, `vstack`, `below` and `boll`, the compute tiers and the board table, the signed cartridge images, the conformance items T1–T10, and the Dev Puck. Whether add-on images and hacker mode return as software on the cart is open.
 
@@ -910,7 +910,7 @@ A future storefront will list docks and pucks. Listing is planned to be free, wi
 
 1. the specification version (for example "Bollard v1.0") and the profile;
 1. whether the product speaks bollardeck (USB, BLE or both, and which API major);
-1. a photo of the product with a Pop Boll docked;
+1. a photo of the product with a cart docked;
 1. a safety self-declaration: which regulations the maker states the product meets (for example FCC and CE EMC, IEC 62368-1 for mains products, UN 38.3 and IEC 62133-2 for lithium-ion cells), with a name, a contact and a product URL.
 
 A listing can be removed after credible safety complaints.
@@ -974,7 +974,7 @@ Bollard v2 is not written. These points are decided and will be in it. Everythin
 **Docks**
 
 - A dock gives the cart what it needs to be a product: speakers, lights, a screen, power, controls. Pop Boll's own docks have no computer and no radio. That is our rule for our docks, not a rule of Bollard: a third-party dock may have a radio.
-- A dock presents a USB hub to the cart, with the dock's own microcontroller on it.
+- A dock presents a USB hub to each cart it holds, with a microcontroller for that slot on it.
 - **The dock descriptor** is the JSON descriptor of §12 and the bollardeck `hello`, with fields for the dock added and a `slots` field that says which cart positions the dock has and which are occupied. The field list and the list of dock classes are not fixed.
 - The cart runs one Bollawax image and chooses what to be from the dock's class.
 
@@ -982,9 +982,13 @@ Bollard v2 is not written. These points are decided and will be in it. Everythin
 
 - A cart carries a secure element that holds its edition and its licences.
 - The device serial belongs to the cart until its owner registers it with their account; from then on the cart carries the account's PB number. A dock reports a model and a serial of its own in its descriptor.
-- **Two carts at most.** The cart in a dock's first slot is the brain and the USB host. A second cart is a guest: a USB device of the first, connected through the dock. A guest lends its corpora and its computing while it is seated, and drives no screen and no sound of its own.
+- **Two carts at most, and they are peers.** A dock has one slot or two. In a two-slot dock (the Pairtree and the Pop Snipler) each cart is the USB host of its own slot, with its own hub, sound path and slot controller, and the dock sums both carts' sound.
+  - **One cart drives the screen at a time**, and a swap (the dock's swap button, or a touch control) hands the screen and the touch to the other. The dock tells each cart its slot and whether its picture is the one shown; the other cart keeps running and rendering.
+  - **The dock links the two carts directly**, so they can play together, show both bands on one screen, and move or trade songs, bands and musicians. Anything that changes a person's band needs that person's consent on their own cart, and a band never merges into another.
+  - **The two carts may be one person's or two people's.**
+  - This replaces the earlier rule, in which a second cart was a guest: a USB device of the first, lending its corpora and its computing and showing nothing of its own. (Decided for the Pop Snipler on 2026-11-15 and for the Pairtree on 2026-11-19.)
 - This round's carts are built on the Arduino Uno Q. The Raspberry Pi family stays in the open Poptridge specification for other makers and later rounds.
 
-**Since 0.2.5.** Since Bollawax 0.2.5, the image has carried the cart's software for pocket mode (a cart running with no dock, on a battery of its own) and a revised dock descriptor, and the Bollard SDK has carried draft dock and cart descriptor schemas. No cart exists yet, and none of it is verified on hardware. This section describes the cart as it was introduced in Bollawax 0.2.4; the one change since is the device serial's rule, revised in Bollawax 0.4.2.
+**Since 0.2.5.** Since Bollawax 0.2.5, the image has carried the cart's software for pocket mode (a cart running with no dock, on a battery of its own) and a revised dock descriptor, and the Bollard SDK has carried draft dock and cart descriptor schemas. No cart exists yet, and none of it is verified on hardware. This section describes the cart as it was introduced in Bollawax 0.2.4; the changes since are the device serial's rule, revised in Bollawax 0.4.2, and the two-cart rule, revised in Bollawax 0.4.3. Since 0.4.3 the image also reads a two-slot dock's `hello` (the cart's slot, whether it drives the screen, the screen's size, a knob of its own and the swap) and carries a simulated two-slot dock; no slot controller's firmware exists yet.
 
-**Not decided, or not written:** the dock classes and the descriptor's fields; the Bollport's tolerances, magnets and cycle life; whether any of the v1 foot interface survives; the Pop Boll's dimensions as a dock; and a conformance checklist.
+**Not decided, or not written:** the dock classes and the descriptor's fields; the Bollport's tolerances, magnets and cycle life; whether any of the v1 foot interface survives; the Pairtree's dimensions as a dock; and a conformance checklist.

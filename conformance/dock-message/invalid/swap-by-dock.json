@@ -1,0 +1,9 @@
+{
+  "t": "swap",
+  "by": "dock",
+  "slot": {
+    "index": 0,
+    "active": true,
+    "other": "unknown"
+  }
+}

@@ -3,25 +3,25 @@
   "licence": "CC-BY-4.0",
   "pages": {
     "bollard.md": {
-      "bytes": 78485,
-      "sha256": "ba49cdcb17aa4872b6c62f11e50fcac234ba8e0bde9882676f0d27b802af0ea4"
+      "bytes": 79912,
+      "sha256": "893de4d3fc9d38ccb5704bcb1e350dedaf65c44f1ff04a338b94942f0f4d69e2"
     },
     "bollardeck.md": {
-      "bytes": 71470,
-      "sha256": "ee67e8d5f3e7bcc34e2d1313b909632bd0a92668d2e9c8adc08ea9ccd88e9970"
+      "bytes": 83061,
+      "sha256": "4767563693562ecf07082a5ac0dff6de37e877fdd7146c3e4cd97a853905d6af"
     },
     "index.md": {
-      "bytes": 20645,
-      "sha256": "81a543c953b36229886ee9e46a1aa240a392bd26e8952f36c116ef8dab860ac6"
+      "bytes": 21115,
+      "sha256": "84d70246c753458747b2aed440051447115cad48dec865275d446e049b3111be"
     },
     "popsniplish.md": {
-      "bytes": 54864,
-      "sha256": "bb4eac1a0f8b4736858cef2784f2e6cd8e5148de3dff41c49b65b878c3b83175"
+      "bytes": 54860,
+      "sha256": "26421687658275384647f5ebb8942841be7bbea46a65e07e25b9784ff4c95eb1"
     }
   },
   "published_at": "https://popboll.com/spec",
   "schema": "bollard-sdk.spec-sources/1",
-  "source_commit": "8ac6af78ab593c91071d7fdc739f07a2b51a818f",
+  "source_commit": "15690a12473b06a49a74ca7aea64ca24f4383894",
   "source_path": "docs/public/spec",
   "source_repository": "popbollard"
 }

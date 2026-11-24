@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://popboll.com/sdk/schema/agent-key.schema.json",
+  "title": "Agent key record (opups 2, draft for 0.4.3)",
+  "description": "An agent key as popboll.com keeps it and lists it to the person who minted it (OPUPS.md §3.1). The secret (opk_ + 43 base64url) is shown once and never stored; secret_sha256 is in the stored row only and never in a listing.",
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "name",
+    "hint",
+    "via",
+    "scope",
+    "created_ms"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ak_[0-9a-f]{16}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[^\\u0000-\\u001f\\u007f]{1,40}$"
+    },
+    "hint": {
+      "type": "string",
+      "pattern": "^opk_…[A-Za-z0-9_-]{4}$"
+    },
+    "via": {
+      "type": "string",
+      "enum": [
+        "minted",
+        "device_grant"
+      ]
+    },
+    "scope": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "const": "self"
+        },
+        {
+          "const": "people"
+        }
+      ],
+      "description": "[\"self\"]: send only to the person who minted it. [\"self\", \"people\"]: also send as that person to people who allowed them."
+    },
+    "callback_hosts": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]([A-Za-z0-9-]{0,62}[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]{0,62}[A-Za-z0-9])?)+$"
+      }
+    },
+    "floor": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,31}$",
+      "description": "An assurance level name (OPUPS.md §7). Known in 0.4.3, in rank order: tap (10), device (20), passkey (30), security_key (40). The list is open: a level a reader doesn't know ranks below every minimum.",
+      "examples": [
+        "tap",
+        "device",
+        "passkey",
+        "security_key"
+      ]
+    },
+    "created_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "last_used_ms": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ]
+    },
+    "revoked_ms": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ]
+    },
+    "secret_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

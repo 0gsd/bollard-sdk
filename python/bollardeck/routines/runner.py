@@ -32,7 +32,7 @@ from .manifest import (API_VERSION, ENTRY_NAME, HARD_LIMITS, HOOKS, MANIFEST_NAM
                        parse_manifest)
 
 __all__ = ["API_VERSION", "HOOKS", "HARD_LIMITS", "MANIFEST_NAME", "ENTRY_NAME", "NAME_RE", "DIRECTIVE_RE",
-           "BANNED_IMPORTS", "ENV_PATHS", "ENV_OFF", "ENV_DATA_DIR", "RoutineError", "RoutineSetupError",
+           "BANNED_IMPORTS", "BANNED_SDK_MODULES", "ENV_PATHS", "ENV_OFF", "ENV_DATA_DIR", "RoutineError", "RoutineSetupError",
            "ManifestError", "Factory", "Routine", "RoutineSet", "RoutineContext", "CorpusView", "VerdictView",
            "freeze", "thaw", "check_source", "is_package", "discover", "default_routine_dirs", "load_routine",
            "load_routines", "is_hosted_service", "parse_manifest", "main"]
@@ -52,6 +52,10 @@ BANNED_IMPORTS = frozenset({
     "smtplib", "telnetlib", "xmlrpc", "asyncio", "subprocess", "multiprocessing", "ctypes",
     "cffi",
 })
+# Parts of the SDK a routine may not import, by dotted name and everything under it: the opups sender side holds
+# the person's agent key and reaches the network (popbollard docs/OPUPS.md §19.4).
+BANNED_SDK_MODULES = ("bollardeck.opups.service", "bollardeck.opups.client", "bollardeck.opups.cli",
+                      "bollardeck.opups.mcp")
 
 
 @dataclass(frozen=True)
@@ -295,8 +299,9 @@ def _banned(extra: Iterable[str]) -> frozenset:
 
 
 def check_source(src: str, where: str, banned_imports: Iterable[str] = ()) -> None:
-    """Static refusal of imports that reach the network, processes or ctypes (`BANNED_IMPORTS`),
-    and of the host's own modules named in `banned_imports` (top-level names: banning "engine"
+    """Static refusal of imports that reach the network, processes or ctypes (`BANNED_IMPORTS`), of the SDK's
+    own parts that hold a person's keys (`BANNED_SDK_MODULES`, with `from bollardeck.opups import service`
+    caught too), and of the host's own modules named in `banned_imports` (top-level names: banning "engine"
     bans "engine.state" too)."""
     banned = _banned(banned_imports)
     tree = ast.parse(src, filename=where)
@@ -305,9 +310,9 @@ def check_source(src: str, where: str, banned_imports: Iterable[str] = ()) -> No
         if isinstance(node, ast.Import):
             mods = [a.name for a in node.names]
         elif isinstance(node, ast.ImportFrom) and node.module:
-            mods = [node.module] if node.level == 0 else []
+            mods = [node.module] + [node.module + "." + a.name for a in node.names] if node.level == 0 else []
         for m in mods:
-            if m.split(".")[0] in banned:
+            if m.split(".")[0] in banned or any(m == b or m.startswith(b + ".") for b in BANNED_SDK_MODULES):
                 raise RoutineError(f"{where}: import of '{m}' is not allowed in a routine")
 
 

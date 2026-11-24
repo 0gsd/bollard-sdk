@@ -19,6 +19,15 @@ prose and as validators in code.
 | `keymap.schema.json` | the engagement keymap: what each button gesture means | `v` 2 |
 | `help-pack.schema.json` | help content for `bollardeck.help`: intros, topics, scenarios | `help-pack/1` |
 | `help-director.schema.json` | a help tour or video script for `bollardeck.help.play` | `help-director/1` |
+| `dock-descriptor.schema.json` | what a dock tells a cart about itself: its class, slots, the cart's own slot, its screen, the link between carts, knobs (a draft for Bollard v2) | `v` 2 |
+| `dock-message.schema.json` | one JSON line on a dock's `bollard-dock` port: `hello`, `swap_soon`, `swap`, `link`, `display`, `other_colour`, `knob` from the dock; `colour`, `swap_request`, `swap_ready` from the cart | dock descriptor 2 |
+| `opup.schema.json` | an opup record (OPUPS.md §4); `#/$defs/send` is the send body | `v` 1 |
+| `opup-answer.schema.json` | an answer to an opup, or a bundle's answers | OPUPS.md §4.2 |
+| `opup-event.schema.json` | a webhook body | OPUPS.md §11.2 |
+| `decision.schema.json` | a `decision/1` receipt's claims; `#/$defs/header` its header, `#/$defs/keyset` the key set | `ver` 1 |
+| `agent-key.schema.json` | an agent key's record (never the key) | `v` 1 |
+| `opups-setting.schema.json` | one opups preference setting | OPUPS.md §13.1 |
+| `cart-descriptor.schema.json` | what a cart says about itself: serial, role, power, audio route, ports | `v` 1 |
 | `nowplaying.schema.json` | what a player is playing: the bollardeck `nowplaying` body, shared by docks, watches and players | bollardeck/1 §6.1 |
 | `transport.schema.json` | the transport and volume writes that control a player | bollardeck/1 §7.3 |
 

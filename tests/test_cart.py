@@ -135,7 +135,7 @@ class BoardsWrittenBefore(Quiet):
 
 
 class Descriptors(unittest.TestCase):
-    def test_the_dock_is_still_waiting_for_bollard_v2(self):
+    def test_the_dock_protocol_is_still_waiting_for_bollard_v2(self):
         from bollardeck.device import dock
         self.assertFalse(dock.AVAILABLE)
 
@@ -143,20 +143,25 @@ class Descriptors(unittest.TestCase):
         from bollardeck.device import dock
         self.assertEqual(dock.problems(dock.NO_DOCK), [])
         self.assertEqual(dock.problems(dock.PLAIN), [])
-        self.assertTrue(dock.problems({"v": 1, "class": "none", "charge_w": 8}))
+        self.assertTrue(dock.problems({"v": 2, "class": "none", "charge_w": 8}))
+        self.assertTrue(dock.problems({"v": 1, "class": "speaker"}))     # descriptor 1 is gone
         self.assertEqual(dock.role_for(dock.NO_DOCK), "pocket")
         self.assertEqual(dock.role_for(None), "pocket")
         self.assertEqual(dock.role_for(dock.PLAIN), "tv")
-        self.assertEqual(dock.role_for({"v": 1, "class": "speaker"}), "primary")
-        self.assertEqual(dock.role_for({"v": 1, "class": "speaker"}, usb_device=True), "guest")
+        self.assertEqual(dock.role_for({"v": 2, "class": "speaker"}), "primary")
+        self.assertEqual(dock.role_for({"v": 2, "class": "speaker"}, usb_device=True), "guest")
+        two = {"v": 2, "class": "speaker", "slot": {"index": 1, "active": False, "other": "unknown"}}
+        self.assertEqual(dock.role_for(two), "primary")                  # the unseen cart still runs everything
+        self.assertFalse(dock.is_active(two))
 
     def test_the_charge_budget(self):
         from bollardeck.device import dock
-        self.assertEqual(dock.charge_budget_w({"v": 1, "class": "speaker", "charge_w": 8}), 8.0)
-        self.assertEqual(dock.charge_budget_w({"v": 1, "class": "speaker"}), 5.0)
+        self.assertEqual(dock.charge_budget_w({"v": 2, "class": "speaker", "charge_w": 8}), 8.0)
+        self.assertEqual(dock.charge_budget_w({"v": 2, "class": "speaker"}), 5.0)
         self.assertEqual(dock.charge_budget_w(dock.PLAIN), 5.0)
         self.assertEqual(dock.charge_budget_w(dock.NO_DOCK), 0.0)
-        self.assertEqual(dock.charge_budget_w({"v": 1, "class": "speaker", "charge_w": True}), 5.0)
+        self.assertEqual(dock.charge_budget_w({"v": 2, "class": "speaker", "charge_w": True}), 5.0)
+        self.assertEqual(dock.charge_budget_w({"v": 2, "class": "speaker", "charge_w": float("nan")}), 5.0)
 
     def test_the_cart_descriptor(self):
         from bollardeck.device import cart

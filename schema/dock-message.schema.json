@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://popboll.com/sdk/schema/dock-message.schema.json",
+  "title": "A message on a dock's bollard-dock port (draft for Bollard v2)",
+  "description": "One JSON line between a dock's slot controller and the cart in that slot, on the controller's CDC interface named bollard-dock. Every message has t. From the dock: hello (the dock descriptor, version 2), swap_soon (the cart on screen is about to lose it: let go of the drive and any signing, then answer swap_ready; the dock swaps anyway after wait_ms), swap (the screen moved; each cart gets its own slot), link (the other slot gained or lost a cart, or that cart opened or closed its port), display (the screen changed), other_colour (the other cart's colour, or null) and knob (this cart's own knob turned). From the cart: colour (the colour the dock shows on this slot's lamp and knob ring), swap_request (from the cart on screen: hand it over) and swap_ready. The dock's buttons are not JSON: they stay key lines in the hal's grammar, sent to the cart on screen only. Members not named here are allowed and ignored by readers.",
+  "type": "object",
+  "required": [
+    "t"
+  ],
+  "properties": {
+    "t": {
+      "type": "string",
+      "enum": [
+        "hello",
+        "swap_soon",
+        "swap",
+        "link",
+        "display",
+        "other_colour",
+        "knob",
+        "colour",
+        "swap_request",
+        "swap_ready"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "t"
+        ],
+        "properties": {
+          "t": {
+            "const": "hello"
+          }
+        }
+      },
+      "then": {
+        "allOf": [
+          {
+            "$ref": "dock-descriptor.schema.json"
+          },
+          {
+            "required": [
+              "v"
+            ],
+            "properties": {
+              "class": {
+                "enum": [
+                  "speaker",
+                  "screen"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "t"
+        ],
+        "properties": {
+          "t": {
+            "const": "swap_soon"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "by",
+          "wait_ms"
+        ],
+        "properties": {
+          "by": {
+            "type": "string",
+            "enum": [
+              "lamp",
+              "request"
+            ]
+          },
+          "wait_ms": {
+            "description": "How long the dock waits for swap_ready before it swaps anyway.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1500
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "t"
+        ],
+        "properties": {
+          "t": {
+            "const": "swap"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "by",
+          "slot"
+        ],
+        "properties": {
+          "by": {
+            "type": "string",
+            "enum": [
+              "lamp",
+              "request",
+              "forced"
+            ]
+          },
+          "slot": {
+            "$ref": "dock-descriptor.schema.json#/$defs/slot"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "t"
+        ],
+        "properties": {
+          "t": {
+            "const": "link"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "link",
+          "slot"
+        ],
+        "properties": {
+          "link": {
+            "$ref": "dock-descriptor.schema.json#/$defs/link"
+          },
+          "slot": {
+            "$ref": "dock-descriptor.schema.json#/$defs/slot"
+          }
+        },
+        "if": {
+          "required": [
+            "link",
+            "slot"
+          ],
+          "properties": {
+            "link": {
+              "required": [
+                "up"
+              ],
+              "properties": {
+                "up": {
+                  "const": true
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "slot": {
+              "properties": {
+                "other": {
+                  "const": "unknown"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "t"
+        ],
+        "properties": {
+          "t": {
+            "const": "display"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "display"
+        ],
+        "properties": {
+          "display": {
+            "$ref": "dock-descriptor.schema.json#/$defs/display"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "t"
+        ],
+        "properties": {
+          "t": {
+            "const": "knob"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "knob",
+          "delta"
+        ],
+        "properties": {
+          "knob": {
+            "$ref": "dock-descriptor.schema.json#/$defs/knob_name"
+          },
+          "delta": {
+            "description": "Detents since the last knob message, clockwise positive; never 0.",
+            "type": "integer",
+            "minimum": -127,
+            "maximum": 127,
+            "not": {
+              "const": 0
+            }
+          },
+          "t_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "t"
+        ],
+        "properties": {
+          "t": {
+            "const": "colour"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "rgb"
+        ],
+        "properties": {
+          "rgb": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "t"
+        ],
+        "properties": {
+          "t": {
+            "const": "other_colour"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "rgb"
+        ],
+        "properties": {
+          "rgb": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

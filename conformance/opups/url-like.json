@@ -1,0 +1,297 @@
+{
+  "v": 1,
+  "rule": "docs/OPUPS.md §5, a URL-like run (Ruled (O!, 2026-11-23)). Case-insensitive. A run is (1) a scheme and ://, (2) www. at a word start, or (3) a dotted name ending in a TLD from `tlds` or in xn--, not preceded or followed by a label character. Rules 1 and 2 apply to every sender; rule 3 is not applied to a person's own agents (sender kind agent): each refused string says which rule refuses it. These strings are checked by THIS rule only: the server may refuse more for screened senders (people, apps, popboll), never less.",
+  "label_chars": "ASCII letters, digits, - and _, and any non-ASCII character except U+0085, U+1680, U+180E, U+FEFF and U+00A0-U+00BF, U+2000-U+206F, U+3000-U+303F, U+FF00-U+FF0F (spelled out: never a regex \\s, which differs between Python and JS)",
+  "tlds": [
+    "com",
+    "net",
+    "org",
+    "io",
+    "co",
+    "app",
+    "dev",
+    "me",
+    "ai",
+    "gg",
+    "xyz",
+    "info",
+    "biz",
+    "us",
+    "uk",
+    "ca",
+    "de",
+    "fr",
+    "jp",
+    "cn",
+    "ru",
+    "tv",
+    "fm",
+    "ly",
+    "to",
+    "so",
+    "sh",
+    "site",
+    "online",
+    "link",
+    "page",
+    "рф",
+    "рус",
+    "москва",
+    "онлайн",
+    "сайт",
+    "орг",
+    "ком",
+    "срб",
+    "бел",
+    "укр",
+    "қаз",
+    "мкд",
+    "мон",
+    "бг",
+    "ею",
+    "ελ",
+    "ευ",
+    "中国",
+    "中國",
+    "公司",
+    "网络",
+    "网址",
+    "在线",
+    "中文网",
+    "香港",
+    "台湾",
+    "台灣",
+    "みんな",
+    "コム",
+    "한국",
+    "닷컴",
+    "ไทย",
+    "السعودية",
+    "مصر",
+    "امارات",
+    "عمان",
+    "قطر",
+    "ایران",
+    "भारत",
+    "இந்தியா"
+  ],
+  "refused": [
+    {
+      "text": "see https://example.com/x",
+      "by": 1,
+      "why": "1: a scheme and ://"
+    },
+    {
+      "text": "HTTP://EXAMPLE",
+      "by": 1,
+      "why": "1: case-insensitive"
+    },
+    {
+      "text": "ftp://files",
+      "by": 1,
+      "why": "1: any scheme"
+    },
+    {
+      "text": "clone git+ssh://host/repo",
+      "by": 1,
+      "why": "1: scheme characters + . -"
+    },
+    {
+      "text": "www.example",
+      "by": 2,
+      "why": "2"
+    },
+    {
+      "text": "WWW.x",
+      "by": 2,
+      "why": "2: case-insensitive"
+    },
+    {
+      "text": "go to www.",
+      "by": 2,
+      "why": "2: www. alone at a word start"
+    },
+    {
+      "text": "(www.example)",
+      "by": 2,
+      "why": "2: after a bracket is a word start"
+    },
+    {
+      "text": "example.com",
+      "by": 3,
+      "why": "3"
+    },
+    {
+      "text": "Example.Com",
+      "by": 3,
+      "why": "3: case-insensitive"
+    },
+    {
+      "text": "example.com.",
+      "by": 3,
+      "why": "3: a trailing dot doesn't hide it"
+    },
+    {
+      "text": "visit example.com.au today",
+      "by": 3,
+      "why": "3: a listed TLD with more after it"
+    },
+    {
+      "text": "jo@example.org",
+      "by": 3,
+      "why": "3: an email's host"
+    },
+    {
+      "text": "a.b.c.io",
+      "by": 3,
+      "why": "3: several labels"
+    },
+    {
+      "text": "Bump socket.io",
+      "by": 3,
+      "why": "3: refused for any sender but a person's own agents"
+    },
+    {
+      "text": "my-site.online",
+      "by": 3,
+      "why": "3: a hyphen in a label"
+    },
+    {
+      "text": "1.ai",
+      "by": 3,
+      "why": "3: a numeric label"
+    },
+    {
+      "text": "(example.dev)",
+      "by": 3,
+      "why": "3: inside brackets"
+    },
+    {
+      "text": "пример.рф",
+      "by": 3,
+      "why": "3: an internationalised ending"
+    },
+    {
+      "text": "ПРИМЕР.РФ",
+      "by": 3,
+      "why": "3: internationalised, case-insensitive"
+    },
+    {
+      "text": "例子.中国",
+      "by": 3,
+      "why": "3: Han"
+    },
+    {
+      "text": "xn--e1afmkfd.xn--p1ai",
+      "by": 3,
+      "why": "3: a punycode ending"
+    },
+    {
+      "text": "“example.com”",
+      "by": 3,
+      "why": "3: inside curly quotes (U+201C/U+201D are punctuation, not label characters)"
+    },
+    {
+      "text": "example.com﻿next",
+      "by": 3,
+      "why": "3: U+FEFF after the TLD ends the name (it is not a label character)"
+    },
+    {
+      "text": "example.comnext",
+      "by": 3,
+      "why": "3: U+0085 after the TLD ends the name (it is not a label character)"
+    },
+    {
+      "text": "example.com᠎next",
+      "by": 3,
+      "why": "3: U+180E after the TLD ends the name (it is not a label character)"
+    },
+    {
+      "text": "example.com next",
+      "by": 3,
+      "why": "3: U+1680 after the TLD ends the name (it is not a label character)"
+    }
+  ],
+  "allowed": [
+    {
+      "text": "0.4.3",
+      "why": "a version: 3 isn't a TLD"
+    },
+    {
+      "text": "Bollawax 0.4.3 shipped.",
+      "why": "a version, then a full stop"
+    },
+    {
+      "text": "v1.2.3-rc.1",
+      "why": "a version"
+    },
+    {
+      "text": "Python 3.12",
+      "why": "a version"
+    },
+    {
+      "text": "notes.md",
+      "why": "md isn't listed (the server's screens refuse it for screened senders)"
+    },
+    {
+      "text": "docs/RELEASING.md",
+      "why": "a path"
+    },
+    {
+      "text": "README.MD",
+      "why": "md isn't listed"
+    },
+    {
+      "text": "e.g. this one",
+      "why": "g isn't listed"
+    },
+    {
+      "text": "End of a sentence. Next one.",
+      "why": "a full stop then a space"
+    },
+    {
+      "text": "Done.Next",
+      "why": "next isn't listed"
+    },
+    {
+      "text": "awww.yes",
+      "why": "www. not at a word start, and yes isn't listed"
+    },
+    {
+      "text": "192.168.0.1",
+      "why": "an address with no TLD: not this rule's"
+    },
+    {
+      "text": "example..com",
+      "why": "an empty label: not this rule's (the screens may refuse it)"
+    },
+    {
+      "text": "example. com",
+      "why": "a spaced dot: not this rule's (the screens refuse it for screened senders)"
+    },
+    {
+      "text": "the .com era",
+      "why": "no label before the dot"
+    },
+    {
+      "text": "javascript:alert(1)",
+      "why": "no ://; text is never linked"
+    },
+    {
+      "text": "jo@localhost",
+      "why": "no dot"
+    },
+    {
+      "text": "C:\\path\\file.txt",
+      "why": "txt isn't listed; no ://"
+    },
+    {
+      "text": "at 10:30",
+      "why": "a time"
+    },
+    {
+      "text": "comma,separated.list",
+      "why": "list isn't listed"
+    }
+  ]
+}

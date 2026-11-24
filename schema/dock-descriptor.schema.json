@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://popboll.com/sdk/schema/dock-descriptor.schema.json",
-  "title": "Dock descriptor (draft for Bollard v2)",
-  "description": "What a dock tells a cart about itself, version 1 (\"v\": 1), carried as the bollardeck hello of the dock's microcontroller. A dock sends class \"speaker\" or \"screen\". Two classes are never sent by a dock: the cart makes them for itself, so that every place it can be has one shape: \"none\" (nothing on the Bollport: pocket mode) and \"plain\" (a hub or screen that sent no descriptor: TV mode); they carry no other member. charge_w is the power the cart may draw to charge its own battery (rule P4); a dock that leaves it out allows 5 W. This is a draft that Bollard v2 will make normative.",
+  "title": "Dock descriptor, version 2 (draft for Bollard v2)",
+  "description": "What a dock tells a cart about itself, version 2 (\"v\": 2): the payload of the hello a dock's slot controller sends on its bollard-dock port, where the line also carries \"t\": \"hello\". A dock sends class \"speaker\" or \"screen\". Two classes are never sent by a dock: the cart makes them for itself, so that every place it can be has one shape: \"none\" (nothing on the Bollport: pocket mode) and \"plain\" (a hub or screen that sent no descriptor: TV mode); they carry no other member. charge_w is the power the cart may draw to charge its own battery (rule P4); a dock that leaves it out allows 5 W. A two-slot dock tells each cart its own slot: which one it is in, whether it is the active cart (the one the screen, the touch and the three buttons follow) and what is in the other slot. A dock cannot know who owns a cart, so it says only \"empty\" or \"unknown\" for the other slot, and nothing else is valid there: whether the other cart is the same person's is proved between the carts over the link and kept by the carts, never in a descriptor. display describes the dock's screen, as far as the dock can know it; link the way the two carts reach each other through the dock. Members not named here are allowed and ignored by readers. This is a draft that Bollard v2 will make normative.",
   "type": "object",
   "required": [
     "v",
@@ -11,7 +11,11 @@
   "properties": {
     "v": {
       "type": "integer",
-      "const": 1
+      "const": 2
+    },
+    "t": {
+      "description": "Present when the descriptor is read straight off the wire as a hello line.",
+      "const": "hello"
     },
     "class": {
       "type": "string",
@@ -35,10 +39,40 @@
       "minLength": 1
     },
     "slots": {
+      "description": "The dock's cart positions, at most two.",
       "type": "array",
       "minItems": 1,
+      "maxItems": 2,
       "items": {
-        "$ref": "#/$defs/slot"
+        "$ref": "#/$defs/slots_item"
+      }
+    },
+    "slot": {
+      "$ref": "#/$defs/slot"
+    },
+    "display": {
+      "$ref": "#/$defs/display"
+    },
+    "link": {
+      "$ref": "#/$defs/link"
+    },
+    "knobs": {
+      "description": "The knobs whose turns this dock sends to this cart, by name.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/knob_name"
+      }
+    },
+    "swap": {
+      "description": "What may move the screen to the other cart: a press on a slot's lit lamp, a swap_request from the cart on screen, or a lamp held for 2 s, which swaps at once.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "lamp",
+          "request",
+          "forced"
+        ]
       }
     },
     "layer": {
@@ -135,23 +169,17 @@
     }
   },
   "$defs": {
-    "slot": {
+    "slots_item": {
+      "description": "One cart position of the dock. index 0 is the first slot (labelled 1 on the dock).",
       "type": "object",
       "required": [
-        "index",
-        "role"
+        "index"
       ],
       "properties": {
         "index": {
           "type": "integer",
-          "minimum": 0
-        },
-        "role": {
-          "type": "string",
-          "enum": [
-            "primary",
-            "guest"
-          ]
+          "minimum": 0,
+          "maximum": 1
         },
         "occupied": {
           "type": "boolean"
@@ -179,6 +207,134 @@
         }
       }
     },
+    "slot": {
+      "description": "The slot this cart is in. active: this cart is on screen, and the screen's touch, the dock's three buttons, its security-key ports and (on a Pop Snipler) its drive follow it; the other cart keeps running, sounding and rendering unseen. other: \"empty\", or \"unknown\" when a cart is in the other slot (a dock never knows whose). other_colour: that cart's colour, when it sent one. A one-slot dock may leave slot out; the cart is then active.",
+      "type": "object",
+      "required": [
+        "index",
+        "active",
+        "other"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "other": {
+          "type": "string",
+          "enum": [
+            "empty",
+            "unknown"
+          ]
+        },
+        "other_colour": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "other"
+            ],
+            "properties": {
+              "other": {
+                "const": "empty"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "other_colour"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "display": {
+      "description": "The dock's screen, as the dock knows it. w and h: the panel's own pixels, from its EDID at start-up. touch: the screen has touch (from the dock's add-on board). on: the dock is powering the screen (a panel with its own power button may still be dark). window: the part of the panel a person can see, in the panel's pixels, when a bezel hides some of it. The dock cannot see the video mode a cart sends: the cart knows that itself, and lays its picture out by it.",
+      "type": "object",
+      "required": [
+        "w",
+        "h",
+        "touch",
+        "on"
+      ],
+      "properties": {
+        "w": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "h": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "touch": {
+          "type": "boolean"
+        },
+        "on": {
+          "type": "boolean"
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "y": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "w": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "h": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "link": {
+      "description": "How the two carts reach each other through the dock. via: \"bridge\", the dock's host-to-host USB bridge (a USB network device on each cart), or \"relay\", the slot controllers relaying a slower network link over their own serial line. up: a cart is in the other slot and has opened its bollard-dock port. A one-slot dock leaves link out.",
+      "type": "object",
+      "required": [
+        "via",
+        "up"
+      ],
+      "properties": {
+        "via": {
+          "type": "string",
+          "enum": [
+            "bridge",
+            "relay"
+          ]
+        },
+        "up": {
+          "type": "boolean"
+        }
+      }
+    },
+    "knob_name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,15}$"
+    },
     "battery": {
       "type": "object",
       "required": [
@@ -199,5 +355,39 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "$comment": "A link that is up has a cart at its other end: the other slot is not empty.",
+      "if": {
+        "required": [
+          "link",
+          "slot"
+        ],
+        "properties": {
+          "link": {
+            "required": [
+              "up"
+            ],
+            "properties": {
+              "up": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "slot": {
+            "properties": {
+              "other": {
+                "const": "unknown"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

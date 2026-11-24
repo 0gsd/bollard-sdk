@@ -1,0 +1,10 @@
+{
+  "t": "swap",
+  "by": "forced",
+  "slot": {
+    "index": 1,
+    "active": true,
+    "other": "unknown",
+    "other_colour": "#1e90ff"
+  }
+}

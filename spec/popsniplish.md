@@ -11,7 +11,7 @@ gets a cosmoes.org host of its own*
 
 *This edition describes the `popsniplish/1` MiniCOSM and the moves it declares for `thym 1`.*
 
-Popsniplish is the language a Pop Boll's band speaks: what its sixteen virtual musicians, its seven judges and DJ PB
+Popsniplish is the language a Boll's band speaks: what its sixteen virtual musicians, its seven judges and DJ PB
 say to one another about musical intentions and results, and what they keep on their cheat sheets. It is a MiniCOSM
 of MacroCOSM OES (https://macro.cosmoes.org/): every message and every entry is a *constructed fabula*, a standalone
 `fabula/1` file of flavour fabulan built item by item by rules, and *told* as a short, plain English with each

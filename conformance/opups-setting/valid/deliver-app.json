@@ -1,0 +1,7 @@
+{
+  "key": "opups.deliver.app",
+  "val": {
+    "notice": "inbox",
+    "request": "inbox"
+  }
+}

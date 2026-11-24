@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "event": "opup.declined",
+  "event_id": "ev_0b7e2d4f6a8c1e3d",
+  "aud": "cores-fyi",
+  "id": "opup_1d2c3b4a59687706",
+  "sub": "QW3ERT5YUIOPA2SDFGHJ",
+  "state": "declined",
+  "reason": "user_settings",
+  "at_ms": 1795132900000
+}

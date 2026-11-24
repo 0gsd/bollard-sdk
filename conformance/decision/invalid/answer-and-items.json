@@ -1,0 +1,25 @@
+{
+  "iss": "https://popboll.com",
+  "aud": "ak_0123456789abcdef",
+  "sub": "K3QFZ7WBNM2XDYP4RA6T",
+  "jti": "rcpt_3c9a51e07d2b84f6a1e0",
+  "iat": 1795132980,
+  "ver": 1,
+  "opup": "opup_9f2c41d07a1be3c5",
+  "sender_kind": "agent",
+  "assurance": "passkey",
+  "content_hash": "25430f0914e48abbe33a3949a9e4742965b82084e39793ec2fb2fc10981e242d",
+  "subject_hash": "2a27dd29cef32a585c0c9f2e180777cabd359e17c2ec52b3be3fa5c7bc6318c1",
+  "answer": {
+    "kind": "approve",
+    "value": {
+      "approved": true
+    }
+  },
+  "items": [
+    {
+      "i": 0,
+      "value": 1
+    }
+  ]
+}

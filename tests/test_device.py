@@ -494,11 +494,12 @@ class Keymap(unittest.TestCase):
 
     def test_the_pocket_context_adds_and_changes_nothing_else(self):
         # SDK 0.2.0: a context is optional; with none, every answer is what it was before.
-        self.assertEqual(keymap.CONTEXTS, ("pocket",))
+        self.assertEqual(keymap.CONTEXTS, ("pocket", "opup"))
         for g in constants.GESTURES:
             for p in (None,) + tuple(constants.PROMPT_KINDS):
                 without = dict(constants.KEYMAP)
                 without.pop("pocket")
+                without.pop("opup")
                 self.assertEqual(keymap.resolve(g, p).to_dict(), keymap.resolve(g, p, without).to_dict(), (g, p))
         self.assertEqual(keymap.resolve("tap2", context="pocket").action, "whats_on")
         self.assertEqual(keymap.resolve("tap2").source, None)
@@ -508,6 +509,8 @@ class Keymap(unittest.TestCase):
                          {"source": "idle", "kind": "do", "value": "leave_us_alone"})
         verbs = set(constants.KEYMAP["pocket"].values())
         self.assertLessEqual(verbs, set(constants.POCKET_VERBS))
+        self.assertEqual(set(constants.KEYMAP["opup"].values()), set(constants.OPUP_VERBS))
+        self.assertEqual(keymap.resolve("hold3", context="opup").source, "always")
         self.assertEqual(keymap.problems(constants.KEYMAP), [])
 
     def test_combos_are_unchanged_without_a_context(self):

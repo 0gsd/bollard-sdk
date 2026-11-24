@@ -1,7 +1,107 @@
 # Changelog
 
 What each version of the Bollawax Bollard SDK added and changed. The SDK has its own version, and
-its tags are the version number (`0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`); it is not the Bollawax image version.
+its tags are the version number (`0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`); it is not the Bollawax image version.
+
+## 0.7.0 (2026-11-23)
+
+Shipped with Bollawax 0.4.3. **One break, in the draft dock descriptor; opups are new.** The SDK has no outside users
+yet, and no dock speaks the dock link yet. `MIN_BOLLAWAX` is 0.4.3: a Bollawax before it reads dock descriptor 1.
+`SPEAKS` gains `dock_descriptor: 2`, `opup: 1` and `decision: "decision/1"`. Breaks first:
+
+- **Changed: the `dock-descriptor` schema is version 2** (`"v": 2`). A version 1 descriptor fails
+  `dock.problems()`, so a cart reads it as a plain hub. `NO_DOCK` and `PLAIN` are `{"v": 2, ...}`.
+- **The dock link follows what the slot controllers can do:**
+  - `swap.by` is `lamp`, `request` or `forced`, and the descriptor's `swap` lists the same.
+  - A swap starts with `swap_soon` to the cart on screen, which answers `swap_ready`; after 1.5 s the dock swaps
+    anyway.
+  - When the cart on screen leaves, the other gets the screen with its `link` message.
+  - `display` loses `mode` and `art`: the dock can't see the mode a cart sends. `on` means only that the dock is
+    powering the screen.
+  - `slot.other_colour` and the `other_colour` message carry the other cart's colour.
+- **Removed: `slots[].role`** (`primary`, `guest`). The second cart in a dock is no longer a guest that shows
+  nothing of its own: both carts run, sound and render, and one at a time has the screen (the Pop Snipler's
+  two-cart rule, now bollardeck §20's). `slots` holds at most two positions, `index` 0 or 1.
+- **Changed: `dock.WAITS_ON`** names Bollard v2 and a dock's firmware; the bollardeck text for the dock link is
+  now written (§20). `dock.AVAILABLE` stays False: the `Dock` protocol as a transport is not here.
+
+New:
+
+- **The dock link.** `schema/dock-message.schema.json`: the JSON lines on a dock slot controller's `bollard-dock`
+  CDC port.
+  - From the dock:
+    - `hello` (the descriptor);
+    - `swap_soon` (about to lose the screen);
+    - `swap` (the screen moved; `by` lamp, request or forced);
+    - `link` (the other slot gained or lost a cart, or that cart opened or closed its port);
+    - `display`;
+    - `other_colour`;
+    - `knob` (`{"t":"knob","knob":"volume","delta":±n}`, this cart's own knob, on screen or not).
+  - From the cart:
+    - `colour` (`#rrggbb`, for its lamp and the ring under its knob);
+    - `swap_request` (from the cart on screen; from the other it only blinks a lamp);
+    - `swap_ready`.
+  - The three buttons stay key lines, sent to the cart on screen.
+- **Descriptor 2 members:**
+  - `slot {index, active, other, other_colour}`. `other` is `empty` or `unknown` and nothing else: a dock never
+    says whose a cart is, and whether two carts are one person's is proved between the carts, never carried in a
+    descriptor.
+  - `display {w, h, touch, on, window}`.
+  - `link {via: bridge|relay, up}`. `up` with the other slot `empty` is refused.
+  - `knobs`.
+  - `swap` (the triggers the dock honours: `lamp`, `request`, `forced`).
+  - A number that is not finite, or whole beyond 2^53 - 1, is a problem anywhere in either.
+- **`bollardeck.device.dock`:** `message_problems(msg, sender)`, `parse_line` (strict: a JSON line or a key
+  line, at most 64 deep, numbers every reader holds; never raises), `line`, `apply(desc, msg)` (refuses a swap
+  or link that names another slot), `peer_may_have_changed(msg)` (when a cart drops what it proved about the
+  other cart), `is_active`, `other`, `hello`, `descriptor`, the builders
+  `knob`, `colour`, `swap_request`, `suggest_art(w, h, scale)`, and **`SimDock`**, a dock with one or two slots
+  and no transport (lamps, swap_soon and forced swaps on a simulated clock, knobs, colours, carts coming and going, `seated=` for power-up). `role_for`
+  gives "primary" in any dock that described itself, whichever slot; "guest" only for a cart that is a USB
+  device. `charge_budget_w` and `role_for` read anything that is not a mapping as nothing on the Bollport.
+- **`bollardeck.dock` (JavaScript)**, a new part (`js/bollardeck.dock.js`), the twin of the above without
+  `SimDock`. Both are held to `conformance/dock/behaviour.json`.
+- **Constants:** `DOCK_PORT`, `DOCK_FROM_DOCK`, `DOCK_FROM_CART`, `DOCK_SLOT_OTHERS`, `DOCK_LINK_VIAS`,
+  `DOCK_SWAP_BY`, `DOCK_SWAP_SOON_MS`, `DOCK_FORCE_HOLD_MS`, `DOCK_SWAP_WAIT_MS`, `DOCK_KNOB_DELTA_MAX`, `DOCK_ART`. `CART_ROLES`'s description of
+  `guest` changes; its values do not.
+- **`c/bollardeck.h`** gains the dock link's port name, descriptor version and limits.
+- **Conformance:** `dock-descriptor/` rewritten for version 2, `dock-message/` (31 vectors), `dock/behaviour.json`,
+  and a "dock link" section in `conformance/DECISIONS.md`.
+
+New, **opups** (popbollard `docs/OPUPS.md`, the contract):
+
+- **Six schemas**, copied unchanged from the contract: `opup` (the record; `#/$defs/send` the send body),
+  `opup-answer`, `opup-event` (a webhook body), `decision` (a receipt's claims; `#/$defs/header`, `#/$defs/keyset`),
+  `agent-key`, `opups-setting`. 57 index vectors and 31 schema-part vectors (`conformance/opups/schema-parts.json`).
+- **Constants:** `OPUP_TYPES`, `OPUP_KINDS`, `OPUP_STATES`, `OPUP_REASONS`, `OPUP_EXITS`, `OPUP_EVENTS`, `SENDER_KINDS`,
+  `ASSURANCE` (`tap` 10, `device` 20, `passkey` 30, `security_key` 40), `OPUP_LIMITS`, `OPUP_TTL`, `OPUP_LAYOUTS`,
+  `OPUP_VERBS`, `OPUP_URL_TLDS`; **`KEYMAP["opup"]`** (tap1 back, tap3 on, tap2 select, hold2 dismiss, hold1 the exits)
+  and `KEYMAP_CONTEXTS` gains `opup`.
+- **`bollardeck.opups`** (Python) and **`bollardeck.opups`** (JavaScript, a new part `js/bollardeck.opups.js`):
+  - `problems(doc, what, sender_kind)`: the schema's rules and the code's, never truncating. The URL-like run is the
+    contract's one rule, the same in both languages and on popboll.com, and is held to the contract's
+    vectors (`conformance/opups/url-like.json`). An own agent is exempt from its third part and from checks on details and
+    fact values;
+  - `answer_problems`, `loads` (strict JSON), `canonical` (RFC 8785), `subject_hash`, `content_hash`;
+  - `layout(opup, w, h, touch, kind)`: the card on a Pairtree (1080p first, then a native 1024 × 600), a Pop Snipler, a TV,
+    a phone and a page;
+  - `focus_order`, `resolve` (the buttons), `step_scale` (the knob).
+- **`bollardeck.opups.service`** and the JS twin: `verify_receipt` (`decision/1`, every check of §9.4, with `sub`,
+  `answer` and `item`) and `verify_hook` (§11.3). Ed25519 is the SDK's own in both languages.
+- **The sender side**, Python only:
+  - `bollardeck.opups.client`: send, get, wait, cancel and grant, the device grant, and key storage;
+  - the **`opups` command** (login, ask, get, wait, cancel, verify; exit codes 0 to 4; anything unforeseen is 4,
+    never 1 or 0);
+  - receipt keys always come from popboll.com unless the base is a local test server;
+  - the key never follows a redirect, and only https or a local test server is a base;
+  - the **`opups-mcp`** server (`opups_ask`, `opups_wait`, `opups_get`, `opups_cancel`).
+- **`bollardeck.opups.local`**: an opup raised by a module on the device, through `<data>/opups/`.
+- **`recipes/claude-code-opups-hook/`**: a Claude Code PreToolUse hook that asks for a passkey-level Go before
+  `git push`, `gh pr merge` or a named command, and fails closed.
+- **The draft deck** gains the `opups` capability (write, consent) with the `opup` and `opup_cancel` messages.
+- **Routines may not import** `bollardeck.opups.service`, `.client`, `.cli` or `.mcp` (`BANNED_SDK_MODULES`).
+- `conformance/opups/behaviour.json`, `receipts.json` and `hooks.json` hold both twins to the same answers, and
+  `tools/opups_vectors.py` writes them.
 
 ## 0.6.0 (2026-11-19)
 
