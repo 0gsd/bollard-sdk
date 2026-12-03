@@ -1,6 +1,6 @@
 # bollardeck API
 
-Version 0.2-draft · Status: speculative draft · Updated 2026-11-23 · As of Bollawax 0.4.3 and Bollard SDK 0.7.0
+Version 0.2-draft · Status: speculative draft · Updated 2026-12-03 · As of Bollawax 0.4.6 and Bollard SDK 0.7.1
 
 > **Speculative draft.** No Pop Boll hardware has shipped, and most of this API has not run against a real Boll yet. Message names, fields and limits will change without notice, and nothing here is an offer, a commitment or a promise of compatibility. We would love to hear about partnership, OEM and dev-kit ideas: use the contact form on this site.
 
@@ -19,7 +19,7 @@ bollardeck is the software side of Bollard: everything above the physical connec
 | Item | Version |
 | :--- | :--- |
 | This document | 0.2-draft |
-| Bollard SDK | 0.7.0 (the first, 0.1.0, shipped with Bollawax 0.2.4) |
+| Bollard SDK | 0.7.1 (the first, 0.1.0, shipped with Bollawax 0.2.4) |
 | Wire protocol (Part A) | `bollardeck/1` |
 | Message envelope | `"v": 1` |
 | Routine API (Part B) | `api: 1` |
@@ -824,7 +824,7 @@ Bollard SDK 0.6.0, shipped with Bollawax 0.4.2, adds that check in the browser t
 | `bollardeck.constants` | one source of the timings, button names, cue values and keymap, generated into Python and JavaScript | shipped |
 | `bollardeck.help` | help packs, the detectors that offer help when a person seems stuck, director scripts for guided tours and captioned videos, and the page helpers in JavaScript | shipped |
 | `bollardeck.pxs` | reads, writes and checks `.pxs`, the Pop Snip format: an Impulse Tracker module followed by a block with the song's credits, licences and MIDI. Python only | shipped |
-| `bollardeck.opups` | opups, in Python and JavaScript: the checks a schema can't make, the canonical form and hashes, the card's layout and its buttons, and the checks on decision receipts and webhooks. In Python only: a sender client, the `opups` command, the `opups-mcp` server, and a Claude Code hook that asks before a push | draft (the service ships with Bollawax 0.4.3) |
+| `bollardeck.opups` | opups, in Python and JavaScript: the checks a schema can't make, the canonical form and hashes, the card's layout and its buttons, and the checks on decision receipts and webhooks. In Python only: a sender client, the `opups` command, the `opups-mcp` server, and a Claude Code hook that asks before a push | draft (the service has shipped since Bollawax 0.4.3) |
 | `bollardeck.device.dock`, `bollardeck.device.cart` | the dock link of §20.1 (the dock descriptor, the messages each way, a reader that applies them, and a simulated dock with one or two slots, in Python and JavaScript) and the cart descriptor; the dock protocol as a transport waits for Bollard v2 | draft |
 | `bollardeck.deck` | a minimal deck service and client for Part A: `hello` and `welcome`, grants with the user's consent per dock, subscriptions, the `nowplaying` and `transport` messages, in one process or over a Unix socket. No USB or BLE | draft |
 | `bollardeck.snipler` | Snipler types and data formats | placeholder; two draft schemas ship |

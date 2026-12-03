@@ -1,7 +1,22 @@
 # Changelog
 
 What each version of the Bollawax Bollard SDK added and changed. The SDK has its own version, and
-its tags are the version number (`0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`); it is not the Bollawax image version.
+its tags are the version number (`0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.7.1`); it is not the Bollawax image version.
+
+## 0.7.1 (2026-12-03)
+
+Shipped with Bollawax 0.4.6. **No breaks.** `MIN_BOLLAWAX` is 0.4.6, the only Bollawax it is tested against.
+`SPEAKS` is unchanged.
+
+- **Added: `opups-setting` accepts a device's own quiet hours,** `device/<id>/opups.quiet`, where `<id>` is a cart's
+  `d_` id or a website Boll's `br_` id (16 lowercase hex digits) and the value is the same `"H-H"` or `"off"` as
+  `opups.quiet`. On that device they override `opups.quiet`; deleting the setting goes back to the person's. Two
+  valid vectors (`d_` and `br_`) and three invalid ones (another id kind, an upper-case id, hour 24).
+- **Added: `bollardeck.matrix.PRIORITIES` in JavaScript** (`{pairing: 300, jam: 200, premiere: 150, notice: 100}`),
+  the table Python's `bollardeck.matrix` already exports: which text wins when two are up. A test holds the two
+  engines' tables equal.
+- **Added: an `@` glyph in the matrix fonts** (3 x 5 and 5 x 7, Python and JavaScript), so text such as
+  `ME@PROXY ON` shows the `@` instead of a gap. Text without `@` draws as before; four new matrix vectors pin it.
 
 ## 0.7.0 (2026-11-23)
 

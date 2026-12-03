@@ -394,11 +394,16 @@
     {"schema": "opups-setting", "file": "opups-setting/valid/deliver-app.json", "valid": true, "reason": "OPUPS.md's example setting opups.deliver.app."},
     {"schema": "opups-setting", "file": "opups-setting/valid/deliver-sender-cores-fyi.json", "valid": true, "reason": "OPUPS.md's example setting opups.deliver.sender.cores-fyi."},
     {"schema": "opups-setting", "file": "opups-setting/valid/device-d-0123456789abcdef-opups.json", "valid": true, "reason": "OPUPS.md's example setting device/d_0123456789abcdef/opups."},
+    {"schema": "opups-setting", "file": "opups-setting/valid/device-d-0123456789abcdef-opups-quiet.json", "valid": true, "reason": "OPUPS.md's example setting device/d_0123456789abcdef/opups.quiet: a cart's own quiet hours, off."},
+    {"schema": "opups-setting", "file": "opups-setting/valid/device-br-fedcba9876543210-opups-quiet.json", "valid": true, "reason": "OPUPS.md's example setting device/br_fedcba9876543210/opups.quiet: a website Boll's own quiet hours."},
     {"schema": "opups-setting", "file": "opups-setting/valid/device-d-0123456789abcdef-local-examplelabs-tr-boll.json", "valid": true, "reason": "OPUPS.md's example setting device/d_0123456789abcdef/opups.local.examplelabs/tr-boll."},
     {"schema": "opups-setting", "file": "opups-setting/invalid/budget-over-20.json", "valid": false, "reason": "The interrupt budget is 0 to 20.", "at": ""},
     {"schema": "opups-setting", "file": "opups-setting/invalid/floor-as-a-setting.json", "valid": false, "reason": "Floors live on popboll.com, never in settings (§7.2).", "at": ""},
     {"schema": "opups-setting", "file": "opups-setting/invalid/mode-unknown.json", "valid": false, "reason": "interrupt, inbox or decline.", "at": ""},
     {"schema": "opups-setting", "file": "opups-setting/invalid/quiet-not-hours.json", "valid": false, "reason": "Quiet hours are \"H-H\" or \"off\".", "at": ""},
+    {"schema": "opups-setting", "file": "opups-setting/invalid/device-quiet-unknown-id-kind.json", "valid": false, "reason": "A device's own quiet hours name a d_ or br_ id.", "at": ""},
+    {"schema": "opups-setting", "file": "opups-setting/invalid/device-quiet-id-uppercase.json", "valid": false, "reason": "A device id's 16 hex digits are lower case.", "at": ""},
+    {"schema": "opups-setting", "file": "opups-setting/invalid/device-quiet-not-hours.json", "valid": false, "reason": "A device's quiet hours are \"H-H\" or \"off\", hours 0 to 23.", "at": ""},
     {"schema": "opups-setting", "file": "opups-setting/invalid/displays-phone.json", "valid": false, "reason": "phone became web (§23).", "at": ""}
   ]
 }

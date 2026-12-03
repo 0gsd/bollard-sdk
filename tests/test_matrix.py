@@ -179,6 +179,15 @@ class Frames(unittest.TestCase):
         self.assertEqual(with_leds[:M.H], rows)
         self.assertEqual(with_leds[M.H:], ["#ff0010 #008000 #010203"])
 
+    def test_the_two_fonts_carry_the_same_characters(self):
+        # Text keeps only the characters the 3 x 5 font has, then the 5 x 7 text draws them: a character in one
+        # font and not the other would show as a gap. "@" is there for addresses such as ME@PROXY.
+        self.assertEqual(sorted(M.FONT), sorted(M.FONT57))
+        self.assertIn("@", M.FONT)
+        self.assertEqual(M.FONT["@"], (2, 5, 7, 4, 3))
+        self.assertEqual(M.FONT57["@"], (0x0E, 0x11, 0x17, 0x15, 0x17, 0x10, 0x0F))
+        self.assertEqual(M._asc("me@proxy on"), "ME@PROXY ON")
+
 
 class LooseInput(unittest.TestCase):
     def test_a_temperament_that_is_not_a_mapping_is_no_temperament(self):
@@ -232,7 +241,8 @@ class Module(unittest.TestCase):
 
     @unittest.skipUnless(NODE, "node is not installed")
     def test_the_two_engines_carry_the_same_tables(self):
-        names = ["W", "H", "N", "FRAME_BYTES", "TICK_MS", "GLYPHS", "COLS", "PALETTE", "PREMIERE_PERIOD_MS", "PREMIERE_OPEN_MS"]
+        names = ["W", "H", "N", "FRAME_BYTES", "TICK_MS", "GLYPHS", "COLS", "PALETTE", "PREMIERE_PERIOD_MS", "PREMIERE_OPEN_MS",
+                 "PRIORITIES"]
         script = ("const m = require('./js/bollardeck.js').matrix; const out = {};"
                   "for (const k of %s) out[k] = m[k]; process.stdout.write(JSON.stringify(out));" % json.dumps(names))
         theirs = json.loads(subprocess.run([NODE, "-e", script], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
@@ -243,6 +253,9 @@ class Module(unittest.TestCase):
         self.assertEqual(theirs["GLYPHS"], list(M.GLYPHS))
         self.assertEqual(theirs["COLS"], [list(group) for group in M.COLS])
         self.assertEqual(theirs["PALETTE"], {str(ch): list(rgb) for ch, rgb in M.PALETTE.items()})
+        self.assertEqual(theirs["PRIORITIES"], M.PRIORITIES)
+        self.assertEqual(sorted(M.PRIORITIES), sorted(M.OVERLAY_RGB), "every priority has its colour")
+        self.assertTrue(all(type(v) is int for v in theirs["PRIORITIES"].values()))
         self.assertEqual(sorted(M.PALETTE), list(range(1, 17)))
         self.assertEqual(sorted(ch for group in M.COLS for ch in group), list(range(1, 17)))
 

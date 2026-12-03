@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://popboll.com/sdk/schema/opups-setting.schema.json",
   "title": "One opups setting (opups 2, draft for 0.4.3)",
-  "description": "The key and value of one HAMS setting.set op that holds an opups preference (OPUPS.md §13.1). Every opups. key is owner-only at the hub. Trust (grants, agent keys, contacts, blocks, floors) is never a setting: it lives on popboll.com (§13.2).",
+  "description": "The key and value of one HAMS setting.set op that holds an opups preference (OPUPS.md §13.1). Every opups. key is owner-only at the hub, and so is every device/ key. A device's own quiet hours (device/<d_… | br_…>/opups.quiet, 0.4.6) override opups.quiet on that device; setting.del clears them back to the person's. Trust (grants, agent keys, contacts, blocks, floors) is never a setting: it lives on popboll.com (§13.2).",
   "type": "object",
   "required": [
     "key",
@@ -192,6 +192,22 @@
         },
         "val": {
           "type": "boolean"
+        }
+      }
+    },
+    {
+      "required": [
+        "key",
+        "val"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^device/(d|br)_[0-9a-f]{16}/opups\\.quiet$"
+        },
+        "val": {
+          "type": "string",
+          "pattern": "^(off|([01]?[0-9]|2[0-3])-([01]?[0-9]|2[0-3]))$"
         }
       }
     },

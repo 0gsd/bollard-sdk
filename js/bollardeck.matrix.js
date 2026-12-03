@@ -23,7 +23,8 @@
  *   glyph(name, tMs, calm)            one of GLYPHS: boot, low_battery, update, composing, heart
  *   dj(seg, posS, tMs, calm)          two platters, crossfader, key, judges, riser and drop for a
  *                                     mix segment, posS seconds into it; tMs is the scene clock
- *   text(text, tMs, loop, priority, ttlMs, calm)   5 x 7 text: centred if it fits, else scrolled
+ *   text(text, tMs, loop, priority, ttlMs, calm)   5 x 7 text: centred if it fits, else scrolled;
+ *                                     PRIORITIES says which text wins when two are up
  *   premiere(number, tMs, opened, calm, tier)      a series box waiting, or bursting open
  *   tone(frame, tone)                 a brightness curve and RGB tint applied to any frame
  *   toHex(frame), fromHex(hex), toBytes(frame), ascii(frame)
@@ -61,7 +62,8 @@
   var FONT_SRC = "A25755B65656C34443D65556E74647F74644G34553H55755I72227J11152K55655L44447M57755" +
     "N65555O25552P65644Q25563R65655S34216T72222U55557V55552W55775X55255Y55222Z71247" +
     "075557126227261247361216455711574616634757771122875757975716" +
-    ".00002,00024:02020!22202?61202-00700'22000/11244&25253+02720#57575(12221)42224*05250";
+    ".00002,00024:02020!22202?61202-00700'22000/11244&25253+02720#57575(12221)42224*05250" +
+    "@25743";
   var FONT = Object.create(null);
   for (var fi = 0; fi < FONT_SRC.length; fi += 6) {
     FONT[FONT_SRC.charAt(fi)] = FONT_SRC.substr(fi + 1, 5).split("").map(Number);
@@ -1357,7 +1359,8 @@
     "U1111111111110EV11111111110A04W1111111515150AX11110A040A1111Y1111110A040404" +
     "Z1F01020408101F-0000001F000000?0E110102040004!04040404040004.00000000000C0C" +
     ":000C0C000C0C00'0C040800000000/00010204081000+0004041F040400#0A0A1F0A1F0A0A" +
-    "*0004150E150400,000000000C0408&0C12140815120D(02040808080402)08040202020408";
+    "*0004150E150400,000000000C0408&0C12140815120D(02040808080402)08040202020408" +
+    "@0E11171517100F";
   var FONT57 = Object.create(null);
   for (var fj = 0; fj < FONT57_SRC.length; fj += 15) {
     var rows57 = [];
@@ -1365,6 +1368,9 @@
     FONT57[FONT57_SRC.charAt(fj)] = rows57;
   }
   var TEXT_PPS = 10, TEXT_GAP = 7, TEXT_HOLD_MS = 2500, TEXT_PAGE_MS = 1500;
+  // Which text wins when two are up, highest first; the same numbers as the Python engine's PRIORITIES.
+  // Keeping the list of what is up, and for how long, is the caller's business, as in Python.
+  var PRIORITIES = { __proto__: null, pairing: 300, jam: 200, premiere: 150, notice: 100 };
   var OVERLAY_RGB = { __proto__: null, pairing: [0, 229, 255], jam: [255, 42, 133], premiere: [255, 210, 63], notice: [255, 210, 63] };
 
   function text57(buf, s, x0, y0, v) {
@@ -1525,7 +1531,7 @@
     film: film, playback: playback, idle: idle, corpus: corpus, glyph: glyph, tone: toneFrame,
     dj: djFrame, djBeat: djBeat, djCrossfader: djCrossfader, djCamelot: djCamelot,
     text: textFrame, textPassMs: textPassMs, premiere: premiereFrame, PREMIERE_PERIOD_MS: PREMIERE_PERIOD_MS,
-    PREMIERE_OPEN_MS: PREMIERE_OPEN_MS,
+    PREMIERE_OPEN_MS: PREMIERE_OPEN_MS, PRIORITIES: PRIORITIES,
     filmReel: filmReel, songSeed: songSeed, strSeed: strSeed,
     ascii: ascii, toHex: toHex, fromHex: fromHex, toBytes: toBytes
   };
