@@ -124,10 +124,11 @@ the LEDs are LED1, LED3 and LED4. Every frame is a pure function of its argument
 | `dj(seg, posS, tMs, calm)` | A mix segment: platters, crossfader, key, judges, riser, drop. |
 | `text(text, tMs, loop, priority, ttlMs, calm)` | 5 × 7 text; `textPassMs(text)` is how long one pass takes. `PRIORITIES` ranks the four priorities (`pairing` 300, `jam` 200, `premiere` 150, `notice` 100): when two texts are up, the higher one shows. |
 | `premiere(number, tMs, opened, calm, tier)` | A series box waiting, or bursting open. |
+| `overlays(clock)` | The stack a device shows over every scene, on your clock (`clock()` is seconds on a monotonic clock): `scrollText(text, {loop, priority, ttl_s})`, `premiere(number, {opened, tier, ttl_s})`, `clear(priority)` (`null`, `"all"` or `"*"`: every one), `active(now)` (the overlay showing, a copy, or `null`), `frame(now, calm)` and `handle({op, ...})` (a device's control-socket request). The highest of `PRIORITIES` shows; a priority it does not name ranks `OTHER_RANK` (10). Python's `Overlays`, held to `conformance/matrix/overlays.json`. |
 | `tone(frame, tone)` | A brightness curve and RGB tint on any frame. |
 | `toHex(frame)`, `fromHex(hex)`, `toBytes(frame)`, `ascii(frame)` | The 113-byte wire form as hex or bytes, and eight lines of text for a console. |
 | `djBeat`, `djCrossfader`, `djCamelot`, `filmReel`, `songSeed`, `strSeed` | The engine's helpers. |
-| `W`, `H`, `N`, `FRAME_BYTES`, `TICK_MS`, `GLYPHS`, `COLS`, `PALETTE`, `PREMIERE_PERIOD_MS`, `PREMIERE_OPEN_MS`, `PRIORITIES` | 13, 8, 104, 113, 90, and the engine's tables. |
+| `W`, `H`, `N`, `FRAME_BYTES`, `TICK_MS`, `GLYPHS`, `COLS`, `PALETTE`, `PREMIERE_PERIOD_MS`, `PREMIERE_OPEN_MS`, `PRIORITIES`, `OTHER_RANK` | 13, 8, 104, 113, 90, and the engine's tables. |
 
 `calm` is reduced motion. Numbers may arrive as decimal strings; text must be a string; anything
 malformed is read as absent, never thrown.

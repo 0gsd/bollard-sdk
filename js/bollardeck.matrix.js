@@ -26,6 +26,10 @@
  *   text(text, tMs, loop, priority, ttlMs, calm)   5 x 7 text: centred if it fits, else scrolled;
  *                                     PRIORITIES says which text wins when two are up
  *   premiere(number, tMs, opened, calm, tier)      a series box waiting, or bursting open
+ *   overlays(clock)                   the stack of text and premiere boxes a device shows over every scene, on
+ *                                     the caller's clock (seconds): scrollText(text, {loop, priority, ttl_s}),
+ *                                     premiere(number, {opened, tier, ttl_s}), clear(priority), active(now),
+ *                                     frame(now, calm), handle({op, ...}); Python's Overlays, rule for rule
  *   tone(frame, tone)                 a brightness curve and RGB tint applied to any frame
  *   toHex(frame), fromHex(hex), toBytes(frame), ascii(frame)
  *
@@ -1369,7 +1373,7 @@
   }
   var TEXT_PPS = 10, TEXT_GAP = 7, TEXT_HOLD_MS = 2500, TEXT_PAGE_MS = 1500;
   // Which text wins when two are up, highest first; the same numbers as the Python engine's PRIORITIES.
-  // Keeping the list of what is up, and for how long, is the caller's business, as in Python.
+  // overlays() below keeps the list of what is up, and for how long, on the caller's clock, as in Python.
   var PRIORITIES = { __proto__: null, pairing: 300, jam: 200, premiere: 150, notice: 100 };
   var OVERLAY_RGB = { __proto__: null, pairing: [0, 229, 255], jam: [255, 42, 133], premiere: [255, 210, 63], notice: [255, 210, 63] };
 
@@ -1489,6 +1493,92 @@
     return frame(buf, [led1, led3, [0, 0, 0]]);
   }
 
+  // Overlays: what shows over the matrix, and until when (Python's Overlays, rule for rule). One overlay per priority:
+  // putting one up at a priority that is up replaces it in its place, so ties keep their order. active() drops the
+  // ones whose time is over and returns the highest rank, the later on a tie. A one-pass overlay ends when its text
+  // has gone by once or the burst is over, or at its ttl if that comes first. clock() is the caller's, in seconds.
+  var OTHER_RANK = 10;
+  function ovOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function ovArg(o, k, d) { return o && typeof o === "object" && ovOwn(o, k) && o[k] !== undefined ? o[k] : d; }
+  function ovStr(v) { return v === null || v === undefined ? "" : String(v); }
+  var NUMBER_MAX = 9007199254740991;          // a series number past 2^53 - 1 is that (the two languages print it alike)
+  function ovBox(number, opened, tier) {
+    return { number: Math.min(NUMBER_MAX, Math.max(1, int_(number))), opened: truthy(opened), tier: String(or(tier, "")) };
+  }
+
+  function overlays(clock) {
+    if (typeof clock !== "function") throw new TypeError("overlays(clock): clock() returns seconds on a monotonic clock");
+    var live = new Map();                       // priority -> overlay, in the order they first came (a dict's order)
+
+    function put(text, loop, priority, ttlS, pr) {
+      var now = clock(), words = ovStr(text), ttl = num(ttlS, 0);
+      var until = ttl > 0 ? now + ttl : null;
+      if (!truthy(loop)) {
+        var done = now + (pr ? PREMIERE_OPEN_MS : textPassMs(words)) / 1000;
+        until = until === null ? done : Math.min(until, done);
+      }
+      var ov = { text: words, loop: truthy(loop), priority: priority,
+                 rank: ovOwn(PRIORITIES, priority) ? PRIORITIES[priority] : OTHER_RANK, t0: now,
+                 ttl_ms: ttl > 0 ? ttl * 1000 : null, until: until };
+      if (pr) ov.premiere = { number: pr.number, opened: pr.opened, tier: pr.tier };
+      live.set(priority, ov);
+      return true;
+    }
+    function copy(ov) {
+      var out = {};
+      Object.keys(ov).forEach(function (k) { out[k] = ov[k]; });
+      return out;
+    }
+    function clear(priority) {
+      if (priority === null || priority === undefined || String(priority) === "all" || String(priority) === "*") live.clear();
+      else live.delete(String(priority));
+      return true;
+    }
+    function active(now) {
+      if (now === undefined || now === null) now = clock();
+      var best = null;
+      Array.from(live.keys()).forEach(function (k) {
+        var ov = live.get(k);
+        if (ov.until !== null && now >= ov.until) { live.delete(k); return; }
+        if (!best || ov.rank > best.rank || (ov.rank === best.rank && ov.t0 > best.t0)) best = ov;
+      });
+      return best ? copy(best) : null;
+    }
+    return {
+      scrollText: function (text, o) {
+        return put(text, ovArg(o, "loop", true), String(or(ovArg(o, "priority", "pairing"), "pairing")), ovArg(o, "ttl_s", 120));
+      },
+      premiere: function (number, o) {
+        var b = ovBox(number, ovArg(o, "opened", false), ovArg(o, "tier", ""));
+        return put("S" + b.number, !b.opened, "premiere", ovArg(o, "ttl_s", null), b);
+      },
+      clear: clear,
+      active: active,
+      frame: function (now, calm) {
+        if (now === undefined || now === null) now = clock();
+        var ov = active(now);
+        if (!ov) return null;
+        var t = (now - ov.t0) * 1000;
+        if (ov.premiere) return premiereFrame(ov.premiere.number, t, ov.premiere.opened, truthy(calm), ov.premiere.tier);
+        return textFrame(ov.text, t, ov.loop, ov.priority, ov.ttl_ms, truthy(calm));
+      },
+      handle: function (msg) {
+        if (!msg || typeof msg !== "object" || Array.isArray(msg)) return false;
+        var op = ovArg(msg, "op", null);
+        if (op === "scroll_text") {
+          return put(ovArg(msg, "text", ""), truthy(ovArg(msg, "loop", true)), String(or(ovArg(msg, "priority", null), "pairing")),
+                     ovArg(msg, "ttl_s", 120));
+        }
+        if (op === "premiere") {
+          var b = ovBox(ovArg(msg, "number", 2), ovArg(msg, "opened", false), ovArg(msg, "tier", null));
+          return put("S" + b.number, !b.opened, "premiere", ovArg(msg, "ttl_s", null), b);
+        }
+        if (op === "clear") return clear(ovArg(msg, "priority", null));
+        return false;
+      }
+    };
+  }
+
   var RAMP = ".:-+*#";
   function ascii(fr) {
     var rows = [];
@@ -1531,7 +1621,7 @@
     film: film, playback: playback, idle: idle, corpus: corpus, glyph: glyph, tone: toneFrame,
     dj: djFrame, djBeat: djBeat, djCrossfader: djCrossfader, djCamelot: djCamelot,
     text: textFrame, textPassMs: textPassMs, premiere: premiereFrame, PREMIERE_PERIOD_MS: PREMIERE_PERIOD_MS,
-    PREMIERE_OPEN_MS: PREMIERE_OPEN_MS, PRIORITIES: PRIORITIES,
+    PREMIERE_OPEN_MS: PREMIERE_OPEN_MS, PRIORITIES: PRIORITIES, OTHER_RANK: OTHER_RANK, overlays: overlays,
     filmReel: filmReel, songSeed: songSeed, strSeed: strSeed,
     ascii: ascii, toHex: toHex, fromHex: fromHex, toBytes: toBytes
   };

@@ -1,7 +1,20 @@
 # Changelog
 
 What each version of the Bollawax Bollard SDK added and changed. The SDK has its own version, and
-its tags are the version number (`0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.7.1`); it is not the Bollawax image version.
+its tags are the version number (`0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.7.1`, `0.7.2`); it is not the Bollawax image version.
+
+## 0.7.2 (2026-12-05)
+
+Shipped with Bollawax 0.4.8. **No breaks.** `MIN_BOLLAWAX` is 0.4.8, the only Bollawax it is tested against.
+`SPEAKS` is unchanged.
+
+- **Added: the overlay stack, `bollardeck.matrix.Overlays(clock)` in Python and `bollardeck.matrix.overlays(clock)`
+  in JavaScript.** It decides what a device shows over every scene: scrolling text or the Series Premiere's box, one
+  per priority, the highest of `PRIORITIES` first (the newest when two rank alike), each until it is cleared, its
+  `ttl_s` runs out or, shown once, it has gone by. It runs on the caller's clock (seconds, monotonic), and `handle`
+  takes the same `scroll_text`, `premiere` and `clear` messages in both languages. `OTHER_RANK` (10) is the rank of a
+  priority `PRIORITIES` does not name. `conformance/matrix/overlays.json` pins it with 20 vectors, and both engines
+  make every one.
 
 ## 0.7.1 (2026-12-03)
 

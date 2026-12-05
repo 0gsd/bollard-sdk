@@ -94,24 +94,38 @@ The hardware shows fewer grey levels than the 0 to 255 a frame carries (about si
 dims, full). The device's firmware lifts every value of 8 or more into the visible range, so
 faint pixels stay faint and do not vanish; a browser draws the full range.
 
-This module holds no state a caller can see and starts nothing. Showing text over whatever the
-matrix is doing, with priorities and time limits, is the device process's business and is not
-here. Standard library only.
+**Overlays.** `Overlays(clock)` is the stack a device shows over whatever the matrix is doing:
+text (`text_frame`) or the Series Premiere (`premiere_frame`), the highest of PRIORITIES first,
+each until it is cleared, its time limit runs out or (one pass) it has gone by. clock() is
+seconds on a monotonic clock, the caller's; the stack has no clock, thread or socket of its own.
+
+    ov = matrix.Overlays(time.monotonic)
+    ov.scroll_text(text, loop=True, priority="pairing", ttl_s=120)   ttl_s None or 0: until cleared
+    ov.premiere(number, opened=False, tier="", ttl_s=None)            the box (a loop), or the burst
+    ov.clear(priority=None)                                           None, "all" or "*": every one
+    ov.active(now=None)   the overlay showing (a dict), or None;  ov.frame(now=None, calm=False)
+    ov.handle(msg)        one request as a mapping: {"op": "scroll_text" | "premiere" | "clear", ...}
+
+A priority PRIORITIES does not name ranks 10, under "notice"; between two of the same rank the
+later one shows, and between two put up at the same instant the first. `conformance/matrix/
+overlays.json` pins what shows when. One stack shared by several threads needs the caller's lock.
+
+The module itself holds no state a caller can see and starts nothing. Standard library only.
 """
 
 from __future__ import annotations
 
 import bisect
 import math
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 __all__ = [
-    "W", "H", "N", "FRAME_BYTES", "TICK_MS", "PALETTE", "COLS", "GLYPHS", "PRIORITIES",
+    "W", "H", "N", "FRAME_BYTES", "TICK_MS", "PALETTE", "COLS", "GLYPHS", "PRIORITIES", "OTHER_RANK",
     "PREMIERE_PERIOD_MS", "PREMIERE_OPEN_MS",
     "MatrixFrame", "to_ascii", "to_hex", "from_hex",
     "str_seed", "song_seed", "film_reel", "dj_beat", "dj_crossfader", "dj_camelot", "text_pass_ms",
     "film_frame", "playback_frame", "idle_frame", "corpus_frame", "glyph_frame", "dj_frame", "text_frame",
-    "premiere_frame", "tone_frame",
+    "premiere_frame", "tone_frame", "Overlays",
     "film", "playback", "idle", "corpus", "glyph", "dj", "text", "premiere", "tone",
 ]
 
@@ -1731,8 +1745,8 @@ def dj_frame(seg: Dict[str, Any], pos_s: float, t_ms: float = 0, calm: bool = Fa
 # ── text: pairing codes and jam words ───────────────────────────────────────────────────
 # text_frame() draws text in a 5x7 font that keeps codes such as K7QX-3MPA legible (0 is
 # slashed; row 7 is a bar that drains with the time limit). A device shows it over whatever the
-# matrix is doing; which text wins when two are up is PRIORITIES, highest first. Keeping the list
-# of what is up, and for how long, is the device process's business and is not in this module.
+# matrix is doing; which text wins when two are up is PRIORITIES, highest first. The Overlays
+# stack below keeps the list of what is up, and for how long, on the caller's clock.
 
 PRIORITIES: Dict[str, int] = {"pairing": 300, "jam": 200, "premiere": 150, "notice": 100}
 TEXT_PPS = 10                      # scroll speed, pixels per second (about 1.7 characters/s)
@@ -1817,6 +1831,104 @@ def text_frame(text: Any, t_ms: float, loop: bool = True, priority: str = "pairi
     col = OVERLAY_RGB.get(str(priority or ""), (220, 220, 255))
     pulse = 200 if calm else 90 + math.floor(165 * _breath(t, 1600))
     return MatrixFrame(buf, (_scale(col, pulse), _scale(col, 60), (0, 0, 0)))
+
+
+# ── overlays: what shows over the matrix, and until when ──────────────────────────────────
+# A stack of named overlays, one per priority: putting one up at a priority that is up replaces it
+# (in its place, so ties keep their order). active() drops the ones whose time is over and returns
+# the highest rank, the later on a tie. A one-pass overlay ends when its text has gone by once
+# (text_pass_ms) or the burst is over (PREMIERE_OPEN_MS), or at its ttl if that comes first.
+
+OTHER_RANK = 10                    # the rank of a priority PRIORITIES does not name
+_NUMBER_MAX = 9007199254740991     # a series number past 2**53 - 1 is that (the two languages print it alike)
+
+
+class Overlays:
+    """The overlays a device shows over every scene, on the caller's clock (seconds)."""
+
+    def __init__(self, clock: Callable[[], float]) -> None:
+        if not callable(clock):
+            raise TypeError("Overlays(clock): clock() returns seconds on a monotonic clock")
+        self._clock = clock
+        self._live: Dict[str, Dict[str, Any]] = {}
+
+    def _put(self, text: Any, loop: Any, priority: str, ttl_s: Any,
+             premiere: Optional[Dict[str, Any]] = None) -> bool:
+        now = self._clock()
+        words = str(text if text is not None else "")
+        ttl = _num(ttl_s, 0)
+        until = now + ttl if ttl > 0 else None
+        if not loop:
+            done = now + (PREMIERE_OPEN_MS if premiere is not None else text_pass_ms(words)) / 1000
+            until = done if until is None else min(until, done)
+        ov = {"text": words, "loop": bool(loop), "priority": priority,
+              "rank": PRIORITIES.get(priority, OTHER_RANK), "t0": now, "ttl_ms": ttl * 1000 if ttl > 0 else None,
+              "until": until}
+        if premiere is not None:
+            ov["premiere"] = dict(premiere)
+        self._live[priority] = ov
+        return True
+
+    @staticmethod
+    def _box(number: Any, opened: Any, tier: Any) -> Dict[str, Any]:
+        return {"number": min(_NUMBER_MAX, max(1, _int(number))), "opened": bool(opened), "tier": str(tier or "")}
+
+    def scroll_text(self, text: Any, *, loop: Any = True, priority: Any = "pairing", ttl_s: Any = 120) -> bool:
+        """Text over everything at `priority` until clear(priority), ttl_s seconds (None or 0: no
+        limit) or, with loop false, one pass."""
+        return self._put(text, loop, str(priority or "pairing"), ttl_s)
+
+    def premiere(self, number: Any, *, opened: Any = False, tier: Any = "", ttl_s: Any = None) -> bool:
+        """Series `number`'s box waiting to be opened (a loop), or with opened true the burst (one
+        shot), at priority "premiere"."""
+        box = self._box(number, opened, tier)
+        return self._put("S" + str(box["number"]), not box["opened"], "premiere", ttl_s, premiere=box)
+
+    def clear(self, priority: Any = None) -> bool:
+        """End the overlay at `priority`; None, "all" or "*" ends every one."""
+        if priority is None or str(priority) in ("all", "*"):
+            self._live.clear()
+        else:
+            self._live.pop(str(priority), None)
+        return True
+
+    def active(self, now: Optional[float] = None) -> Optional[Dict[str, Any]]:
+        """The overlay showing at `now` (default clock()), as a new dict, or None."""
+        now = self._clock() if now is None else now
+        for key in [k for k, ov in self._live.items() if ov["until"] is not None and now >= ov["until"]]:
+            del self._live[key]
+        if not self._live:
+            return None
+        return dict(max(self._live.values(), key=lambda ov: (ov["rank"], ov["t0"])))
+
+    def frame(self, now: Optional[float] = None, calm: bool = False) -> Optional[MatrixFrame]:
+        """The frame of the overlay showing at `now`, or None when none is up."""
+        now = self._clock() if now is None else now
+        ov = self.active(now)
+        if ov is None:
+            return None
+        box = ov.get("premiere")
+        if box:
+            return premiere_frame(box["number"], (now - ov["t0"]) * 1000, box["opened"], calm, box["tier"])
+        return text_frame(ov["text"], (now - ov["t0"]) * 1000, ov["loop"], ov["priority"], ov["ttl_ms"], calm)
+
+    def handle(self, msg: Any) -> bool:
+        """One request as a mapping, as a device's control socket carries it:
+        {"op": "scroll_text", "text", "loop" (true), "priority" ("pairing"), "ttl_s" (120)},
+        {"op": "premiere", "number" (2), "opened" (false), "tier", "ttl_s"} or {"op": "clear", "priority"}.
+        True when it was one of those."""
+        if not isinstance(msg, dict):
+            return False
+        op = msg.get("op")
+        if op == "scroll_text":
+            return self._put(msg.get("text", ""), bool(msg.get("loop", True)), str(msg.get("priority") or "pairing"),
+                             msg.get("ttl_s", 120))
+        if op == "premiere":
+            box = self._box(msg.get("number", 2), msg.get("opened", False), msg.get("tier"))
+            return self._put("S" + str(box["number"]), not box["opened"], "premiere", msg.get("ttl_s"), premiere=box)
+        if op == "clear":
+            return self.clear(msg.get("priority"))
+        return False
 
 
 # ── hex, and the short names ─────────────────────────────────────────────────────────────

@@ -38,9 +38,18 @@ Each file covers one call and is plain JSON:
 | `text.json` | `text`: `text`, `t_ms`, `loop` (true), `priority` ("pairing"), `ttl_ms`, `calm` |
 | `premiere.json` | `premiere`: `number`, `t_ms`, `opened`, `calm`, `tier` ("") |
 | `tone.json` | `tone`: `frame` (hex), `tone` |
+| `overlays.json` | `overlays`: `steps`, `calm` (see below) |
 | `helpers.json` | `dj_beat`, `dj_crossfader`: `seg`, `pos_s`. `dj_camelot`: `value`. `text_pass_ms`, `str_seed`: `text`. `ascii`: `frame` |
 
 `calm` defaults to false everywhere.
+
+An `overlays` vector runs the overlay stack (`Overlays(clock)` in Python, `overlays(clock)` in JavaScript) through its
+`steps` in order, with the clock reading each step's `at` (seconds). A step is
+`{"at": 100.0, "call": "scroll_text", "args": {"text": "K7QX-3MPA", "priority": "jam", "ttl_s": 60}}`; the calls are
+`scroll_text` (`text`, `loop`, `priority`, `ttl_s`), `premiere` (`number`, `opened`, `tier`, `ttl_s`), `clear`
+(`priority`) and `handle` (`msg`), and an argument that is absent takes the call's default. A `show` step has no
+`args`: `value` lists, for each one, the priority `active(at)` returned and the hex of `frame(at, calm)`, or `null`
+for either when nothing is up.
 
 Every song, segment, title and id here is made up. The vectors named `tolerant-…`, and the ones
 whose names say what they show, hold malformed input on purpose: they fix how the engine reads a
@@ -69,7 +78,9 @@ Each is an input no platform format produces; each was checked on both engines (
 - **A number written in non-ASCII digits** (`"٣"`): Python reads it as 3, as the device does
   (`float()`); JavaScript reads it as no number and takes the default.
 - **A name or text that is not a string** (a list, `null`, `1.0`): Python writes `str(value)`
-  (`"[1]"`, `"None"`, `"1.0"`), JavaScript `String(value)` (`"1"`, `""`, `"1"`).
+  (`"[1]"`, `"None"`, `"1.0"`), JavaScript `String(value)` (`"1"`, `""`, `"1"`). The overlay stack's `text`,
+  `priority` and `tier` follow the same rule, so a priority given as `true` or `1.0` is a different slot in each
+  (`"True"` and `"true"`); give priorities as strings.
 - **A bad hex frame**: `from_hex` raises `ValueError`, `fromHex` throws `RangeError`, each
   language's own error for a bad argument.
 

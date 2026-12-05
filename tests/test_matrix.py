@@ -22,8 +22,32 @@ from bollardeck import matrix as M  # noqa: E402
 
 VECTORS = ROOT / "conformance" / "matrix"
 NODE = shutil.which("node")
-CALLS = ["ascii", "corpus", "dj", "dj_beat", "dj_camelot", "dj_crossfader", "film", "glyph", "idle",
+CALLS = ["ascii", "corpus", "dj", "dj_beat", "dj_camelot", "dj_crossfader", "film", "glyph", "idle", "overlays",
          "playback", "premiere", "str_seed", "text", "text_pass_ms", "tone"]
+KEYWORDS = {"scroll_text": ("loop", "priority", "ttl_s"), "premiere": ("opened", "tier", "ttl_s")}
+
+
+def shows(steps, calm):
+    """An overlays vector: the steps on an Overlays whose clock reads each step's `at`; what each "show" saw."""
+    now = [0.0]
+    stack = M.Overlays(lambda: now[0])
+    out = []
+    for st in steps:
+        now[0] = st["at"]
+        call, a = st["call"], st.get("args", {})
+        if call == "show":
+            ov, fr = stack.active(now[0]), stack.frame(now[0], calm)
+            out.append([ov["priority"] if ov else None, M.to_hex(fr) if fr else None])
+        elif call in KEYWORDS:
+            getattr(stack, call)(a.get("text" if call == "scroll_text" else "number"),
+                                 **{k: a[k] for k in KEYWORDS[call] if k in a})
+        elif call == "clear":
+            stack.clear(a.get("priority"))
+        elif call == "handle":
+            stack.handle(a.get("msg"))
+        else:
+            raise AssertionError("no overlays step named %r" % call)
+    return out
 
 
 def run(call, a):
@@ -60,6 +84,8 @@ def run(call, a):
         return M.str_seed(g("text"))
     if call == "ascii":
         return M.to_ascii(M.from_hex(g("frame")))
+    if call == "overlays":
+        return shows(g("steps"), calm)
     raise AssertionError("no matrix call named %r" % call)
 
 
@@ -222,6 +248,48 @@ class LooseInput(unittest.TestCase):
         self.assertEqual([M.film(song, 4100), M.playback(song, 0.6), M.idle(900)], first)
 
 
+class OverlayStack(unittest.TestCase):
+    """What the overlays vectors cannot say: the clock is the caller's, each stack is its own, answers are copies."""
+
+    def test_the_clock_is_the_callers(self):
+        with self.assertRaises(TypeError):
+            M.Overlays(None)
+        now = [50.0]
+        ov = M.Overlays(lambda: now[0])
+        ov.scroll_text("HI", ttl_s=10)
+        self.assertEqual(ov.active()["t0"], 50.0)
+        now[0] = 60.0
+        self.assertIsNone(ov.active())                        # ttl over on the caller's clock, read by default
+        self.assertIsNone(ov.frame())
+
+    def test_two_stacks_share_nothing(self):
+        a, b = M.Overlays(lambda: 1.0), M.Overlays(lambda: 1.0)
+        a.scroll_text("A", priority="jam")
+        self.assertIsNone(b.active())
+        b.premiere(3)
+        self.assertEqual((a.active()["priority"], b.active()["priority"]), ("jam", "premiere"))
+        a.clear()
+        self.assertIsNone(a.active())
+        self.assertEqual(b.active()["premiere"], {"number": 3, "opened": False, "tier": ""})
+
+    def test_an_answer_is_a_copy(self):
+        ov = M.Overlays(lambda: 1.0)
+        ov.scroll_text("A", priority="jam", ttl_s=None)
+        got = ov.active()
+        got["rank"], got["until"] = 999, 0.0
+        self.assertEqual((ov.active()["rank"], ov.active()["until"]), (200, None))
+
+    def test_what_handle_takes(self):
+        ov = M.Overlays(lambda: 1.0)
+        for msg in ({"op": "scroll_text", "text": "A"}, {"op": "premiere"}, {"op": "clear", "priority": "x"}):
+            self.assertIs(ov.handle(msg), True, msg)
+        for msg in ({"op": "nope"}, {}, ["op"], None, "clear"):
+            self.assertIs(ov.handle(msg), False, msg)
+        self.assertIs(ov.scroll_text("B"), True)
+        self.assertIs(ov.premiere(2), True)
+        self.assertIs(ov.clear("pairing"), True)
+
+
 class Module(unittest.TestCase):
     def test_it_imports_only_what_a_frame_engine_needs(self):
         tree = ast.parse((ROOT / "python" / "bollardeck" / "matrix.py").read_text(encoding="utf-8"))
@@ -235,19 +303,21 @@ class Module(unittest.TestCase):
         self.assertEqual(imported, {"__future__", "bisect", "math", "typing"})
 
     def test_the_device_plumbing_is_not_here(self):
+        """The overlay stack is (Overlays); a module-wide stack, the control socket and the preview are not."""
         for name in ("control_path", "scroll_text", "clear", "active_overlay", "overlay_frame", "handle_control",
-                     "_send_control", "_register", "_OV_LOCK", "_LOCAL_DAEMON", "_demo"):
+                     "_send_control", "_register", "_OV_LOCK", "_OVERLAYS", "_LOCAL_DAEMON", "_demo"):
             self.assertFalse(hasattr(M, name), name)
+        self.assertTrue(callable(M.Overlays))
 
     @unittest.skipUnless(NODE, "node is not installed")
     def test_the_two_engines_carry_the_same_tables(self):
         names = ["W", "H", "N", "FRAME_BYTES", "TICK_MS", "GLYPHS", "COLS", "PALETTE", "PREMIERE_PERIOD_MS", "PREMIERE_OPEN_MS",
-                 "PRIORITIES"]
+                 "PRIORITIES", "OTHER_RANK"]
         script = ("const m = require('./js/bollardeck.js').matrix; const out = {};"
                   "for (const k of %s) out[k] = m[k]; process.stdout.write(JSON.stringify(out));" % json.dumps(names))
         theirs = json.loads(subprocess.run([NODE, "-e", script], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
         self.assertEqual(sorted(theirs), sorted(names))
-        for name in ("W", "H", "N", "FRAME_BYTES", "TICK_MS", "PREMIERE_PERIOD_MS", "PREMIERE_OPEN_MS"):
+        for name in ("W", "H", "N", "FRAME_BYTES", "TICK_MS", "PREMIERE_PERIOD_MS", "PREMIERE_OPEN_MS", "OTHER_RANK"):
             self.assertEqual(theirs[name], getattr(M, name), name)
             self.assertIs(type(theirs[name]), int, name)
         self.assertEqual(theirs["GLYPHS"], list(M.GLYPHS))

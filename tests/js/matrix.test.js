@@ -31,8 +31,29 @@ function run(call, a) {
     case "text_pass_ms": return M.textPassMs(a.text);
     case "str_seed": return M.strSeed(a.text);
     case "ascii": return M.ascii(M.fromHex(a.frame));
+    case "overlays": return shows(a.steps, !!a.calm);
     default: throw new Error("no matrix call named " + call);
   }
+}
+
+// An overlays vector: the steps on overlays() with a clock that reads each step's `at`; what each "show" saw.
+function shows(steps, calm) {
+  let now = 0;
+  const stack = M.overlays(() => now);
+  const out = [];
+  for (const st of steps) {
+    now = st.at;
+    const a = st.args || {};
+    if (st.call === "show") {
+      const ov = stack.active(now), fr = stack.frame(now, calm);
+      out.push([ov ? ov.priority : null, fr ? M.toHex(fr) : null]);
+    } else if (st.call === "scroll_text") stack.scrollText(a.text, a);
+    else if (st.call === "premiere") stack.premiere(a.number, a);
+    else if (st.call === "clear") stack.clear(a.priority);
+    else if (st.call === "handle") stack.handle(a.msg);
+    else throw new Error("no overlays step named " + st.call);
+  }
+  return out;
 }
 
 function resolve(args, fixtures) {
@@ -62,7 +83,7 @@ test("there are vectors for every part of the engine", () => {
     }
   }
   assert.deepEqual([...calls].sort(), ["ascii", "corpus", "dj", "dj_beat", "dj_camelot", "dj_crossfader", "film", "glyph", "idle",
-    "playback", "premiere", "str_seed", "text", "text_pass_ms", "tone"]);
+    "overlays", "playback", "premiere", "str_seed", "text", "text_pass_ms", "tone"]);
   assert.ok(count >= 1100, "only " + count + " matrix vectors");
 });
 
@@ -111,4 +132,33 @@ test("a caller's string never reaches Object.prototype", () => {
     assert.equal(M.toHex(M.premiere(2, 900, true, false, name)), M.toHex(M.premiere(2, 900, true, false, "legendary")), name);
     assert.equal(M.toHex(M.glyph(name, 0, false)), M.toHex(M.idle(0, false)), name);
   }
+});
+
+test("overlays: the clock is the caller's, each stack is its own, answers are copies", () => {
+  assert.throws(() => M.overlays(null), TypeError);
+  let now = 50;
+  const ov = M.overlays(() => now);
+  ov.scrollText("HI", { ttl_s: 10 });
+  assert.equal(ov.active().t0, 50);
+  now = 60;
+  assert.equal(ov.active(), null);
+  assert.equal(ov.frame(), null);
+  const a = M.overlays(() => 1), b = M.overlays(() => 1);
+  a.scrollText("A", { priority: "jam", ttl_s: null });
+  assert.equal(b.active(), null);
+  b.premiere(3);
+  assert.deepEqual([a.active().priority, b.active().priority], ["jam", "premiere"]);
+  const got = a.active();
+  got.rank = 999; got.until = 0;
+  assert.deepEqual([a.active().rank, a.active().until], [200, null]);
+  a.clear();
+  assert.equal(a.active(), null);
+  assert.deepEqual({ ...b.active().premiere }, { number: 3, opened: false, tier: "" });
+  for (const msg of [{ op: "scroll_text", text: "A" }, { op: "premiere" }, { op: "clear", priority: "x" }]) assert.equal(a.handle(msg), true);
+  for (const msg of [{ op: "nope" }, {}, ["op"], null, "clear", Object.create({ op: "clear" })]) assert.equal(a.handle(msg), false);
+  assert.equal(M.OTHER_RANK, 10);
+  const c = M.overlays(() => 5);
+  c.scrollText("READ THE ROOM", { priority: "jam" });
+  for (const v of [[], {}, 0, "", null]) assert.equal(M.toHex(c.frame(5.4, v)), M.toHex(c.frame(5.4, false)), JSON.stringify(v));
+  assert.equal(M.toHex(c.frame(5.4, [0])), M.toHex(c.frame(5.4, true)));
 });

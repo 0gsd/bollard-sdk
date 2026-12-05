@@ -1,6 +1,6 @@
 # bollardeck API
 
-Version 0.2-draft · Status: speculative draft · Updated 2026-12-03 · As of Bollawax 0.4.6 and Bollard SDK 0.7.1
+Version 0.2-draft · Status: speculative draft · Updated 2026-12-05 · As of Bollawax 0.4.8 and Bollard SDK 0.7.2
 
 > **Speculative draft.** No Pop Boll hardware has shipped, and most of this API has not run against a real Boll yet. Message names, fields and limits will change without notice, and nothing here is an offer, a commitment or a promise of compatibility. We would love to hear about partnership, OEM and dev-kit ideas: use the contact form on this site.
 
@@ -19,7 +19,7 @@ bollardeck is the software side of Bollard: everything above the physical connec
 | Item | Version |
 | :--- | :--- |
 | This document | 0.2-draft |
-| Bollard SDK | 0.7.1 (the first, 0.1.0, shipped with Bollawax 0.2.4) |
+| Bollard SDK | 0.7.2 (the first, 0.1.0, shipped with Bollawax 0.2.4) |
 | Wire protocol (Part A) | `bollardeck/1` |
 | Message envelope | `"v": 1` |
 | Routine API (Part B) | `api: 1` |
@@ -818,7 +818,7 @@ Bollard SDK 0.6.0, shipped with Bollawax 0.4.2, adds that check in the browser t
 | :--- | :--- | :--- |
 | `bollardeck.routines` | the routine API of Part B: loader, guard, limits, a simulator and a command line | shipped |
 | `bollardeck.device` | the hal protocols with a simulated board and optional parts (playing a file, audio routes, Bluetooth, the power source and charging), the rule that recognises an Arduino Uno Q, device identity and maker codes, gestures, cues, the keymap (§18), and audio decoders | shipped |
-| `bollardeck.matrix` | the 13 × 8 light matrix engine, every renderer included, in Python and JavaScript | shipped |
+| `bollardeck.matrix` | the 13 × 8 light matrix engine, every renderer and the overlay stack (the text or box a device shows over every scene) included, in Python and JavaScript | shipped |
 | `bollardeck.corpus` | the corpus reader, the licence gate, the hub client, attestation checks, self-hosted corpus discovery (§19) | shipped |
 | `bollardeck.schema` | a JSON Schema validator and the schemas of §17.2, in Python and JavaScript | shipped |
 | `bollardeck.constants` | one source of the timings, button names, cue values and keymap, generated into Python and JavaScript | shipped |

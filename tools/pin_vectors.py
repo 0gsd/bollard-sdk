@@ -88,7 +88,35 @@ def matrix_result(lm, call, args):
         return "value", lm.str_seed(g("text"))
     if call == "ascii":
         return "value", lm.to_ascii(frame(g("frame")))
+    if call == "overlays":
+        return "value", overlay_shows(lm, g("steps"), bool(g("calm", False)))
     raise SystemExit("pin_vectors: no matrix call named %r" % call)
+
+
+OVERLAY_KEYWORDS = {"scroll_text": ("loop", "priority", "ttl_s"), "premiere": ("opened", "tier", "ttl_s")}
+
+
+def overlay_shows(lm, steps, calm):
+    """An overlays vector: its steps run on an Overlays whose clock reads each step's `at`; what each "show" saw."""
+    now = [0.0]
+    stack = lm.Overlays(lambda: now[0])
+    shows = []
+    for st in steps:
+        now[0] = st["at"]
+        call, a = st["call"], st.get("args", {})
+        if call == "show":
+            ov, fr = stack.active(now[0]), stack.frame(now[0], calm)
+            shows.append([ov["priority"] if ov else None, fr.hex() if fr else None])
+        elif call in ("scroll_text", "premiere"):
+            first = a.get("text" if call == "scroll_text" else "number")
+            getattr(stack, call)(first, **{k: a[k] for k in OVERLAY_KEYWORDS[call] if k in a})
+        elif call == "clear":
+            stack.clear(a.get("priority"))
+        elif call == "handle":
+            stack.handle(a.get("msg"))
+        else:
+            raise SystemExit("pin_vectors: no overlays step named %r" % call)
+    return shows
 
 
 def sdk_matrix():

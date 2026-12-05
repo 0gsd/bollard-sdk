@@ -4,7 +4,7 @@ The SDK for building on the Pop Boll platform: docks, routines, apps and tools t
 Bollawax device or to its web twin, and that read corpora the way the platform does, respecting
 each corpus's licence and settings.
 
-**Status: 0.7.1, shipped with Bollawax 0.4.6 (0.7.0 shipped with 0.4.3, 0.6.0 with 0.4.2, 0.5.0 with 0.3.7 and 0.4.0, 0.4.0 with 0.3.6, 0.3.0 with 0.3.0, 0.2.0
+**Status: 0.7.2, shipped with Bollawax 0.4.8 (0.7.1 shipped with 0.4.6, 0.7.0 with 0.4.3, 0.6.0 with 0.4.2, 0.5.0 with 0.3.7 and 0.4.0, 0.4.0 with 0.3.6, 0.3.0 with 0.3.0, 0.2.0
 with 0.2.5, and 0.1.0, the first version, with 0.2.4). Its interfaces may still change between 0.x versions.** The corpus client, the device layer, routines,
 the matrix engine and the browser binding are built, and so are a cart's additions (a pocket
 context for the keymap, power sources, file playback and its decoders, audio routes, Bluetooth, the
@@ -16,7 +16,8 @@ check for a Pop Snip app, in Python; 0.6.0 adds its JavaScript twin, `bollardeck
 Ed25519 check both twins share. 0.7.0 drafts the dock link (dock descriptor 2: two carts in one dock, the swap, the
 knobs) and adds opups: their checks, the card's layout, receipt and webhook checks in both languages, and a sender
 client, the `opups` command and an MCP server in Python. 0.7.1 adds a device's own opups quiet hours to the `opups-setting` schema, gives the JavaScript matrix engine
-`PRIORITIES`, as in Python, and adds `@` to the matrix fonts. The Glass Snipler types are placeholders. Of the specifications under `spec/`, the software
+`PRIORITIES`, as in Python, and adds `@` to the matrix fonts. 0.7.2 adds the overlay stack to the matrix engine, the same in both languages, so a device and a page show the same
+text or box over every scene. The Glass Snipler types are placeholders. Of the specifications under `spec/`, the software
 pages are current with this version and the hardware pages are speculative drafts: `bollard.md` is
 version 1, the interface under the Boll's foot, and the specification for the cart and its docks is
 not written: `spec/bollardeck.md` §20 records what is decided, and its §20.1 drafts the dock link.
@@ -149,7 +150,7 @@ their expected values), and `tools/generate.py` writes `js/bollardeck.schemas.js
 
 ## Versions
 
-The SDK has its own version, and its tags are the version number (`0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.7.1`). It is not the Bollawax
+The SDK has its own version, and its tags are the version number (`0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.7.1`, `0.7.2`). It is not the Bollawax
 image version.
 `bollardeck.SPEAKS` lists the wire and format versions this SDK speaks, and
 `bollardeck.MIN_BOLLAWAX` is the oldest Bollawax release it is tested against.
