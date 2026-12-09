@@ -68,11 +68,13 @@ class Constants(unittest.TestCase):
         for n in range(2, constants.TAP_CHAIN_MAX + 1):
             want += ["tap%dx%d" % (b, n) for b in (1, 2, 3)]
         want += ["hold%d" % b for b in (1, 2, 3)]
+        want += ["tap%dx2hold" % b for b in (1, 2, 3)]
         self.assertEqual(list(constants.GESTURES), want)
+        self.assertEqual(parse_gesture("tap2x2hold"), ("taphold", 2, 2))
         for name in constants.GESTURES:
             kind, button, count = parse_gesture(name)
             self.assertEqual(gesture_name(kind, button, count), name)
-        for bad in ("tap4", "tap1x4", "tap1x1", "hold1x2", "hold_outer", "", None, 3):
+        for bad in ("tap4", "tap1x4", "tap1x1", "hold1x2", "hold_outer", "tap2x3hold", "hold2x2hold", "tap2hold", "", None, 3):
             with self.assertRaises(ValueError, msg=repr(bad)):
                 parse_gesture(bad)
 
@@ -303,19 +305,23 @@ class Gestures(unittest.TestCase):
     def test_every_vector_event_is_well_formed(self):
         for v in vectors("gestures/timelines.json")["vectors"]:
             self.assertEqual(set(v), {"name", "about", "config", "events"}, v["name"])
-            self.assertEqual(set(v["config"]), {"hold_ms", "tap_follow_ms", "combos"}, v["name"])
+            self.assertLessEqual({"hold_ms", "tap_follow_ms", "combos"}, set(v["config"]), v["name"])
+            self.assertLessEqual(set(v["config"]), {"hold_ms", "tap_follow_ms", "combos", "tap_holds"}, v["name"])
             for event in v["events"]:
                 self.assertIn(event["edge"], ("down", "up", "cancel", "tick", "key", "combos"), v["name"])
                 self.assertEqual("button" in event, event["edge"] in ("down", "up", "cancel"), v["name"])
                 self.assertEqual("key" in event, event["edge"] == "key", v["name"])
                 self.assertEqual("combos" in event, event["edge"] == "combos", v["name"])
-                self.assertLessEqual(set(event), {"t_ms", "edge", "button", "key", "combos", "emits", "raises"}, v["name"])
+                self.assertLessEqual(set(event), {"t_ms", "edge", "button", "key", "combos", "tap_holds", "emits", "raises"},
+                                     v["name"])
+                self.assertTrue("tap_holds" not in event or event["edge"] == "combos", v["name"])
                 for g in event.get("emits", []):
                     self.assertIn(g["gesture"], constants.GESTURES, v["name"])
                     self.assertLessEqual(set(g), {"gesture", "t_ms", "hold_ms"}, v["name"])
         names = [v["name"] for v in vectors("gestures/timelines.json")["vectors"]]
         for needed in ("key-late-release-stays-a-tap", "key-lost-release", "key-real-hold",
-                       "key-poll-during-a-held-press-keeps-the-triple-tap", "combos-set-while-a-press-is-in-flight"):
+                       "key-poll-during-a-held-press-keeps-the-triple-tap", "combos-set-while-a-press-is-in-flight",
+                       "tap-hold-is-one-gesture", "tap-hold-without-tap-holds", "key-tap-hold-read-at-its-release"):
             self.assertIn(needed, names)
 
     def test_the_engine_reports_the_same_whatever_the_tick_rate(self):
@@ -494,7 +500,7 @@ class Keymap(unittest.TestCase):
 
     def test_the_pocket_context_adds_and_changes_nothing_else(self):
         # SDK 0.2.0: a context is optional; with none, every answer is what it was before.
-        self.assertEqual(keymap.CONTEXTS, ("pocket", "opup"))
+        self.assertEqual(keymap.CONTEXTS, ("pocket", "opup", "switcher"))
         for g in constants.GESTURES:
             for p in (None,) + tuple(constants.PROMPT_KINDS):
                 without = dict(constants.KEYMAP)
@@ -517,6 +523,56 @@ class Keymap(unittest.TestCase):
         from bollardeck.device import gestures
         self.assertEqual(gestures.DEFAULT_COMBOS, {1: (3,), 3: (3,)})
         self.assertEqual(gestures.combos_from_keymap(constants.KEYMAP, ("pocket",)), {1: (2, 3), 2: (2, 3), 3: (2, 3)})
+
+    def test_the_switcher_context(self):
+        # SDK 0.8.0, App Boll: tap2x2hold opens the switcher from always; the context's four verbs
+        self.assertEqual(keymap.resolve("tap2x2hold").to_dict(), {"source": "always", "kind": "do", "value": "switcher"})
+        self.assertEqual(keymap.resolve("tap2x2hold", "abc").source, "always")
+        got = {g: keymap.resolve(g, context="switcher").action for g in ("tap1", "tap3", "tap2", "hold2")}
+        self.assertEqual(got, {"tap1": "prev", "tap3": "next", "tap2": "select", "hold2": "back"})
+        self.assertEqual(set(constants.KEYMAP["switcher"].values()), set(constants.SWITCHER_VERBS))
+        self.assertEqual(keymap.resolve("hold3", context="switcher").action, "power")
+        self.assertEqual(constants.SWITCHER_QUIET_MS, 8000)
+        # a version 2 keymap still reads, the same way
+        v2 = {"v": 2, "prompt": {}, "idle": {"tap1": "wave"}, "always": {}}
+        self.assertEqual(keymap.resolve("tap1", keymap=v2).action, "wave")
+        self.assertEqual(keymap.problems(v2), [])
+        for bad in (1, 4, True, None):
+            with self.assertRaises(ValueError):
+                keymap.resolve("tap1", keymap={"v": bad, "prompt": {}, "idle": {}, "always": {}})
+
+    def test_tap_holds_come_from_the_keymap_and_never_by_default(self):
+        from bollardeck.device import gestures
+        self.assertEqual(gestures.tap_holds_from_keymap(constants.KEYMAP), {2: (2,)})
+        self.assertEqual(gestures.combos_from_keymap({"prompt": {}, "idle": {"tap1x2hold": "x"}, "always": {}}), {})
+        self.assertEqual(GestureEngine().tap_holds, {})
+        with self.assertRaises(ValueError):
+            GestureEngine(tap_holds={2: [3]})          # there is no tap2x3hold
+        with self.assertRaises(ValueError):
+            GestureEngine(tap_holds={4: [2]})
+        e = GestureEngine(combos={2: [2, 3]}, tap_holds={"2": [2]})
+        self.assertEqual(e.tap_holds, {2: (2,)})
+        e.set_combos({2: [2, 3]})                        # tap holds left out: kept
+        self.assertEqual(e.tap_holds, {2: (2,)})
+        e.set_combos({2: [2, 3]}, None)                  # None: none
+        self.assertEqual(e.tap_holds, {})
+
+    def test_a_tap_hold_adds_no_delay_on_a_button_that_chains_past_two(self):
+        # every timeline with no tap hold gives the same gestures at the same times when tap holds
+        # are added on a button whose longest combo is 3, unless the timeline holds a third press
+        for v in vectors("gestures/timelines.json")["vectors"]:
+            cfg = v["config"]
+            if cfg.get("tap_holds") or any(e.get("raises") or e["edge"] == "combos" for e in v["events"]):
+                continue
+            combos = {int(b): ns for b, ns in cfg["combos"].items()}
+            for b, ns in combos.items():
+                if ns and max(ns) >= 3:
+                    plain = GestureEngine(**cfg)
+                    held = GestureEngine(**dict(cfg, tap_holds={b: [2]}))
+                    want = [g.to_dict() for e in v["events"] for g in plain.feed(e)]
+                    got = [g.to_dict() for e in v["events"] for g in held.feed(e)]
+                    if not any(g["gesture"].endswith("hold") and g["gesture"].startswith("tap") for g in got):
+                        self.assertEqual(got, want, "%s, tap hold on %d" % (v["name"], b))
 
     def test_a_pocket_entry_under_always_is_a_problem(self):
         doc = {"v": 2, "prompt": {}, "idle": {}, "always": {"hold3": "power"}, "pocket": {"hold3": "stop"}}
@@ -541,7 +597,7 @@ class Keymap(unittest.TestCase):
         self.assertEqual(len(shadowed), 2)                         # hold3 in prompt and in idle, under always
         self.assertTrue(all("never applies" in p for p in shadowed))
         self.assertTrue(keymap.problems({"v": 2}))
-        self.assertEqual((keymap.VERSION, constants.KEYMAP["v"]), (2, 2))
+        self.assertEqual((keymap.VERSION, constants.KEYMAP["v"], keymap.READS), (3, 3, (2, 3)))
 
     def test_a_meaning_says_what_it_is(self):
         # Version 2: no reader needs a list of which words are verbs.

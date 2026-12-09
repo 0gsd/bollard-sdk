@@ -29,7 +29,8 @@ is then read as the engine's clock, and `now_ms` says where that is. A host that
 
 ## The rules
 
-Names: `tap<b>` one tap, `tap<b>x<n>` a chain of n taps, `hold<b>` a hold. `<b>` is 1, 2 or 3.
+Names: `tap<b>` one tap, `tap<b>x<n>` a chain of n taps, `hold<b>` a hold, `tap<b>x2hold` two taps and
+then a third press held (rule 11). `<b>` is 1, 2 or 3.
 
 1. **Hold.** A press becomes `hold<b>` at the moment it has lasted `hold_ms`, while the button
    is still down. Its release then means nothing. A press released at exactly `hold_ms` is a hold.
@@ -81,6 +82,19 @@ Names: `tap<b>` one tap, `tap<b>x<n>` a chain of n taps, `hold<b>` a hold. `<b>`
    engine's `hold_ms` (the press is not over); for a hold fed as a complete press, the whole
    press.
 
+11. **Tap holds.** `tap_holds` says after which chain lengths a held press is a gesture of its
+   own, per button: `{2: [2]}` gives button 2 `tap2x2hold`. The default is none, and on a button
+   without one rules 1 to 10 are all there is (tap, tap, hold is the chain, then `hold<b>`). On a
+   button with a tap hold after n taps, a chain of n taps does not end at n (it waits for its
+   window, as for a longer combo), and when the next press begins in time and becomes a hold,
+   the chain and that press are one gesture, `tap<b>x<n>hold`, reported when the press has
+   lasted `hold_ms` (its release then means nothing) or, for a press fed as a key event, when
+   its release is read, stamped `hold_ms` after it began. A pending chain an announced press
+   holds back (rule 9) is held until that press's release is read or it is given up, not only
+   for `hold_ms`. A tap hold costs no delay on a button whose longest combo is longer than n;
+   elsewhere it makes the chain wait out its window, as a longer combo would. Its `kind` is
+   "taphold", its `count` n. `tap_holds_from_keymap` reads a keymap's.
+
 Debouncing is not here: drop contact bounce before it reaches the engine.
 """
 from __future__ import annotations
@@ -92,14 +106,16 @@ from ..constants import (BUTTON_NUMBERS, GESTURES, HOLD_MS, KEYMAP, PRESS_LOST_M
                          TAP_FOLLOW_MS)
 
 __all__ = ["Gesture", "GestureEngine", "gesture_name", "parse_gesture", "combos_from_keymap", "DEFAULT_COMBOS",
+           "tap_holds_from_keymap",
            "GESTURES", "HOLD_MS", "TAP_FOLLOW_MS", "TAP_CHAIN_MAX", "PRESS_LOST_MS", "PRESS_MATCH_MS"]
 
-_NAME_RE = re.compile(r"^(tap|hold)([1-9])(?:x([1-9][0-9]*))?\Z")
+_NAME_RE = re.compile(r"^(tap|hold)([1-9])(?:x([1-9][0-9]*))?(hold)?\Z")
+_KEEP: Any = object()                       # set_combos: leave the tap holds as they are
 
 
 class Gesture(NamedTuple):
-    """One gesture. `name` is what a keymap is keyed by; `kind` is "tap" or "hold"; `count` is the
-    number of taps (1 for a hold); `t_ms` is when it became certain; `hold_ms` is how long its
+    """One gesture. `name` is what a keymap is keyed by; `kind` is "tap", "hold" or "taphold"; `count`
+    is the number of taps (1 for a hold, the taps before the held press for a tap hold); `t_ms` is when it became certain; `hold_ms` is how long its
     press lasted (rule 10; None only on a Gesture made by hand without one)."""
     name: str
     button: int
@@ -113,9 +129,11 @@ class Gesture(NamedTuple):
 
 
 def gesture_name(kind: str, button: int, count: int = 1) -> str:
-    """"tap1", "tap3x3", "hold2"."""
+    """"tap1", "tap3x3", "hold2", "tap2x2hold" (kind "taphold")."""
     if kind == "hold":
         return "hold%d" % button
+    if kind == "taphold":
+        return "tap%dx%dhold" % (button, count)
     return "tap%d" % button if count == 1 else "tap%dx%d" % (button, count)
 
 
@@ -124,6 +142,8 @@ def parse_gesture(name: str) -> Tuple[str, int, int]:
     m = _NAME_RE.match(name) if isinstance(name, str) else None
     if not m or name not in GESTURES:
         raise ValueError("%r is not a gesture name (one of %s)" % (name, ", ".join(GESTURES)))
+    if m.group(4):
+        return "taphold", int(m.group(2)), int(m.group(3))
     return m.group(1), int(m.group(2)), int(m.group(3) or 1)
 
 
@@ -137,7 +157,20 @@ def combos_from_keymap(keymap: Mapping[str, Any], contexts: Iterable[str] = ()) 
     for section in ("prompt", "idle", "always") + tuple(contexts):
         for name in (keymap.get(section) or {}):
             m = _NAME_RE.match(name)
-            if m and m.group(1) == "tap" and m.group(3):
+            if m and m.group(1) == "tap" and m.group(3) and not m.group(4):
+                found.setdefault(int(m.group(2)), set()).add(int(m.group(3)))
+    return {b: tuple(sorted(ns)) for b, ns in sorted(found.items())}
+
+
+def tap_holds_from_keymap(keymap: Mapping[str, Any], contexts: Iterable[str] = ()) -> Dict[int, Tuple[int, ...]]:
+    """The tap holds a keymap gives a meaning to, per button, in prompt, idle, always and the maps
+    of `contexts`: {2: (2,)} for the platform's keymap (always.tap2x2hold opens the app switcher).
+    An engine never takes these by itself (rule 11): a host passes them where it wants the gesture."""
+    found: Dict[int, set] = {}
+    for section in ("prompt", "idle", "always") + tuple(contexts):
+        for name in (keymap.get(section) or {}):
+            m = _NAME_RE.match(name)
+            if m and m.group(1) == "tap" and m.group(3) and m.group(4):
                 found.setdefault(int(m.group(2)), set()).add(int(m.group(3)))
     return {b: tuple(sorted(ns)) for b, ns in sorted(found.items())}
 
@@ -145,16 +178,18 @@ def combos_from_keymap(keymap: Mapping[str, Any], contexts: Iterable[str] = ()) 
 DEFAULT_COMBOS: Dict[int, Tuple[int, ...]] = combos_from_keymap(KEYMAP)
 
 
-def _check_combos(combos: Mapping[Any, Iterable[int]]) -> Dict[int, Tuple[int, ...]]:
+def _check_combos(combos: Mapping[Any, Iterable[int]], what: str = "combos") -> Dict[int, Tuple[int, ...]]:
     out: Dict[int, Tuple[int, ...]] = {}
     for key, counts in combos.items():
         button = int(key) if isinstance(key, str) and key.isdigit() else key
         if isinstance(button, bool) or button not in BUTTON_NUMBERS:
-            raise ValueError("combos: %r is not a button (1, 2 or 3)" % (key,))
+            raise ValueError("%s: %r is not a button (1, 2 or 3)" % (what, key))
         ns = tuple(sorted(set(counts)))
         for n in ns:
             if isinstance(n, bool) or not isinstance(n, int) or not 2 <= n <= TAP_CHAIN_MAX:
-                raise ValueError("combos: a chain is 2 to %d taps, not %r" % (TAP_CHAIN_MAX, n))
+                raise ValueError("%s: a chain is 2 to %d taps, not %r" % (what, TAP_CHAIN_MAX, n))
+            if what == "tap_holds" and gesture_name("taphold", button, n) not in GESTURES:
+                raise ValueError("tap_holds: there is no gesture %s" % gesture_name("taphold", button, n))
         if ns:
             out[button] = ns
     return out
@@ -164,13 +199,15 @@ class GestureEngine:
     """See the module docstring for the rules. One engine per set of three buttons."""
 
     def __init__(self, *, hold_ms: int = HOLD_MS, tap_follow_ms: int = TAP_FOLLOW_MS,
-                 combos: Optional[Mapping[Any, Iterable[int]]] = None, press_lost_ms: int = PRESS_LOST_MS):
+                 combos: Optional[Mapping[Any, Iterable[int]]] = None, press_lost_ms: int = PRESS_LOST_MS,
+                 tap_holds: Optional[Mapping[Any, Iterable[int]]] = None):
         if hold_ms <= 0 or tap_follow_ms < 0 or press_lost_ms < 0:
             raise ValueError("hold_ms must be above 0, and tap_follow_ms and press_lost_ms 0 or more")
         self.hold_ms = int(hold_ms)
         self.tap_follow_ms = int(tap_follow_ms)
         self.press_lost_ms = int(press_lost_ms)
         self.combos = _check_combos(DEFAULT_COMBOS if combos is None else combos)
+        self.tap_holds = _check_combos(tap_holds or {}, "tap_holds")
         self._now: Optional[int] = None
         self._fed: Optional[Any] = None             # the latest time the host itself gave
         self._down: Dict[int, List[Any]] = {}       # button -> [down_ms, hold already fired]
@@ -217,18 +254,22 @@ class GestureEngine:
             closes = self._chain_release + self.tap_follow_ms
             # An announced press that began inside the window holds it until it could no longer
             # be a tap, or until it is given up on, whichever is sooner.
-            until = None if began is None or began > closes else min(began + self.hold_ms, began + self.press_lost_ms + 1)
+            until = None if began is None or began > closes else self._hint_until(began)
             times.append(closes + 1 if until is None else max(closes + 1, until))
         return min(times) if times else None
 
-    def set_combos(self, combos: Optional[Mapping[Any, Iterable[int]]] = None) -> "GestureEngine":
-        """Change which chain lengths are gestures, on a running engine (None: the keymap's).
+    def set_combos(self, combos: Optional[Mapping[Any, Iterable[int]]] = None,
+                   tap_holds: Any = _KEEP) -> "GestureEngine":
+        """Change which chain lengths are gestures, on a running engine (None: the keymap's), and,
+        when `tap_holds` is given, the tap holds too (None or {}: none; left out: as they were).
         Nothing in flight is lost: a button that is down stays down and pending taps stay
         pending, judged by the new combos from here on. Taps pending on a button that no longer
         has a combo, or that are already as many as its longest, are reported by the next call
         (stamped with the end of their window, or with that call's time while the window is
         still open)."""
         self.combos = _check_combos(DEFAULT_COMBOS if combos is None else combos)
+        if tap_holds is not _KEEP:
+            self.tap_holds = _check_combos(tap_holds or {}, "tap_holds")
         self._chain_dropped = self._chain_over()
         return self
 
@@ -342,7 +383,7 @@ class GestureEngine:
         start = release - held
         if self._now is None or start >= self._now:
             out = self._down_at(b, start, host=False) + self._up(b, release)   # not up(): a hint kept above stays
-            return [g._replace(hold_ms=held) if g.kind == "hold" and g.button == b else g for g in out]
+            return [g._replace(hold_ms=held) if g.kind in ("hold", "taphold") and g.button == b else g for g in out]
         # The press began before the last time this engine was told about (a tick ran while the
         # button was down, or the event arrived late). Judge it by its own two times.
         out: List[Gesture] = self._dropped(self._now)
@@ -352,8 +393,11 @@ class GestureEngine:
               and start > self._chain_release + self.tap_follow_ms):
             out += self._flush(self._chain_release + self.tap_follow_ms)  # its window closed before this press began
         if held >= self.hold_ms:
-            out += self._flush(start + self.hold_ms)
-            out.append(Gesture(gesture_name("hold", b), b, "hold", 1, start + self.hold_ms, held))
+            if self._chain_count and self._chain_button == b and self._chain_count in self.tap_holds.get(b, ()):
+                out.append(self._tap_hold(b, start + self.hold_ms, held))
+            else:
+                out += self._flush(start + self.hold_ms)
+                out.append(Gesture(gesture_name("hold", b), b, "hold", 1, start + self.hold_ms, held))
         else:
             out += self._tap(b, release, held)
         self._now = max(self._now, release)
@@ -363,12 +407,12 @@ class GestureEngine:
         """One event as the conformance vectors write it: `{"t_ms", "edge": "down"|"up"|"cancel",
         "button"}`, `{"t_ms", "edge": "tick"}`, `{"t_ms", "edge": "key", "key": {a hal key event}}`,
         which is `key(event["key"], now_ms=event["t_ms"])`: a key event read at t_ms, or
-        `{"edge": "combos", "combos": {...}}`, which is `set_combos`."""
+        `{"edge": "combos", "combos": {...}, "tap_holds": {...} (optional)}`, which is `set_combos`."""
         edge = event.get("edge")
         if edge == "key":
             return self.key(event["key"], now_ms=event["t_ms"])
         if edge == "combos":
-            self.set_combos(event["combos"])
+            self.set_combos(event["combos"], event["tap_holds"] if "tap_holds" in event else _KEEP)
             return []
         if edge == "tick":
             return self.tick(event["t_ms"])
@@ -413,10 +457,38 @@ class GestureEngine:
         self._now = t
         return t
 
+    def _chains(self, b: Optional[int]) -> bool:
+        """Do taps on button b chain (a combo or a tap hold)?"""
+        return bool(self.combos.get(b) or self.tap_holds.get(b))
+
+    def _tap_grows(self, b: Optional[int], n: int) -> bool:
+        """May another tap make a chain of n taps on button b longer: toward a longer combo, or
+        toward a tap hold after more taps?"""
+        lengths = tuple(self.combos.get(b) or ()) + tuple(self.tap_holds.get(b) or ())
+        return bool(lengths) and n < max(lengths)
+
+    def _can_grow(self, b: Optional[int], n: int) -> bool:
+        """May a chain of n taps on button b still become something longer: by another tap, or by
+        the held press of the tap hold after n (rule 11)?"""
+        return self._tap_grows(b, n) or n in self.tap_holds.get(b, ())
+
     def _chain_over(self) -> bool:
         """After set_combos: can the pending chain no longer grow?"""
-        counts = self.combos.get(self._chain_button) if self._chain_count else None
-        return self._chain_count > 0 and (not counts or self._chain_count >= counts[-1])
+        return self._chain_count > 0 and not self._can_grow(self._chain_button, self._chain_count)
+
+    def _hint_until(self, began: Any) -> Any:
+        """Until when an announced press that began in the pending chain's window holds it back
+        (rule 9): while it may still be a tap; for a chain a tap hold could end, until its release
+        is read or it is given up (rule 11)."""
+        if self._chain_count in self.tap_holds.get(self._chain_button, ()):
+            return began + self.press_lost_ms + 1
+        return min(began + self.hold_ms, began + self.press_lost_ms + 1)
+
+    def _tap_hold(self, b: int, t: Any, held: Any) -> Gesture:
+        """The pending chain on b and the press held after it, as one gesture at time t."""
+        n = self._chain_count
+        self._chain_button, self._chain_count, self._chain_open, self._chain_holds = None, 0, False, []
+        return Gesture(gesture_name("taphold", b, n), b, "taphold", n, t, held)
 
     def _dropped(self, t: Any) -> List[Gesture]:
         """Report a chain that set_combos ended, as of time t."""
@@ -438,23 +510,22 @@ class GestureEngine:
         still be a tap at time t?"""
         began = self._began.get(self._chain_button)
         return (began is not None and began <= self._chain_release + self.tap_follow_ms
-                and t < began + self.hold_ms)
+                and t < self._hint_until(began))
 
     def _tap(self, b: int, t: int, held: Any) -> List[Gesture]:
         """A tap on button b, `held` long, was released at time t."""
-        counts = self.combos.get(b)
-        if not counts:
+        if not self._chains(b):
             return self._flush(t) + [Gesture(gesture_name("tap", b), b, "tap", 1, t, held)]
         out = self._flush(t) if self._chain_count and self._chain_button != b else []
+        if self._chain_count and not self._tap_grows(b, self._chain_count):
+            out += self._flush(t)                     # it waited only for a tap hold: a tap ends it (rule 11)
         self._chain_button, self._chain_open = b, False
         self._chain_count += 1
         self._chain_holds.append(held)
         # A tap that is reported late (a key event from the past) never moves the window back.
         self._chain_release = t if self._chain_count == 1 else max(self._chain_release, t)
-        if self._chain_count >= counts[-1]:
-            n = self._chain_count
-            self._chain_button, self._chain_count, self._chain_holds = None, 0, []
-            out.append(Gesture(gesture_name("tap", b, n), b, "tap", n, self._chain_release, held))
+        if not self._can_grow(b, self._chain_count):
+            out += self._flush(self._chain_release)     # at its last release: the combo, or (rule 11) its taps
         return out
 
     def _flush(self, t: int) -> List[Gesture]:
@@ -484,8 +555,12 @@ class GestureEngine:
             if close_at is not None and (hold_at is None or close_at <= hold_at):
                 out += self._flush(close_at)
             elif hold_at is not None:
-                out += self._flush(hold_at)           # a hold is never part of a chain
                 self._down[hold_button][1] = True
-                out.append(Gesture(gesture_name("hold", hold_button), hold_button, "hold", 1, hold_at, self.hold_ms))
+                if (self._chain_count and self._chain_open and self._chain_button == hold_button
+                        and self._chain_count in self.tap_holds.get(hold_button, ())):
+                    out.append(self._tap_hold(hold_button, hold_at, self.hold_ms))   # rule 11
+                else:
+                    out += self._flush(hold_at)       # a hold is never part of a chain
+                    out.append(Gesture(gesture_name("hold", hold_button), hold_button, "hold", 1, hold_at, self.hold_ms))
             else:
                 return out

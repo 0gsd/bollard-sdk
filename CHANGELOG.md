@@ -1,7 +1,100 @@
 # Changelog
 
 What each version of the Bollawax Bollard SDK added and changed. The SDK has its own version, and
-its tags are the version number (`0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.7.1`, `0.7.2`); it is not the Bollawax image version.
+its tags are the version number (`0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.7.1`, `0.7.2`, `0.8.0`); it is not the Bollawax image version.
+
+## 0.8.0 (2026-12-09)
+
+For Bollawax 0.5.0, the App Boll. **Breaks first; the SDK has no outside users yet.** `MIN_BOLLAWAX` is 0.5.0, the
+only Bollawax it is tested against. `SPEAKS` is unchanged.
+
+- **Changed: `GESTURES` has 15 names,** the 12 it had and `tap1x2hold`, `tap2x2hold`, `tap3x2hold`. Code that holds
+  the list's length, or that treats every name as `tap<b>`, `tap<b>x<n>` or `hold<b>`, must change. `parse_gesture`
+  / `parseGesture` returns kind `"taphold"` (count 2) for the new names; `gesture_name("taphold", b, 2)` makes them.
+- **Changed: the keymap is version 3** (`"v": 3`), and the platform keymap's `always` map binds `tap2x2hold` to
+  `"switcher"` beside `hold3` `"power"`. A host that runs every `always` verb it is handed now sees `"switcher"`.
+  Version 3 reads version 2 the same way (`READS` is `(2, 3)` / `[2, 3]`); a keymap whose `"v"` is 4 is refused,
+  where version 3 was. The keymap vector `invalid/v-3.json` is now `invalid/v-4.json`.
+- **Changed: `KEYMAP_CONTEXTS` is `["pocket", "opup", "switcher"]`.** The `switcher` context maps `tap1` to `prev`,
+  `tap3` to `next`, `tap2` to `select` and `hold2` to `back` (`SWITCHER_VERBS`). It binds no combo and no tap hold,
+  so inside the switcher every press answers at once.
+- **Changed: `bollardeck.matrix.PRIORITIES` gains `switcher` 400,** above `pairing`. Code that held the table to four
+  keys must change.
+- **Changed: `GestureEngine.set_combos(combos=None, tap_holds=<keep>)` and `engine.setCombos(combos, tapHolds)`** take
+  the tap holds as a second argument (left out: kept). `bollardeck.dom.listen`'s handle's `setCombos` passes it on.
+- **Added: the tap hold, rule 11 of the gesture engine.** On a button the host lists in `tap_holds` / `tapHolds`
+  (`{2: [2]}`), tap, tap, hold is one gesture, `tap<b>x2hold`, at the moment the hold is certain: never `tap<b>x2`
+  and then `hold<b>`, from button edges and from key sources that announce a press's beginning (`"down": 1`). A key
+  source that only reports complete presses, with a `tick` past the follow window before the held press is read, still
+  gets the double and then the hold (the chain was already over). It is opt-in per engine and per button, and the
+  default is none, so every engine that does not ask behaves as before. A button whose combos go past two (`[3]` or
+  `[2, 3]`) adds no delay to any gesture. On one whose longest combo is `[2]`, tap, tap now waits the follow window
+  before it is a double (about 500 ms later), and on one with no combos a single tap waits the window, as a combo does.
+  An announced press whose release never comes holds a pending double up to `PRESS_LOST_MS` (5 s), not `HOLD_MS`, on a
+  button where that press could be a tap hold. `tap_holds_from_keymap` /
+  `tapHoldsFromKeymap` (and `bollardeck.keymap.tapHolds`) read them from a keymap. A `combos` event in a timeline may
+  carry `tap_holds`. 17 new timelines (80) and 25 new resolver cases pin it.
+- **Added: the switcher overlay.** `bollardeck.matrix.switcher_frame(apps, index, t_ms, calm)` /
+  `switcher(apps, index, tMs, calm)` draws the focused app's two-letter mark (or an 11 x 7 bitmap), a dot per app
+  on the bottom row (a rail past six) with the focused one breathing, LED1 in `SWITCHER_RGB` and LED3 in the app's
+  colour. `Overlays.switcher(apps, index=, ttl_s=)` / `overlays().switcher(apps, {index, ttl_s})` puts it over
+  everything for `SWITCHER_TTL_S` (8) seconds, and `handle` takes `{"op": "switcher", "apps", "index"}`.
+  A mark that is neither text nor a list of rows draws nothing. `conformance/matrix/switcher.json` (16 vectors) and
+  two more overlay vectors pin it.
+- **Added: the keymap schema checks the switcher context's verbs** (`prev`, `next`, `select`, `back`). It does not hold
+  `"v"` against the contents: a version 2 document that names a tap hold is read as version 3 reads it.
+- **Added: `SWITCHER_VERBS` and `SWITCHER_QUIET_MS` (8000)** in the constants, Python and JavaScript.
+- **Changed: opups key sets are read entry by entry** (popbollard OPUPS.md §9.3, track OPX).
+  - What changed: a receipt or webhook check used to refuse the whole key set when any entry didn't fit
+    `decision.schema.json#/$defs/key`. It now uses only entries of exactly that shape and skips the rest (RFC 7517
+    §5): another `kty`, `crv` or `opups_use`, or a member it doesn't know.
+  - A kid carried by a usable entry and a skipped one is not used.
+  - New refusal codes on `ReceiptError` and `HookError`:
+    - `keyset`: not an object with a `keys` array, or two usable keys of one kid;
+    - `no_usable_key`.
+  - `#/$defs/keyset` no longer constrains its entries. `service.usable_keys(jwks)` / `opups.usableKeys(jwks)` return
+    the usable keys.
+  - Code that counted on the old refusal must change.
+- **Changed: receipt claims beyond §9.2's are ignored, unless `crit` lists them** (OPUPS.md §9.2, the extension rule).
+  - What changed: `decision.schema.json` no longer refuses an unknown claim, and the claims it names keep their strict
+    checks. A receipt that names the device used to be refused at `claims`; it now passes (popboll.com never sends
+    one), and `decision/invalid/a-device-inside.json` is now `decision/valid/an-unknown-claim.json`.
+  - `crit` is new: a non-empty list of claim names. Each must be carried by the receipt and must not be one of §9.2's.
+    `verify_receipt(…, understood=())` / `verifyReceipt(jws, {understood: []})` names the extra claims the caller
+    checks itself.
+  - A receipt whose `crit` lists any other name is refused (`crit`).
+  - `BASE_CLAIMS` lists §9.2's claims.
+  - The JWS protected header stays closed: a header `crit` or any unknown header member is refused (`header`).
+- **Changed: `content_hash` covers the record's `locale`** when it has one (OPUPS.md §6.2, still `opups-content/1`).
+  - A record without a locale hashes as before.
+  - The example record `opup/valid/answered-approve.json` drops its `locale`, so its hash and signed receipt stand.
+  - `behaviour.json` pins the example in `en` and in `pt-BR`.
+- **Changed: popboll.com checks `locale` by this SDK's schema rule** (`opup.schema.json#/$defs/locale`: a 2–3 letter
+  language, then subtags). Its server used to take a 4–8 letter language as well; `schema-parts.json` gains a refused
+  `abcd`.
+- **Changed: `on_plan`'s rules bind the routine's edits, not the composer's plan.** `RoutineSet.plan` checks a
+  part's `progression`, `energy`, `bars` and `label` only where the routine changed them. A field left as it was is
+  kept as it is, even outside the limits (a 2-bar intro, a 16-chord progression, a chord the library does not name).
+  Before, every part was checked, so a plan from a composer that goes past those limits failed every `on_plan`
+  routine, even one that changed nothing, and the failure disabled the routine's other hooks for the song. An
+  unchanged label longer than 40 characters is no longer cut.
+- **Added: `Factory.plan_fixed`,** optional: `plan_fixed(plan)` names the `on_plan` edits the host does not allow on
+  that plan, from `PLAN_FIXABLE` (`order`, `progression`, `bars`, `energy`, `label`), for a plan whose other data is
+  derived from them. A routine that makes one fails with a named error ("the host holds it fixed"), as for any
+  other violation. A name outside `PLAN_FIXABLE`, or one string where a list belongs, raises `RoutineSetupError`; `None` holds nothing fixed. With no `plan_fixed`, the edits open
+  before are open now. The bollardeck spec says so in §12.1.
+- **Added: `ctx.plan_fixed`,** the names `Factory.plan_fixed` gave for this song's plan, as a frozenset, in
+  `on_plan` (empty in the other hooks). A routine can see before it edits that an edit would be refused.
+- **Changed: the example `mixolydian_bridge` skips a plan whose progressions are held fixed.** It works on songs
+  written the old way: where `ctx.plan_fixed` names `progression` it changes nothing, logs one line that says it
+  skipped the song, and is not marked failed. Its description says so.
+- **Added: `Factory.part_bar_ticks`,** optional: `part_bar_ticks(part)` is the part's bar in ticks, for a host whose
+  parts have meters of their own. `on_part_candidate` and `on_overdub` read a part's end as `bars` times it, so a
+  note in a 6/8 part (1,440-tick bars) is checked against that part's real end. Before, every part ended at
+  `bars` x `ticks_per_bar`, a 4/4 bar's length: in a part with longer bars (12/8, 9/8, 5/4) real notes in its last
+  bars were refused and the routine failed, and in one with shorter bars (6/8, 3/4) a note past the part's end was
+  let through. A value that is not a whole number above 0 raises
+  `RoutineSetupError`. With no `part_bar_ticks`, every bar is `ticks_per_bar`, as before.
 
 ## 0.7.2 (2026-12-05)
 

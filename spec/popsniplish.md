@@ -1,12 +1,12 @@
 # Popsniplish: what a band says to itself
 
-Version 0.2.1 · Status: speculative draft · Updated 2026-11-19
+Version 0.2.2 · Status: speculative draft · Updated 2026-12-07
 
 > **Speculative draft.** No Pop Boll hardware has shipped, and nothing on this page has been built or validated on hardware. Names, kinds, fields and moves will change without notice, and nothing here is an offer, a commitment or a promise of compatibility. We would love to hear about partnership, OEM and dev-kit ideas: use the contact form on this site.
 
-This page is Popsniplish as its one text says it (edition 0.2.1, revised 2026-11-19), told the way a MiniCOSM is documented on cosmoes.org: the text itself; the reference, generated from its manifest and its programs; and its atem, an outline and a glossary. The [overview page](index.md) introduces the rest of the Pop Boll ecosystem.
+This page is Popsniplish as its one text says it (edition 0.2.2, revised 2026-12-07), told the way a MiniCOSM is documented on cosmoes.org: the text itself; the reference, generated from its manifest and its programs; and its atem, an outline and a glossary. The [overview page](index.md) introduces the rest of the Pop Boll ecosystem.
 
-*Edition 0.2.1 · revised 2026-11-19 · home: Pop Boll's private repository, until the owner calls it stable and it
+*Edition 0.2.2 · revised 2026-12-07 · home: Pop Boll's private repository, until the owner calls it stable and it
 gets a cosmoes.org host of its own*
 
 *This edition describes the `popsniplish/1` MiniCOSM and the moves it declares for `thym 1`.*
@@ -278,10 +278,14 @@ Declared in the manifest's moves sidecar, `popsniplish.moves.cosm`, for `thym 1`
 | `mean` | volume → fabula; `by` item (the panel, or the Boll's own DJ) | `fabula-checks` `journey-ordered` `one-tale` `provenance` |
 | `tell-line` | fabula → fabula, its atem told; `in` context (a cap that may only be lower than 140) | `fits-140` `meaning-atem` `nothing-added` `roles-once` `journey-ordered` `labelled` `provenance` |
 | `read-again` | volume → fabula; `by` item (the musician who reads) | `fits-140` `meaning-atem` `nothing-added` `roles-once` `journey-ordered` `one-tale` `labelled` `provenance` |
+| `portray` | volume (a musician's holograph) → text; `as` word (`public`: the isograph's rows alone) | `one-per-node` `nothing-added` `fits-140` `share-checked` `provenance` |
+| `lean` | volume (a musician's holograph) → item (decision → option → delta) | `template-weighed` `capped` `provenance` |
 
 The 1 to 16 Music Notes a judge gives leave a response banded, by Thym's `band` move, as `[rough, working, tight,
-soaring]`, four bands of four. `voice`, `mean`, `tell-line` and `read-again` are the language's; the other seven are the Talkback's,
-specified in the plan.
+soaring]`, four bands of four. `voice`, `mean`, `tell-line` and `read-again` are the language's; `portray` and `lean` read a musician's self (an
+Ascribe holograph): a bio told one sentence a node from closed phrase tables, and the leanings a composer applies; they
+are not called `tell` and `weigh`, which are the fabula's and Thym's own and ask a model. The other seven are the
+Talkback's, specified in the plan.
 
 ## 11. Checks
 
@@ -315,6 +319,10 @@ edition and its digests, and the dictionary's notice; no definition, example or 
 privately, and the trim can also be built from it. The data is the
 owner's, all rights reserved, and ships only inside Pop Boll's own images.
 
+The trimmed dictionary is FEED 1.1, while the share check's word lists and the naming vocabulary pin FEED 1.9.2. The
+two stand apart until the trim moves to 1.9.2; then the musicians' template bank is rebuilt as a new bank edition,
+and nothing else changes.
+
 ## 13. Conformance
 
 A reader of Popsniplish must read every `.cosm` file in the COSM YAML subset and refuse the forbidden constructs by
@@ -326,6 +334,10 @@ Popsniplish volume by this manifest (`python -m enough.macrocosm identify …`, 
 
 ## 14. Changes
 
+- **0.2.2 (2026-12-07).** A musician's self (section 10): the moves `portray` (a holograph told as a bio, one
+  sentence a node from closed phrase tables, each sentence share-checked) and `lean` (a holograph read as the leanings a
+  composer applies), and the programs `portray-a-musician` and `lean-a-musician`. Both take an Ascribe holograph, not a
+  Popsniplish volume; neither asks a model. Every 0.2.1 volume reads unchanged, so the declaration stays `popsniplish/1`.
 - **0.2.1 (2026-11-19).** Another reading (section 6.2): the studio kind `another-reading` with its `reading`, the
   move `read-again`, the check `one-reading`; the knob family `meaning`; an agreement may name a tale `variant` with
   a null knob. Every 0.2.0 volume reads unchanged, so the declaration stays `popsniplish/1`.
@@ -356,8 +368,8 @@ DocOES joins a document's items to the ones it generates from the manifests: the
 | Entries | `days/<day>/<nn>-<slug>.fabulan.cosm` with its shorts beside it (studio); `entries/<day>-<n>-<slug>.fabulan.cosm` (personal) |
 | Morphs | `<holder>.morph.cosm` beside a personal volume, never inside it: the holomorph; public/isomorph.morph.cosm: the shared one |
 | Modules | 5 (S, K, H, V, F), 5 kinds, and the core's D |
-| Text | this specification, edition 0.2.1; reference implementation: Pop Boll's `popsniplish` package |
-| Moves | the sidecar `popsniplish.moves.cosm`, 11 moves |
+| Text | this specification, edition 0.2.2; reference implementation: Pop Boll's `popsniplish` package |
+| Moves | the sidecar `popsniplish.moves.cosm`, 13 moves |
 | Extension | not built |
 
 ### The catalog
@@ -480,7 +492,7 @@ The generic checks the manifest selects, then Popsniplish's own; their words are
 
 ### The moves
 
-Declared in the sidecar for `thym 1` (`moves-of: popsniplish/1`): 11 moves, none of which asks a model.
+Declared in the sidecar for `thym 1` (`moves-of: popsniplish/1`): 13 moves, none of which asks a model.
 
 | Move | Takes | Gives | Modifiers | Contract | Code | Says |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -495,6 +507,8 @@ Declared in the sidecar for `thym 1` (`moves-of: popsniplish/1`): 11 moves, none
 | `mean` | `volume` | `fabula` | `by: item` | `fabula-checks`, `journey-ordered`, `one-tale`, `provenance` | `meaning.mean:mean` | a song's meaning as a fabula, a hero, one ATU tale type and three hero's-journey beats read from the music, its atem not yet told |
 | `tell-line` | `fabula` | `fabula` | `in: context` | `fits-140`, `meaning-atem`, `nothing-added`, `roles-once`, `journey-ordered`, `labelled`, `provenance` | `meaning.tell:tell_line` | a meaning's fabula told by rules, its atem written from the fabula's own words and FEED words, the line at most 140 characters |
 | `read-again` | `volume` | `fabula` | `by: item` | `fits-140`, `meaning-atem`, `nothing-added`, `roles-once`, `journey-ordered`, `one-tale`, `labelled`, `provenance` | `meaning.reread:another` | another reading of a band song by the musician whose own hearing of it stands apart from the panel's, another tale or another spine, told by the same rules; it never replaces the line |
+| `portray` | `volume` | `text` | `as: word` | `one-per-node`, `nothing-added`, `fits-140`, `share-checked`, `provenance` | `selves.tell:portray` | a musician's self told as a bio by rules, one sentence a node, nothing added, every sentence share-checked |
+| `lean` | `volume` | `item` | — | `template-weighed`, `capped`, `provenance` | `selves.weigh:weigh` | a musician's self read as leanings for the composer, each option's delta from the bank's templates, capped both ways |
 
 ### The knob lexicon
 
@@ -546,16 +560,18 @@ Declared in the sidecar for `thym 1` (`moves-of: popsniplish/1`): 11 moves, none
 
 ### The programs
 
-10 programs, each `thym 1`, each built from the moves above.
+12 programs, each `thym 1`, each built from the moves above.
 
 | Program | File | Takes | Gives | Why |
 | :--- | :--- | :--- | :--- | :--- |
 | `call-a-take` | `call-a-take.thym` | `take: volume`, `who: item` | `s: short` | before a take, a musician says what they mean to do and why, as a fabula the band can check and a short the band can read. |
 | `land-the-vote` | `land-the-vote.thym` | `proposal: item`, `who: item`, `studio: volume` | `v: item` | one holder answers one proposal, by rules, seeded by the soul, the day, the entry and the holder, with their own words. |
+| `lean-a-musician` | `lean-a-musician.thym` | `self: volume` | `leanings: item` | a musician's self pushes on how they compose, as leanings the composer applies to its own option weights. |
 | `mean-a-song` | `mean-a-song.thym` | `song: volume`, `who: item` | `m: fabula` | every original song a Pop Boll makes gets a meaning, one English line of at most 140 characters, told as a tiny story. |
 | `measure-a-holder` | `measure-a-holder.thym` | `t: text`, `f: fabula` | `m: morph` | a holder's text measured against the null telling of its fabula: the holomorph, the departure from the plainest telling on ten scales. |
 | `nominate-to-the-studio` | `nominate-to-the-studio.thym` | `day: volume`, `studio: volume` | `g: volume` | the day's talkback nominates what the studio should keep; each proposal lands with the studio volume and the one question the bank asks of every musician. |
 | `notice-an-event` | `notice.thym` | `event: item` | `s: short` | the house says what happened: a study break, a mutation, the song's end, a retirement, a recruit. |
+| `portray-a-musician` | `portray-a-musician.thym` | `self: volume` | `bio: text` | every pixel musician has a self, drawn from the Boll's soul out of the template bank, and a bio told from it, one sentence a node, for the holder's own page and, from the public rows alone, for anyone. |
 | `release-a-sheet` | `release-a-sheet.thym` | `sheet: volume` | `p: volume` | a holder's personal sheet leaves the device as its public page and its isomorph, with nothing private in either. |
 | `respond-to-a-take` | `respond-to-a-take.thym` | `panel: volume`, `who: item` | `s: short` | after a lock vote, a judge says what was measured and what is required, as a fabula and a short. |
 | `settle-the-vote` | `settle-the-vote.thym` | `studio: volume`, `said: volume` | `g: volume` | what the band said is written into the studio, each answer where its question pointed; every unanimous proposal is adopted and every other weakened or dropped; nothing else in the volume moves. |
@@ -567,10 +583,12 @@ What they keep, and what was decided when they were written:
 | :--- | :--- | :--- | :--- |
 | `call-a-take` | nothing in the call is invented: every item is read from the plan, the roster, the directives and what the musician studied. | 2026-11-09 | the call is a standalone fabulan, told by rules, without a model. |
 | `land-the-vote` | — | 2026-11-09 | a vote is yes, no or unknown; unknown blocks adoption as a no does. |
+| `lean-a-musician` | — | 2026-12-07 | leanings come from the template bank's weighs, by rules, capped both ways; no model. |
 | `mean-a-song` | — | 2026-11-19 | who is the author, the panel for a band song or the Boll's own DJ for a song its DJ grew. |
 | `measure-a-holder` | — | 2026-11-09 | only standard moves, so the reference compiler can check this program as it is; under rules the seven statistics scales are measured and the three judgement scales are pending. |
 | `nominate-to-the-studio` | a proposal that is an agreement names exactly one force and one knob. | 2026-11-09 | the questions land in this run; the votes come back in another; no run waits. |
 | `notice-an-event` | — | 2026-11-09 | a notice is a fabula like a call, told the same way. |
+| `portray-a-musician` | — | 2026-12-07 | the bio is told by rules from closed phrase tables; no model, and nothing added to what the nodes say. |
 | `release-a-sheet` | the holomorph, with its evidence, never leaves. | 2026-11-09 | the release is recorded in the sheet, as Ascribe records one. |
 | `respond-to-a-take` | a measurement is observed and a verdict is an opinion; a directive issued is a must, a waived one a may. | 2026-11-09 | the 1 to 16 notes leave banded, four bands of four. |
 | `settle-the-vote` | — | 2026-11-09 | must weakens to should, should to may, and a may that fails is dropped to its proposer's personal sheet. |
@@ -594,7 +612,7 @@ The document at its atem density, as DocOES tells it: one line per section, the 
 - **7** [The dialectic, applied: the vote](#7-the-dialectic-applied-the-vote) — one question, every musician's answer by rules, unanimity or weakening
 - **8** [Morphs: holomorphs, isomorphs, voice and readings](#8-morphs-holomorphs-isomorphs-voice-and-readings) — ten scales measured by rules; the holder's morph, private and shared; voice
 - **9** [The knob lexicon](#9-the-knob-lexicon) — the closed list of factory inputs an agreement may name
-- **10** [The moves](#10-the-moves) — eleven moves declared for Thym, every one transcoding
+- **10** [The moves](#10-the-moves) — thirteen moves declared for Thym, every one transcoding
 - **11** [Checks](#11-checks) — the generic checks, the dialectic's, and thirteen of Popsniplish's own
 - **12** [FEED on a Boll](#12-feed-on-a-boll) — the trimmed dictionary the image ships, and where the full one lives
 - **13** [Conformance](#13-conformance) — what a reader of Popsniplish must do, and the evidence this edition ships
@@ -625,4 +643,4 @@ owner's. The reference implementation is closed today. A core subset of it that
 needs no FEED is to be published under Apache-2.0 in the Bollard SDK, with a JavaScript twin; that is decided and
 not done. Voice, morph and the FEED dictionary stay closed.*
 
-This page is generated from the specification's one text (edition 0.2.1, revised 2026-11-19), which Pop Boll keeps, and a check holds the page in step with it. The text is given word for word, with its HTML comments removed and its Contents linked, but for 11 places where it names a file in Pop Boll's private repository: there the page says the same thing without the file's name. The reference, the outline and the glossary are made from the manifest, the programs and DocOES's rules, and nothing else is written here.
+This page is generated from the specification's one text (edition 0.2.2, revised 2026-12-07), which Pop Boll keeps, and a check holds the page in step with it. The text is given word for word, with its HTML comments removed and its Contents linked, but for 11 places where it names a file in Pop Boll's private repository: there the page says the same thing without the file's name. The reference, the outline and the glossary are made from the manifest, the programs and DocOES's rules, and nothing else is written here.

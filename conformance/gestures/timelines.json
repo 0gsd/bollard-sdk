@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Behaviour vectors for the gesture engine (python: bollardeck.device.gestures, js: bollardeck.gestures). Each vector makes a fresh engine from \"config\" and feeds it \"events\" in order. An event is a button edge (down, up or cancel, with a button), a tick, a key event (edge \"key\": \"key\" holds a device key event, and t_ms is when it is read, passed as now_ms) or a change of combos (edge \"combos\", with \"combos\"), at t_ms. \"emits\" lists the gestures that very call must return, in order, each with the time it became certain; an emitted gesture may also state \"hold_ms\", how long its press lasted, which must then match. An event with no \"emits\" must return none. \"raises\": true means the call must fail and the vector ends there. Every timeline is made up.",
+  "about": "Behaviour vectors for the gesture engine (python: bollardeck.device.gestures, js: bollardeck.gestures). Each vector makes a fresh engine from \"config\" and feeds it \"events\" in order. An event is a button edge (down, up or cancel, with a button), a tick, a key event (edge \"key\": \"key\" holds a device key event, and t_ms is when it is read, passed as now_ms) or a change of combos (edge \"combos\", with \"combos\" and, when the tap holds change too, \"tap_holds\"), at t_ms. A config may give \"tap_holds\" (rule 11; absent: none). \"emits\" lists the gestures that very call must return, in order, each with the time it became certain; an emitted gesture may also state \"hold_ms\", how long its press lasted, which must then match. An event with no \"emits\" must return none. \"raises\": true means the call must fail and the vector ends there. Every timeline is made up.",
   "vectors": [
     {"name": "tap-on-a-button-without-combos", "about": "Button 2 has no combos: its tap is reported at the release.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"1": [3], "3": [3]}}, "events": [
         {"t_ms": 0, "edge": "down", "button": 2, "emits": []},
@@ -444,6 +444,162 @@
         {"t_ms": 5760, "edge": "key", "key": {"t": "key", "i": 1, "down": 1, "t_ms": 5700}, "emits": []},
         {"t_ms": 5800, "edge": "key", "key": {"t": "key", "i": 1, "down": 0, "hold_ms": 100, "t_ms": 5800}, "emits": [{"gesture": "tap1", "t_ms": 5350, "hold_ms": 50}, {"gesture": "tap1", "t_ms": 5350, "hold_ms": 50}]},
         {"t_ms": 6301, "edge": "tick", "emits": [{"gesture": "tap1", "t_ms": 6300, "hold_ms": 100}]}
+      ]},
+    {"name": "tap-hold-is-one-gesture", "about": "Button 2 has a tap hold after two taps: two taps and then a third press held are one gesture, tap2x2hold, reported while the press is still down at hold_ms after it began, and its release means nothing. Neither tap2x2 nor hold2 is reported (rule 11).", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 0, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 100, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 300, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 400, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 700, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 1499, "edge": "tick", "emits": []},
+        {"t_ms": 1500, "edge": "tick", "emits": [{"gesture": "tap2x2hold", "t_ms": 1500, "hold_ms": 800}]},
+        {"t_ms": 1800, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 5000, "edge": "tick", "emits": []}
+      ]},
+    {"name": "tap-hold-without-tap-holds", "about": "The same presses on an engine with no tap holds (the default): the chain ends when the hold fires, so tap2x2 and then hold2, as before rule 11.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}}, "events": [
+        {"t_ms": 0, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 100, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 300, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 400, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 700, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 1500, "edge": "tick", "emits": [{"gesture": "tap2x2", "t_ms": 1500}, {"gesture": "hold2", "t_ms": 1500, "hold_ms": 800}]},
+        {"t_ms": 1800, "edge": "up", "button": 2, "emits": []}
+      ]},
+    {"name": "tap-hold-leaves-the-triple", "about": "With the tap hold, a third press released in time is still the triple, at its release: no delay is added.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 0, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 100, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 300, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 400, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 700, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 800, "edge": "up", "button": 2, "emits": [{"gesture": "tap2x3", "t_ms": 800}]}
+      ]},
+    {"name": "tap-hold-leaves-the-double", "about": "With the tap hold, two taps alone are still the double, when their window closes, as without it.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 0, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 100, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 300, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 400, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 900, "edge": "tick", "emits": []},
+        {"t_ms": 901, "edge": "tick", "emits": [{"gesture": "tap2x2", "t_ms": 900}]}
+      ]},
+    {"name": "tap-hold-leaves-tap-then-hold", "about": "One tap and then a hold is a tap and a hold: the tap hold is after two taps only.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 0, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 100, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 300, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 1100, "edge": "tick", "emits": [{"gesture": "tap2", "t_ms": 1100}, {"gesture": "hold2", "t_ms": 1100, "hold_ms": 800}]},
+        {"t_ms": 1200, "edge": "up", "button": 2, "emits": []}
+      ]},
+    {"name": "tap-hold-needs-the-window", "about": "A third press that begins after the window is a hold of its own: the double first, at the end of its window.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 0, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 100, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 300, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 400, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 950, "edge": "down", "button": 2, "emits": [{"gesture": "tap2x2", "t_ms": 900}]},
+        {"t_ms": 1750, "edge": "tick", "emits": [{"gesture": "hold2", "t_ms": 1750, "hold_ms": 800}]},
+        {"t_ms": 1800, "edge": "up", "button": 2, "emits": []}
+      ]},
+    {"name": "tap-hold-is-per-button", "about": "Button 1 has a triple but no tap hold: tap, tap, hold there is two taps and a hold, as before.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"1": [3], "2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 0, "edge": "down", "button": 1, "emits": []},
+        {"t_ms": 100, "edge": "up", "button": 1, "emits": []},
+        {"t_ms": 300, "edge": "down", "button": 1, "emits": []},
+        {"t_ms": 400, "edge": "up", "button": 1, "emits": []},
+        {"t_ms": 700, "edge": "down", "button": 1, "emits": []},
+        {"t_ms": 1500, "edge": "tick", "emits": [{"gesture": "tap1", "t_ms": 1500}, {"gesture": "tap1", "t_ms": 1500}, {"gesture": "hold1", "t_ms": 1500, "hold_ms": 800}]},
+        {"t_ms": 1600, "edge": "up", "button": 1, "emits": []}
+      ]},
+    {"name": "tap-hold-on-a-button-without-combos", "about": "A tap hold on a button with no combos makes that button chain: a lone tap waits for its window (the cost rule 11 names), and tap, tap, hold is the tap hold.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 0, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 100, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 600, "edge": "tick", "emits": []},
+        {"t_ms": 601, "edge": "tick", "emits": [{"gesture": "tap2", "t_ms": 600}]},
+        {"t_ms": 1000, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 1100, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 1300, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 1400, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 1700, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 2500, "edge": "tick", "emits": [{"gesture": "tap2x2hold", "t_ms": 2500, "hold_ms": 800}]},
+        {"t_ms": 2600, "edge": "up", "button": 2, "emits": []}
+      ]},
+    {"name": "tap-hold-a-third-tap-on-a-double-only-button", "about": "Combos 2 only, with the tap hold: two taps wait for a third press; a third tap ends the chain, reported as the double at that tap's release, and begins a chain of its own.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 0, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 100, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 300, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 400, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 700, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 800, "edge": "up", "button": 2, "emits": [{"gesture": "tap2x2", "t_ms": 800}]},
+        {"t_ms": 1300, "edge": "tick", "emits": []},
+        {"t_ms": 1301, "edge": "tick", "emits": [{"gesture": "tap2", "t_ms": 1300}]}
+      ]},
+    {"name": "tap-hold-cut-by-another-button", "about": "Another button going down while the third press is held ends the chain as before: the double, then the held press is a plain hold.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 0, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 100, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 300, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 400, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 700, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 900, "edge": "down", "button": 3, "emits": [{"gesture": "tap2x2", "t_ms": 900}]},
+        {"t_ms": 1000, "edge": "up", "button": 3, "emits": [{"gesture": "tap3", "t_ms": 1000}]},
+        {"t_ms": 1500, "edge": "tick", "emits": [{"gesture": "hold2", "t_ms": 1500, "hold_ms": 800}]},
+        {"t_ms": 1600, "edge": "up", "button": 2, "emits": []}
+      ]},
+    {"name": "key-tap-hold-read-at-its-release", "about": "Key events with the press announced: the chain is held past hold_ms while the held press is down (ticks report nothing), and the tap hold is reported when its release is read, stamped hold_ms after the press began, with the whole press as hold_ms.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 100, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 100}, "emits": []},
+        {"t_ms": 400, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 400}, "emits": []},
+        {"t_ms": 700, "edge": "key", "key": {"t": "key", "i": 2, "down": 1, "t_ms": 700}, "emits": []},
+        {"t_ms": 1000, "edge": "tick", "emits": []},
+        {"t_ms": 1600, "edge": "tick", "emits": []},
+        {"t_ms": 1700, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 1000, "t_ms": 1700}, "emits": [{"gesture": "tap2x2hold", "t_ms": 1500, "hold_ms": 1000}]}
+      ]},
+    {"name": "key-tap-hold-complete-press", "about": "Key events with no announcement, read before any tick closed the window: the third press, judged by its own times, is the tap hold.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 100, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 100}, "emits": []},
+        {"t_ms": 400, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 400}, "emits": []},
+        {"t_ms": 1600, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 900, "t_ms": 1600}, "emits": [{"gesture": "tap2x2hold", "t_ms": 1500, "hold_ms": 900}]}
+      ]},
+    {"name": "key-tap-hold-judged-in-the-past", "about": "A tick inside the window, then the held press read late: the press began inside the window, so it is the tap hold.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 100, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 100}, "emits": []},
+        {"t_ms": 400, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 400}, "emits": []},
+        {"t_ms": 600, "edge": "tick", "emits": []},
+        {"t_ms": 1600, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 900, "t_ms": 1600}, "emits": [{"gesture": "tap2x2hold", "t_ms": 1500, "hold_ms": 900}]}
+      ]},
+    {"name": "key-tap-hold-lost-press", "about": "An announced third press whose release never comes: the chain is held until the press is given up (press_lost_ms), then reported as the double at the end of its window.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 100, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 100}, "emits": []},
+        {"t_ms": 400, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 400}, "emits": []},
+        {"t_ms": 700, "edge": "key", "key": {"t": "key", "i": 2, "down": 1, "t_ms": 700}, "emits": []},
+        {"t_ms": 5701, "edge": "tick", "emits": [{"gesture": "tap2x2", "t_ms": 900}]},
+        {"t_ms": 5702, "edge": "tick", "emits": []}
+      ]},
+    {"name": "key-tap-hold-late-press-after-the-window", "about": "Two key taps (window ends at 900) and a third press announced at 700 that holds the chain open. That press is lost; a later complete press, read late (it began at 1200, before the engine's clock at 1300), began after the window had closed. It is not the tap hold: the double at its window's end, then a plain hold.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 100, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 100}, "emits": []},
+        {"t_ms": 400, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 400}, "emits": []},
+        {"t_ms": 700, "edge": "key", "key": {"t": "key", "i": 2, "down": 1, "t_ms": 700}, "emits": []},
+        {"t_ms": 1300, "edge": "tick", "emits": []},
+        {"t_ms": 2100, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 900, "t_ms": 2100}, "emits": [{"gesture": "tap2x2", "t_ms": 900}, {"gesture": "hold2", "t_ms": 2000, "hold_ms": 900}]},
+        {"t_ms": 9000, "edge": "tick", "emits": []}
+      ]},
+    {"name": "combos-event-sets-tap-holds", "about": "A combos event may set the tap holds too; one that leaves them out keeps them.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}}, "events": [
+        {"t_ms": 0, "edge": "combos", "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}, "emits": []},
+        {"t_ms": 0, "edge": "combos", "combos": {"2": [2, 3]}, "emits": []},
+        {"t_ms": 10, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 110, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 310, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 410, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 710, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 1510, "edge": "tick", "emits": [{"gesture": "tap2x2hold", "t_ms": 1510, "hold_ms": 800}]},
+        {"t_ms": 1600, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 2000, "edge": "combos", "combos": {"2": [2, 3]}, "tap_holds": null, "emits": []},
+        {"t_ms": 3000, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 3100, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 3300, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 3400, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 3700, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 4500, "edge": "tick", "emits": [{"gesture": "tap2x2", "t_ms": 4500}, {"gesture": "hold2", "t_ms": 4500, "hold_ms": 800}]},
+        {"t_ms": 4600, "edge": "up", "button": 2, "emits": []}
+      ]},
+    {"name": "tap-holds-dropped-under-a-pending-chain", "about": "Tap holds taken away while two taps wait on a combos 2 button: the chain can no longer grow, so the next call reports the double.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 0, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 100, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 300, "edge": "down", "button": 2, "emits": []},
+        {"t_ms": 400, "edge": "up", "button": 2, "emits": []},
+        {"t_ms": 500, "edge": "combos", "combos": {"2": [2]}, "tap_holds": {}, "emits": []},
+        {"t_ms": 510, "edge": "tick", "emits": [{"gesture": "tap2x2", "t_ms": 510}]}
       ]}
   ]
 }

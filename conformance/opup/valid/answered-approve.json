@@ -30,7 +30,6 @@
   "urgency": "normal",
   "ttl_s": 1800,
   "dedupe_key": "pr-1112-merge",
-  "locale": "en",
   "min_assurance": "passkey",
   "id": "opup_9f2c41d07a1be3c5",
   "sender": {

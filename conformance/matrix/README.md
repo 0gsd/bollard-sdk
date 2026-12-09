@@ -38,6 +38,7 @@ Each file covers one call and is plain JSON:
 | `text.json` | `text`: `text`, `t_ms`, `loop` (true), `priority` ("pairing"), `ttl_ms`, `calm` |
 | `premiere.json` | `premiere`: `number`, `t_ms`, `opened`, `calm`, `tier` ("") |
 | `tone.json` | `tone`: `frame` (hex), `tone` |
+| `switcher.json` | `switcher`: `apps`, `index` (0), `t_ms`, `calm` |
 | `overlays.json` | `overlays`: `steps`, `calm` (see below) |
 | `helpers.json` | `dj_beat`, `dj_crossfader`: `seg`, `pos_s`. `dj_camelot`: `value`. `text_pass_ms`, `str_seed`: `text`. `ascii`: `frame` |
 

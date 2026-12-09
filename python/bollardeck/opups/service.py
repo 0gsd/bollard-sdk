@@ -20,7 +20,16 @@ with the caller's own sender id as aud, a webhook key, t within 300 s, and a bod
 
 Keys: `keys` is the key set (`{"keys": [...]}`, the JWKS of /.well-known/opups-keys.json), a `KeySet`, or None to
 fetch popboll.com's (cached an hour; an unknown kid fetches again at most once a minute). A key is used only for its
-`opups_use`. Ed25519 is the SDK's own (`bollardeck.corpus._ed25519`, RFC 8032 verify, standard library only; the
+`opups_use`, and only when it has exactly the shape of decision.schema.json#/$defs/key: a key of another kind, use or
+shape (a member this SDK does not know) is skipped, never used, so a new kind of key in the set fails closed for that
+key alone (RFC 7517 §5). A set that is not an object with a `keys` array, or with two usable keys of one kid, is
+refused (`keyset`); a set with no usable key is refused (`no_usable_key`). A kid shared by a usable and a skipped
+entry is never used.
+
+Receipt claims (§9.2): the claims this SDK knows keep their strict checks; any other claim is ignored, unless the
+receipt's `crit` claim lists it, in which case the receipt is refused (`crit`) unless the caller says, with
+`understood`, that it checks that claim itself. This is opups' own payload rule, shaped like RFC 7515 §4.1.11; the
+JWS protected header stays closed, so a header `crit` (or any member it does not know) is refused (`header`). Ed25519 is the SDK's own (`bollardeck.corpus._ed25519`, RFC 8032 verify, standard library only; the
 same equation as `bollardeck.popsnip`). A routine may not import this module.
 """
 
@@ -35,8 +44,8 @@ from .. import schema as _schema
 from ..corpus import _ed25519
 from . import ASSURANCE, canonical, loads, rank
 
-__all__ = ["ReceiptError", "HookError", "KeySet", "KEYS_URL", "ISSUER", "RECEIPT_TYP", "verify_receipt",
-           "verify_hook", "decode_receipt"]
+__all__ = ["ReceiptError", "HookError", "KeySet", "KEYS_URL", "ISSUER", "RECEIPT_TYP", "BASE_CLAIMS",
+           "usable_keys", "verify_receipt", "verify_hook", "decode_receipt"]
 
 KEYS_URL = "https://popboll.com/.well-known/opups-keys.json"
 ISSUER = "https://popboll.com"
@@ -45,11 +54,16 @@ HOOK_HEADER = "Opups-Signature"
 HOOK_TOLERANCE_S = 300
 _B64URL = re.compile(r"[A-Za-z0-9_-]*\Z")
 MAX_JWS = 65536                                 # characters: a receipt is a few hundred
+# The claims of decision/1 as §9.2 defines them (and `crit` itself): never named in `crit`.
+BASE_CLAIMS = frozenset({"iss", "aud", "sub", "jti", "iat", "ver", "opup", "sender_kind", "assurance", "content_hash",
+                         "subject_hash", "answer", "items", "crit"})
+_CLAIM_NAME = re.compile(r"[a-z][a-z0-9_]{0,31}\Z")
 
 
 class ReceiptError(ValueError):
-    """A receipt that must not be acted on. `code`: malformed, header, unknown_key, signature, claims, issuer,
-    audience, subject, opup, content, subject_hash, item, answer, assurance, stale or replayed."""
+    """A receipt that must not be acted on. `code`: malformed, header, keyset, no_usable_key, unknown_key,
+    signature, claims, crit, issuer, audience, subject, opup, content, subject_hash, item, answer, assurance, stale
+    or replayed."""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__("%s: %s" % (code, message))
@@ -57,8 +71,8 @@ class ReceiptError(ValueError):
 
 
 class HookError(ValueError):
-    """A webhook delivery that must not be trusted. `code`: header, unknown_key, signature, stale, body or
-    audience."""
+    """A webhook delivery that must not be trusted. `code`: header, keyset, no_usable_key, unknown_key, signature,
+    stale, body or audience."""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__("%s: %s" % (code, message))
@@ -74,6 +88,38 @@ def _b64(s: str, what: str, err=ReceiptError) -> bytes:
     return raw
 
 
+class KeySetError(ValueError):
+    """A key set no key can be taken from. `code`: keyset (not an object with a `keys` array, or two usable keys
+    with one kid) or no_usable_key."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__("%s: %s" % (code, message))
+        self.code = code
+
+
+def usable_keys(jwks: Any) -> Dict[str, Dict[str, Any]]:
+    """{kid: key} of the keys this SDK can use: exactly the shape of decision.schema.json#/$defs/key (an Ed25519 OKP
+    key for `receipt` or `webhook`, with no member this SDK does not know). Every other entry is skipped (RFC 7517
+    §5), and a kid that a skipped entry also carries is not used. KeySetError when nothing can be used."""
+    if not isinstance(jwks, Mapping) or not isinstance(jwks.get("keys"), list):
+        raise KeySetError("keyset", "a key set is a JSON object with a \"keys\" array")
+    out: Dict[str, Dict[str, Any]] = {}
+    skipped = set()
+    for k in jwks["keys"]:
+        if _schema.validate("decision#/$defs/key", k):
+            if isinstance(k, Mapping) and isinstance(k.get("kid"), str):
+                skipped.add(k["kid"])
+            continue
+        if k["kid"] in out:
+            raise KeySetError("keyset", "two usable keys are named %s" % k["kid"])
+        out[k["kid"]] = dict(k)
+    for kid in skipped:                         # one name, two shapes: never guess which one signed
+        out.pop(kid, None)
+    if not out:
+        raise KeySetError("no_usable_key", "the key set has no key this SDK can use")
+    return out
+
+
 class KeySet:
     """popboll.com's key set. `KeySet(jwks)` holds a fixed one; `KeySet()` fetches KEYS_URL when first asked and
     again after an hour, or at most once a minute when asked for a kid it does not have."""
@@ -85,13 +131,15 @@ class KeySet:
         self._keys: Dict[str, Dict[str, Any]] = {}
         self._fixed = jwks is not None
         self._fetched_at = -1e18
+        self._problem: Optional[KeySetError] = None
         if jwks is not None:
-            self._load(jwks)
+            try:
+                self._load(jwks)
+            except KeySetError as e:            # a fixed set that can't be used: every check says why
+                self._problem = e
 
     def _load(self, jwks: Any) -> None:
-        if _schema.validate("decision#/$defs/keyset", jwks):
-            raise ReceiptError("unknown_key", "the key set does not fit decision.schema.json#/$defs/keyset")
-        self._keys = {k["kid"]: dict(k) for k in jwks["keys"]}
+        self._keys = usable_keys(jwks)
 
     def _refresh(self) -> None:
         fetch = self._fetch or _https_json
@@ -100,6 +148,8 @@ class KeySet:
 
     def key(self, kid: str, use: str) -> Optional[bytes]:
         """The 32 public key bytes of `kid` for `use` ("receipt" or "webhook"), or None."""
+        if self._problem is not None:
+            raise self._problem
         with self._lock:
             now = self._clock()
             if not self._fixed and (now - self._fetched_at > 3600 or (kid not in self._keys and now - self._fetched_at > 60)):
@@ -165,13 +215,20 @@ def _same(a: Any, b: Any) -> bool:
 def verify_receipt(jws: str, *, sender_id: str, sub: str, opup_id: str, content_hash: str,
                    subject_hash: Optional[str] = None, answer: Any, item: Optional[int] = None,
                    min_assurance: str = "tap", max_age_s: Optional[int] = 3600, keys: Any = None,
-                   seen: Any = None, now: Optional[float] = None) -> Dict[str, Any]:
+                   seen: Any = None, now: Optional[float] = None, understood: Any = ()) -> Dict[str, Any]:
     """The receipt's claims, after OPUPS.md §9.4's checks in order; ReceiptError on the first miss.
 
     `subject_hash` is required whenever the opup had a subject (the hash of the action about to be taken).
     `answer` is what the caller needs to act: the answer's value ({"approved": True} for approve, a list of option
     ids, a scale position) or the whole answer {"kind", "value"}. `item` is the bundle index, required for a bundle
-    receipt. `min_assurance` must be a level this SDK knows. `max_age_s=None` only for audit reads of old receipts."""
+    receipt. `min_assurance` must be a level this SDK knows. `max_age_s=None` only for audit reads of old receipts.
+    `understood` names claims beyond §9.2's that the caller checks itself: a receipt whose `crit` lists any other
+    claim is refused. Claims the receipt carries that are neither known nor listed in `crit` are ignored."""
+    if isinstance(understood, (str, bytes)) or not isinstance(understood, (list, tuple, set, frozenset)):
+        raise ValueError("understood is a list of claim names, not %r" % (understood,))
+    understood = frozenset(understood)
+    if not all(isinstance(n, str) and _CLAIM_NAME.match(n) and n not in BASE_CLAIMS for n in understood):
+        raise ValueError("understood names claims beyond §9.2's (lowercase, 1-32 characters)")
     if rank(min_assurance) < 0:
         raise ValueError("min_assurance %r is not a level this SDK knows (%s)" % (min_assurance, ", ".join(ASSURANCE)))
     if item is not None and (isinstance(item, bool) or not isinstance(item, int)):
@@ -183,7 +240,10 @@ def verify_receipt(jws: str, *, sender_id: str, sub: str, opup_id: str, content_
     if _schema.validate("decision#/$defs/header", header) or header.get("alg") != "Ed25519" or header.get("typ") != RECEIPT_TYP:
         raise ReceiptError("header", 'alg must be "Ed25519" and typ "%s"' % RECEIPT_TYP)
     # 2. the key and the signature
-    pub = _keyset(keys).key(header["kid"], "receipt")
+    try:
+        pub = _keyset(keys).key(header["kid"], "receipt")
+    except KeySetError as e:
+        raise ReceiptError(e.code, str(e).split(": ", 1)[-1]) from None
     if pub is None:
         raise ReceiptError("unknown_key", "%s is not a receipt key in the key set" % header["kid"])
     sig = _b64(parts[2], "the signature")
@@ -191,6 +251,13 @@ def verify_receipt(jws: str, *, sender_id: str, sub: str, opup_id: str, content_
         raise ReceiptError("signature", "the signature does not verify")
     if _schema.validate("decision", claims):
         raise ReceiptError("claims", "the claims do not fit decision.schema.json")
+    if "crit" in claims:                         # opups' own payload rule (§9.2), not the JWS header parameter
+        crit = claims["crit"]
+        if len(set(crit)) != len(crit) or any(n in BASE_CLAIMS or n not in claims for n in crit):
+            raise ReceiptError("crit", "crit lists each extra claim of this receipt once, and no claim of §9.2")
+        unknown = [n for n in crit if n not in understood]
+        if unknown:
+            raise ReceiptError("crit", "this receipt needs %s understood" % ", ".join(sorted(unknown)))
     # 3. who issued it, for whom, about whom
     if claims["iss"] != ISSUER:
         raise ReceiptError("issuer", "not issued by %s" % ISSUER)
@@ -269,7 +336,10 @@ def verify_hook(headers: Any, body: bytes, *, sender_id: str, keys: Any = None,
         raise HookError("header", "the header is t=<seconds>,kid=..,sig=..")
     if isinstance(body, str):
         raise TypeError("body is the raw bytes received")
-    pub = _keyset(keys).key(fields["kid"], "webhook")
+    try:
+        pub = _keyset(keys).key(fields["kid"], "webhook")
+    except KeySetError as e:
+        raise HookError(e.code, str(e).split(": ", 1)[-1]) from None
     if pub is None:
         raise HookError("unknown_key", "%s is not a webhook key in the key set" % fields["kid"])
     sig = _b64(fields["sig"], "sig", HookError)

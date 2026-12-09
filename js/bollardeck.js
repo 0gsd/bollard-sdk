@@ -33,7 +33,7 @@
   // A part loaded before this file has already made the object: fill it in, do not replace it.
   var bollardeck = (root.bollardeck && typeof root.bollardeck === "object") ? root.bollardeck : {};
   var core = {
-    version: "0.7.2",
+    version: "0.8.0",
     speaks: {
       bollardeck: "bollardeck/1",
       routine_api: 1,
@@ -48,7 +48,7 @@
       opup: 1,
       decision: "decision/1",
     },
-    minBollawax: "0.4.8",
+    minBollawax: "0.5.0",
   };
   Object.keys(core).forEach(function (k) { bollardeck[k] = core[k]; });
   // BEGIN GENERATED CONSTANTS (tools/generate.py writes this block from constants/constants.json)
@@ -96,23 +96,33 @@
     // vocabulary.
     BUTTONS: [{"button": 1, "label": "inner", "wire": "inner", "id": "BTN_1_PLAY_PAUSE", "job": "play/pause"}, {"button": 2, "label": "middle", "wire": "middle", "id": "BTN_2_ONLINE_UPLOAD", "job": "online/upload"}, {"button": 3, "label": "outer", "wire": "outer", "id": "BTN_3_POWER", "job": "power"}],
     // Every gesture name: tap<button> for one tap, tap<button>x<count> for a chain of 2 or 3 taps,
-    // hold<button> for a hold.
-    GESTURES: ["tap1", "tap2", "tap3", "tap1x2", "tap2x2", "tap3x2", "tap1x3", "tap2x3", "tap3x3", "hold1", "hold2", "hold3"],
+    // hold<button> for a hold, and tap<button>x2hold for two taps and then a third press held (a
+    // tap hold, which an engine reports only on the buttons it is asked to: its tap_holds).
+    GESTURES: ["tap1", "tap2", "tap3", "tap1x2", "tap2x2", "tap3x2", "tap1x3", "tap2x3", "tap3x3", "hold1", "hold2", "hold3", "tap1x2hold", "tap2x2hold", "tap3x2hold"],
     // The kinds of prompt the keymap gives meanings for.
     PROMPT_KINDS: ["abc", "spectrum", "game"],
-    // The engagement keymap, version 2: what each gesture means. "prompt" applies while a prompt is
+    // The engagement keymap, version 3: what each gesture means. "prompt" applies while a prompt is
     // showing and gives one meaning per kind of prompt: {"choice": x} answers the prompt with x,
     // {"do": name} is a verb ("raw": this kind wants press and release times, not gestures), null
     // takes the gesture and does nothing. "idle" (no prompt showing) and "always" (both, and first)
     // map a gesture to a verb. "pocket" (optional) maps a gesture to a player verb when no prompt
     // is showing and the device is in the pocket context (a cart with no dock), and is looked at
     // before "idle". "opup" (optional) maps a gesture to a card verb while an opup card is up
-    // (OPUPS.md §15). It fits schema/keymap.schema.json.
-    KEYMAP: {"v": 2, "prompt": {"tap1": {"abc": {"choice": "A"}, "spectrum": {"choice": -1}, "game": {"do": "raw"}}, "tap2": {"abc": {"choice": "B"}, "spectrum": {"choice": 0}, "game": {"do": "raw"}}, "tap3": {"abc": {"choice": "C"}, "spectrum": {"choice": 1}, "game": {"do": "raw"}}, "tap1x3": {"abc": {"choice": "A"}, "spectrum": {"choice": -2}, "game": {"do": "raw"}}, "tap3x3": {"abc": {"choice": "C"}, "spectrum": {"choice": 2}, "game": {"do": "raw"}}, "hold1": {"abc": {"do": "replay"}, "spectrum": {"do": "replay"}, "game": null}, "hold2": {"abc": {"do": "pass"}, "spectrum": {"do": "pass"}, "game": {"do": "forfeit"}}}, "idle": {"tap1": "skip_to_frontier", "tap1x3": "leave_us_alone"}, "always": {"hold3": "power"}, "pocket": {"tap1": "play_pause", "hold1": "stop", "tap1x2": "volume_down", "tap2": "whats_on", "tap2x2": "prev", "tap2x3": "pair", "hold2": "share", "tap3": "next", "tap3x2": "volume_up"}, "opup": {"tap1": "prev", "tap3": "next", "tap2": "select", "hold2": "dismiss", "hold1": "exits"}},
+    // (OPUPS.md §15). "switcher" (optional) maps a gesture to a switcher verb while the app
+    // switcher is open (App Boll; tap2x2hold opens it, from "always"). Version 3 adds the tap holds
+    // and the switcher context to version 2, which a reader still accepts. It fits
+    // schema/keymap.schema.json.
+    KEYMAP: {"v": 3, "prompt": {"tap1": {"abc": {"choice": "A"}, "spectrum": {"choice": -1}, "game": {"do": "raw"}}, "tap2": {"abc": {"choice": "B"}, "spectrum": {"choice": 0}, "game": {"do": "raw"}}, "tap3": {"abc": {"choice": "C"}, "spectrum": {"choice": 1}, "game": {"do": "raw"}}, "tap1x3": {"abc": {"choice": "A"}, "spectrum": {"choice": -2}, "game": {"do": "raw"}}, "tap3x3": {"abc": {"choice": "C"}, "spectrum": {"choice": 2}, "game": {"do": "raw"}}, "hold1": {"abc": {"do": "replay"}, "spectrum": {"do": "replay"}, "game": null}, "hold2": {"abc": {"do": "pass"}, "spectrum": {"do": "pass"}, "game": {"do": "forfeit"}}}, "idle": {"tap1": "skip_to_frontier", "tap1x3": "leave_us_alone"}, "always": {"hold3": "power", "tap2x2hold": "switcher"}, "pocket": {"tap1": "play_pause", "hold1": "stop", "tap1x2": "volume_down", "tap2": "whats_on", "tap2x2": "prev", "tap2x3": "pair", "hold2": "share", "tap3": "next", "tap3x2": "volume_up"}, "opup": {"tap1": "prev", "tap3": "next", "tap2": "select", "hold2": "dismiss", "hold1": "exits"}, "switcher": {"tap1": "prev", "tap3": "next", "tap2": "select", "hold2": "back"}},
     // The device contexts a keymap may give meanings for besides idle; a resolver is told the
     // context, and with none given only prompt, idle and always apply. pocket: a cart with no dock.
-    // opup: an opup card is up (OPUPS.md §15).
-    KEYMAP_CONTEXTS: ["pocket", "opup"],
+    // opup: an opup card is up (OPUPS.md §15). switcher: the app switcher is open (App Boll).
+    KEYMAP_CONTEXTS: ["pocket", "opup", "switcher"],
+    // What the buttons do while the app switcher is open (KEYMAP's switcher context): move the
+    // focus one app back or on (wrapping at the ends), bring the focused app to the front, close
+    // the switcher and change nothing. hold3 stays power.
+    SWITCHER_VERBS: ["prev", "next", "select", "back"],
+    // The app switcher closes by itself, changing nothing, after this long with no press.
+    SWITCHER_QUIET_MS: 8000,
     // Where a cart's sound can go: the dock's audio, the headphone jack, a Bluetooth headset or
     // speaker, USB-C headphones on the side port, or nowhere. One route plays at a time.
     AUDIO_ROUTES: ["dock", "jack", "bt", "usb", "none"],

@@ -3,7 +3,7 @@
 bollardeck.device.keymap: what a gesture means.
 
 The keymap is data (`bollardeck.constants.KEYMAP`, generated from constants/constants.json; its
-format is the `keymap` schema, version 2). This module answers one question about it: given a
+format is the `keymap` schema, version 3; a version 2 keymap reads the same). This module answers one question about it: given a
 gesture and what the device is showing, what is meant?
 
     from bollardeck.device import keymap
@@ -16,6 +16,8 @@ gesture and what the device is showing, what is meant?
     keymap.resolve("hold3", prompt="abc")        # Resolution("always", "do",     "power")
     keymap.resolve("tap2")                       # Resolution(None,     None,     None): not the keymap's
     keymap.resolve("tap2", context="pocket")     # Resolution("pocket", "do",     "whats_on")
+    keymap.resolve("tap2x2hold")                 # Resolution("always", "do",     "switcher")
+    keymap.resolve("tap3", context="switcher")   # Resolution("switcher", "do",   "next")
 
 ## What a meaning is
 
@@ -35,14 +37,14 @@ not run them through the gesture engine.
 
 `resolve(gesture, prompt=None, keymap=KEYMAP, context=None)`; `prompt` is the kind of prompt
 showing, or None when none is; `context` is the device context, one of `CONTEXTS` ("pocket": a
-cart with no dock), or None.
+cart with no dock; "opup": a card is up; "switcher": the app switcher is open), or None.
 
 1. If `always` names the gesture, that verb is the answer, whatever is showing.
 2. Otherwise, while a prompt is showing: if `prompt` names the gesture and that entry has a
    member for this kind of prompt, that member is the answer (a choice, a verb, or nothing).
    `idle` is never consulted while a prompt is showing.
 3. Otherwise, with no prompt showing and a context given: if the keymap's map for that context
-   (`pocket`, optional) names the gesture, that verb is the answer.
+   (`pocket`, `opup`, `switcher`, each optional) names the gesture, that verb is the answer.
 4. Otherwise, with no prompt showing: if `idle` names the gesture, that verb is the answer.
 5. Otherwise there is no answer (`source` None). The gesture is not the keymap's business and
    the device's ordinary controls may act on it.
@@ -57,19 +59,20 @@ import json
 from typing import Any, Dict, List, Mapping, NamedTuple, Optional
 
 from .. import schema as _schema
-from ..constants import GESTURES, KEYMAP, KEYMAP_CONTEXTS, POCKET_VERBS, PROMPT_KINDS
-from .gestures import combos_from_keymap
+from ..constants import GESTURES, KEYMAP, KEYMAP_CONTEXTS, POCKET_VERBS, PROMPT_KINDS, SWITCHER_VERBS
+from .gestures import combos_from_keymap, tap_holds_from_keymap
 
-__all__ = ["Resolution", "resolve", "is_gesture", "wants_raw", "problems", "combos_from_keymap", "dumps", "KEYMAP",
-           "PROMPT_KINDS", "RAW", "VERSION", "CONTEXTS", "POCKET_VERBS"]
+__all__ = ["Resolution", "resolve", "is_gesture", "wants_raw", "problems", "combos_from_keymap", "tap_holds_from_keymap",
+           "dumps", "KEYMAP", "PROMPT_KINDS", "RAW", "VERSION", "READS", "CONTEXTS", "POCKET_VERBS", "SWITCHER_VERBS"]
 
 RAW = "raw"
-VERSION = 2
+VERSION = 3
+READS = (2, 3)                       # version 2 is version 3 without the tap holds and the switcher context
 CONTEXTS = tuple(KEYMAP_CONTEXTS)
 
 
 class Resolution(NamedTuple):
-    """`source` is "always", "prompt", "pocket", "idle" or None. `kind` is "choice" (answer the prompt with
+    """`source` is "always", "prompt", a context ("pocket", "opup", "switcher"), "idle" or None. `kind` is "choice" (answer the prompt with
     `value`), "do" (`value` is a verb's name) or None (nothing happens)."""
     source: Optional[str]
     kind: Optional[str]
@@ -118,13 +121,14 @@ def resolve(gesture: str, prompt: Optional[str] = None, keymap: Mapping[str, Any
     """What `gesture` means while a prompt of kind `prompt` is showing (None: no prompt), in device
     context `context` (None, or one of `CONTEXTS`). See the module docstring for the rule. Raises
     ValueError for a name that is not a gesture, a context that is not one, and a keymap that is
-    not version 2."""
+    not version 2 or 3."""
     if context is not None and context not in CONTEXTS:
         raise ValueError("%r is not a keymap context (one of %s)" % (context, ", ".join(CONTEXTS)))
     if not is_gesture(gesture):
         raise ValueError("%r is not a gesture name (one of %s)" % (gesture, ", ".join(GESTURES)))
-    if keymap.get("v") != VERSION:
-        raise ValueError("this is keymap version %r; bollardeck reads version %d" % (keymap.get("v"), VERSION))
+    v = keymap.get("v")
+    if isinstance(v, bool) or v not in READS:
+        raise ValueError("this is keymap version %r; bollardeck reads versions 2 and 3" % (v,))
     always = keymap.get("always") or {}
     if gesture in always:
         return Resolution("always", "do", always[gesture])

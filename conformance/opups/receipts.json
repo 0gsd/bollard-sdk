@@ -1,6 +1,6 @@
 {
  "version": 1,
- "about": "verify_receipt cases (OPUPS.md §9.4). args are the keyword arguments (now in seconds); want is null when the receipt passes, else the ReceiptError code of the first check that refuses it. The keys: the contract's example key (opr-20000101) and TEST keys whose seeds are sha256 of \"opups-test-key/receipt\" and \"opups-test-key/webhook\". Never trust any of them.",
+ "about": "verify_receipt cases (OPUPS.md §9.4). args are the keyword arguments (now in seconds); want is null when the receipt passes, else the ReceiptError code of the first check that refuses it; args.understood, when present, is verify_receipt's understood. A case's own keys, when present, replace the file's. The keys: the contract's example key (opr-20000101) and TEST keys whose seeds are sha256 of \"opups-test-key/receipt\" and \"opups-test-key/webhook\". Never trust any of them.",
  "keys": {
   "keys": [
    {
@@ -663,7 +663,7 @@
    "want": "header"
   },
   {
-   "name": "a device named in the claims",
+   "name": "an unknown claim (a device) is ignored",
    "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJkZXYiOiJoZF8wMTIzIiwiaWF0IjoxNzk1MjAwMDAwLCJpc3MiOiJodHRwczovL3BvcGJvbGwuY29tIiwianRpIjoicmNwdF8wMDExMjIzMzQ0NTU2Njc3ODg5OSIsIm9wdXAiOiJvcHVwXzFhMmIzYzRkNWU2ZjcwODEiLCJzZW5kZXJfa2luZCI6ImFnZW50Iiwic3ViIjoiSzNRRlo3V0JOTTJYRFlQNFJBNlQiLCJzdWJqZWN0X2hhc2giOiJhZDZjODQ2ODNlODQzMzM3OTA2M2U3NjczZjgzOTM0ZGFlYWQxNDA0YTMwOWE2MjVlYTNlNjRhM2Q4NzlkNDAxIiwidmVyIjoxfQ.Uif8NDEB_ZAhIJu2zXDznY1WhXpvbBomGiUyfq7yjNi6B7ppNs2Ktetq_nGxDE92lK2rV-dOp9jmTw-2tzvVDA",
    "args": {
     "sender_id": "ak_0123456789abcdef",
@@ -679,7 +679,797 @@
     "max_age_s": 3600,
     "now": 1795200120
    },
+   "want": null
+  },
+  {
+   "name": "an unknown claim holding an object is ignored",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwibm90ZSI6eyJhbnkiOlsidGhpbmciLDFdfSwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.4jKp97IPwzU13aCd8_-D2GQwFQ5PNEQ9P-BXPq2x2qEjVifpThcl-_EmTTpDuH1bxFzPQ7xDyK0dSLuxEi9MDQ",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": null
+  },
+  {
+   "name": "crit lists a claim this SDK does not understand",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJjcml0IjpbInBpY2tzIl0sImlhdCI6MTc5NTIwMDAwMCwiaXNzIjoiaHR0cHM6Ly9wb3Bib2xsLmNvbSIsImp0aSI6InJjcHRfMDAxMTIyMzM0NDU1NjY3Nzg4OTkiLCJvcHVwIjoib3B1cF8xYTJiM2M0ZDVlNmY3MDgxIiwicGlja3MiOnsiY2FkZW5jZSI6IndlZWtseSJ9LCJzZW5kZXJfa2luZCI6ImFnZW50Iiwic3ViIjoiSzNRRlo3V0JOTTJYRFlQNFJBNlQiLCJzdWJqZWN0X2hhc2giOiJhZDZjODQ2ODNlODQzMzM3OTA2M2U3NjczZjgzOTM0ZGFlYWQxNDA0YTMwOWE2MjVlYTNlNjRhM2Q4NzlkNDAxIiwidmVyIjoxfQ.zRhLoKYKIMCp__qTq6tupFZoWpfqafT1vXp8DqoejJZa4Dnp-MqPwPd9btmRoSIp6Rc3Af1jDp7N_o30XkTeDw",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "crit"
+  },
+  {
+   "name": "crit lists a claim the caller understands",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJjcml0IjpbInBpY2tzIl0sImlhdCI6MTc5NTIwMDAwMCwiaXNzIjoiaHR0cHM6Ly9wb3Bib2xsLmNvbSIsImp0aSI6InJjcHRfMDAxMTIyMzM0NDU1NjY3Nzg4OTkiLCJvcHVwIjoib3B1cF8xYTJiM2M0ZDVlNmY3MDgxIiwicGlja3MiOnsiY2FkZW5jZSI6IndlZWtseSJ9LCJzZW5kZXJfa2luZCI6ImFnZW50Iiwic3ViIjoiSzNRRlo3V0JOTTJYRFlQNFJBNlQiLCJzdWJqZWN0X2hhc2giOiJhZDZjODQ2ODNlODQzMzM3OTA2M2U3NjczZjgzOTM0ZGFlYWQxNDA0YTMwOWE2MjVlYTNlNjRhM2Q4NzlkNDAxIiwidmVyIjoxfQ.zRhLoKYKIMCp__qTq6tupFZoWpfqafT1vXp8DqoejJZa4Dnp-MqPwPd9btmRoSIp6Rc3Af1jDp7N_o30XkTeDw",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120,
+    "understood": [
+     "picks"
+    ]
+   },
+   "want": null
+  },
+  {
+   "name": "crit lists a claim the receipt does not carry",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJjcml0IjpbInBpY2tzIl0sImlhdCI6MTc5NTIwMDAwMCwiaXNzIjoiaHR0cHM6Ly9wb3Bib2xsLmNvbSIsImp0aSI6InJjcHRfMDAxMTIyMzM0NDU1NjY3Nzg4OTkiLCJvcHVwIjoib3B1cF8xYTJiM2M0ZDVlNmY3MDgxIiwic2VuZGVyX2tpbmQiOiJhZ2VudCIsInN1YiI6IkszUUZaN1dCTk0yWERZUDRSQTZUIiwic3ViamVjdF9oYXNoIjoiYWQ2Yzg0NjgzZTg0MzMzNzkwNjNlNzY3M2Y4MzkzNGRhZWFkMTQwNGEzMDlhNjI1ZWEzZTY0YTNkODc5ZDQwMSIsInZlciI6MX0.WH7cFo3opzbk7NbbOvIocWcNcm82gTVIF0kSaNuSnrumlJzuIvm3zaii8zlm8C9yLoVELSF4UDVS2a2tvx09CA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120,
+    "understood": [
+     "picks"
+    ]
+   },
+   "want": "crit"
+  },
+  {
+   "name": "crit lists a claim of the base set",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJjcml0IjpbImFuc3dlciJdLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.ghKdzkdajedYBeF9qTwJ-VuumsyDdpQvPW4xEwIMuE4TmzvLpLCeIqtpJ6DOIQWsb3S6631woV5gpfNmetrTBg",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "crit"
+  },
+  {
+   "name": "crit lists itself",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJjcml0IjpbImNyaXQiXSwiaWF0IjoxNzk1MjAwMDAwLCJpc3MiOiJodHRwczovL3BvcGJvbGwuY29tIiwianRpIjoicmNwdF8wMDExMjIzMzQ0NTU2Njc3ODg5OSIsIm9wdXAiOiJvcHVwXzFhMmIzYzRkNWU2ZjcwODEiLCJzZW5kZXJfa2luZCI6ImFnZW50Iiwic3ViIjoiSzNRRlo3V0JOTTJYRFlQNFJBNlQiLCJzdWJqZWN0X2hhc2giOiJhZDZjODQ2ODNlODQzMzM3OTA2M2U3NjczZjgzOTM0ZGFlYWQxNDA0YTMwOWE2MjVlYTNlNjRhM2Q4NzlkNDAxIiwidmVyIjoxfQ.nTpWSgDmKQE35nv99jk6krZktgP_QahJgS2AS--19TTaTp0ZSQFSY7O5e85gdxAkxEXk_1z__zkN_jvWjGcKAw",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "crit"
+  },
+  {
+   "name": "crit names one claim twice",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJjcml0IjpbInBpY2tzIiwicGlja3MiXSwiaWF0IjoxNzk1MjAwMDAwLCJpc3MiOiJodHRwczovL3BvcGJvbGwuY29tIiwianRpIjoicmNwdF8wMDExMjIzMzQ0NTU2Njc3ODg5OSIsIm9wdXAiOiJvcHVwXzFhMmIzYzRkNWU2ZjcwODEiLCJwaWNrcyI6eyJjYWRlbmNlIjoid2Vla2x5In0sInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.nahMFmiNCy3cGsDMTZa9ECwzBLX5pnyLju4lYNSe0UPnwPrFH_LshK3CFLIzn0CNSY1emQqAx4_97b-6yypnBg",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120,
+    "understood": [
+     "picks"
+    ]
+   },
+   "want": "crit"
+  },
+  {
+   "name": "crit is empty",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJjcml0IjpbXSwiaWF0IjoxNzk1MjAwMDAwLCJpc3MiOiJodHRwczovL3BvcGJvbGwuY29tIiwianRpIjoicmNwdF8wMDExMjIzMzQ0NTU2Njc3ODg5OSIsIm9wdXAiOiJvcHVwXzFhMmIzYzRkNWU2ZjcwODEiLCJzZW5kZXJfa2luZCI6ImFnZW50Iiwic3ViIjoiSzNRRlo3V0JOTTJYRFlQNFJBNlQiLCJzdWJqZWN0X2hhc2giOiJhZDZjODQ2ODNlODQzMzM3OTA2M2U3NjczZjgzOTM0ZGFlYWQxNDA0YTMwOWE2MjVlYTNlNjRhM2Q4NzlkNDAxIiwidmVyIjoxfQ.E1RalKrF_oQ2Jv4-o2otHeoZMmcBAzRMMefew9VB2xUrztkLVelczxWSYeG8p9-miEAtZXo7TEyen5o6S2S1Cw",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
    "want": "claims"
+  },
+  {
+   "name": "crit is not a list",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJjcml0IjoicGlja3MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInBpY2tzIjp7ImNhZGVuY2UiOiJ3ZWVrbHkifSwic2VuZGVyX2tpbmQiOiJhZ2VudCIsInN1YiI6IkszUUZaN1dCTk0yWERZUDRSQTZUIiwic3ViamVjdF9oYXNoIjoiYWQ2Yzg0NjgzZTg0MzMzNzkwNjNlNzY3M2Y4MzkzNGRhZWFkMTQwNGEzMDlhNjI1ZWEzZTY0YTNkODc5ZDQwMSIsInZlciI6MX0.f4IpqIv4INQs5f8msBNtnqwJ88w_FmrWfn9n7KM78A861yGzcLrgHM4BayejKVsgPYfdIU84H2I7k2De0kCSAA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120,
+    "understood": [
+     "picks"
+    ]
+   },
+   "want": "claims"
+  },
+  {
+   "name": "crit lists 17 claims (malformed: the schema's limit)",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJjcml0IjpbIngwIiwieDEiLCJ4MTAiLCJ4MTEiLCJ4MTIiLCJ4MTMiLCJ4MTQiLCJ4MTUiLCJ4MTYiLCJ4MiIsIngzIiwieDQiLCJ4NSIsIng2IiwieDciLCJ4OCIsIng5Il0sImlhdCI6MTc5NTIwMDAwMCwiaXNzIjoiaHR0cHM6Ly9wb3Bib2xsLmNvbSIsImp0aSI6InJjcHRfMDAxMTIyMzM0NDU1NjY3Nzg4OTkiLCJvcHVwIjoib3B1cF8xYTJiM2M0ZDVlNmY3MDgxIiwic2VuZGVyX2tpbmQiOiJhZ2VudCIsInN1YiI6IkszUUZaN1dCTk0yWERZUDRSQTZUIiwic3ViamVjdF9oYXNoIjoiYWQ2Yzg0NjgzZTg0MzMzNzkwNjNlNzY3M2Y4MzkzNGRhZWFkMTQwNGEzMDlhNjI1ZWEzZTY0YTNkODc5ZDQwMSIsInZlciI6MSwieDAiOjEsIngxIjoxLCJ4MTAiOjEsIngxMSI6MSwieDEyIjoxLCJ4MTMiOjEsIngxNCI6MSwieDE1IjoxLCJ4MTYiOjEsIngyIjoxLCJ4MyI6MSwieDQiOjEsIng1IjoxLCJ4NiI6MSwieDciOjEsIng4IjoxLCJ4OSI6MX0.Qt48XB4Qw5HlYuP01nI-ZhROo761pNBt0FWjYOVl-EPlY9whEVyQbb2o6WzBHyoYPkwWMraLa8_PmPnjsbSIBA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120,
+    "understood": [
+     "x0",
+     "x1",
+     "x10",
+     "x11",
+     "x12",
+     "x13",
+     "x14",
+     "x15",
+     "x16",
+     "x2",
+     "x3",
+     "x4",
+     "x5",
+     "x6",
+     "x7",
+     "x8",
+     "x9"
+    ]
+   },
+   "want": "claims"
+  },
+  {
+   "name": "crit names a claim in capitals (malformed)",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJQaWNrcyI6eyJjYWRlbmNlIjoid2Vla2x5In0sImFuc3dlciI6eyJraW5kIjoiYXBwcm92ZSIsInZhbHVlIjp7ImFwcHJvdmVkIjp0cnVlfX0sImFzc3VyYW5jZSI6InBhc3NrZXkiLCJhdWQiOiJha18wMTIzNDU2Nzg5YWJjZGVmIiwiY29udGVudF9oYXNoIjoiY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYyIsImNyaXQiOlsiUGlja3MiXSwiaWF0IjoxNzk1MjAwMDAwLCJpc3MiOiJodHRwczovL3BvcGJvbGwuY29tIiwianRpIjoicmNwdF8wMDExMjIzMzQ0NTU2Njc3ODg5OSIsIm9wdXAiOiJvcHVwXzFhMmIzYzRkNWU2ZjcwODEiLCJzZW5kZXJfa2luZCI6ImFnZW50Iiwic3ViIjoiSzNRRlo3V0JOTTJYRFlQNFJBNlQiLCJzdWJqZWN0X2hhc2giOiJhZDZjODQ2ODNlODQzMzM3OTA2M2U3NjczZjgzOTM0ZGFlYWQxNDA0YTMwOWE2MjVlYTNlNjRhM2Q4NzlkNDAxIiwidmVyIjoxfQ.eqeWyiYi0GUypxArbVQzTYhyMWLfPsgswkHj29R1dkjziXYgOCtdOguB7SFtL-betPWW7gmVeebbgeTdYflsAA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120,
+    "understood": [
+     "picks"
+    ]
+   },
+   "want": "claims"
+  },
+  {
+   "name": "a known claim keeps its type: ver 2",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjJ9.Q25eWI-qF6C7XXB9jsNsrgThGBlLIAL4laPSQbSdX3JtESGFLwFCAX4VuZx7uIP3obLJ7kn5d5pLjrx9KOImCg",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "claims"
+  },
+  {
+   "name": "a known claim keeps its type: iat as text",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOiIxNzk1MjAwMDAwIiwiaXNzIjoiaHR0cHM6Ly9wb3Bib2xsLmNvbSIsImp0aSI6InJjcHRfMDAxMTIyMzM0NDU1NjY3Nzg4OTkiLCJvcHVwIjoib3B1cF8xYTJiM2M0ZDVlNmY3MDgxIiwic2VuZGVyX2tpbmQiOiJhZ2VudCIsInN1YiI6IkszUUZaN1dCTk0yWERZUDRSQTZUIiwic3ViamVjdF9oYXNoIjoiYWQ2Yzg0NjgzZTg0MzMzNzkwNjNlNzY3M2Y4MzkzNGRhZWFkMTQwNGEzMDlhNjI1ZWEzZTY0YTNkODc5ZDQwMSIsInZlciI6MX0.vvnKJnPzAddIjfFjE78vCojv9eyweHPKhJVjhrucJ9w_Kf5Z726OgZhZWjkrdtt_fGWgACrnde9cwzJf7z76AQ",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "claims"
+  },
+  {
+   "name": "a crit in the protected header",
+   "jws": "eyJhbGciOiJFZDI1NTE5IiwiY3JpdCI6WyJleHAiXSwiZXhwIjoxNzk1MjAwMDAwLCJraWQiOiJvcHItMjAwMDAxMDIiLCJ0eXAiOiJvcHVwcy1kZWNpc2lvbitqd3QifQ.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.Ff6iBCbT_S944ckbfTlZnT0LodpONPc0UMPUNeFBpUtfVyGxoUJx3sFT2seCZcVcyFiX5INqJDU6TIPAarz9Cg",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "header"
+  },
+  {
+   "name": "an unknown member in the protected header",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0IiwieDV1IjoiaHR0cHM6Ly9jb3Jlcy5meWkvayJ9.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.ytvqwJDLuAZnOyomfeYBfU0bH2vluwElQSzNRfv8yEU8Tlgqn2dSN4h5GWUhrO8riDDuuXuip7t_C3dp4oTiDg",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "header"
+  },
+  {
+   "name": "a set with a P-256 key it does not know",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.XbbQBfRFWavH2GIfr9-H04qC1knwD5sepkAq0sTEQwpsPKHO5X76uXLzLblZQVE8Lw3aSxn60rvXeUxf8QOfDA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": null,
+   "keys": {
+    "keys": [
+     {
+      "kty": "EC",
+      "crv": "P-256",
+      "kid": "opr-20000103",
+      "alg": "ES256",
+      "use": "sig",
+      "opups_use": "receipt",
+      "x": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+      "y": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ohyfUrIHcfOuTdvJN6HQBYEezKYRMHpsIkRpFbwCXrw",
+      "kid": "opr-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "receipt"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "jNncIn39sVi9QNd92PH8zQ2wp38sf5-BgV2uP4xMXMM",
+      "kid": "oph-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "webhook"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a set with a key of a use it does not know",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.XbbQBfRFWavH2GIfr9-H04qC1knwD5sepkAq0sTEQwpsPKHO5X76uXLzLblZQVE8Lw3aSxn60rvXeUxf8QOfDA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": null,
+   "keys": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ohyfUrIHcfOuTdvJN6HQBYEezKYRMHpsIkRpFbwCXrw",
+      "kid": "opr-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "receipt"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ciOmjEztK_kaxQcETks2MrQ4DZPVkHJbKvWhP1t4p-E",
+      "kid": "ots-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "timestamp"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "jNncIn39sVi9QNd92PH8zQ2wp38sf5-BgV2uP4xMXMM",
+      "kid": "oph-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "webhook"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a set with members beside keys",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.XbbQBfRFWavH2GIfr9-H04qC1knwD5sepkAq0sTEQwpsPKHO5X76uXLzLblZQVE8Lw3aSxn60rvXeUxf8QOfDA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": null,
+   "keys": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ohyfUrIHcfOuTdvJN6HQBYEezKYRMHpsIkRpFbwCXrw",
+      "kid": "opr-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "receipt"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "jNncIn39sVi9QNd92PH8zQ2wp38sf5-BgV2uP4xMXMM",
+      "kid": "oph-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "webhook"
+     }
+    ],
+    "next_update": "2027-01-01"
+   }
+  },
+  {
+   "name": "a receipt key with a member it does not know is skipped",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.XbbQBfRFWavH2GIfr9-H04qC1knwD5sepkAq0sTEQwpsPKHO5X76uXLzLblZQVE8Lw3aSxn60rvXeUxf8QOfDA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "unknown_key",
+   "keys": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ohyfUrIHcfOuTdvJN6HQBYEezKYRMHpsIkRpFbwCXrw",
+      "kid": "opr-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "receipt",
+      "exp": 1795286400
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "jNncIn39sVi9QNd92PH8zQ2wp38sf5-BgV2uP4xMXMM",
+      "kid": "oph-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "webhook"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a kid shared by a usable key and a skipped one is not used",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.XbbQBfRFWavH2GIfr9-H04qC1knwD5sepkAq0sTEQwpsPKHO5X76uXLzLblZQVE8Lw3aSxn60rvXeUxf8QOfDA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "unknown_key",
+   "keys": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ohyfUrIHcfOuTdvJN6HQBYEezKYRMHpsIkRpFbwCXrw",
+      "kid": "opr-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "receipt"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ohyfUrIHcfOuTdvJN6HQBYEezKYRMHpsIkRpFbwCXrw",
+      "kid": "opr-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "receipt",
+      "exp": 1795286400
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "jNncIn39sVi9QNd92PH8zQ2wp38sf5-BgV2uP4xMXMM",
+      "kid": "oph-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "webhook"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a set of keys it does not know",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.XbbQBfRFWavH2GIfr9-H04qC1knwD5sepkAq0sTEQwpsPKHO5X76uXLzLblZQVE8Lw3aSxn60rvXeUxf8QOfDA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "no_usable_key",
+   "keys": {
+    "keys": [
+     {
+      "kty": "EC",
+      "crv": "P-256",
+      "kid": "opr-20000103",
+      "alg": "ES256",
+      "use": "sig",
+      "opups_use": "receipt",
+      "x": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+      "y": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ciOmjEztK_kaxQcETks2MrQ4DZPVkHJbKvWhP1t4p-E",
+      "kid": "ots-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "timestamp"
+     }
+    ]
+   }
+  },
+  {
+   "name": "an empty set",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.XbbQBfRFWavH2GIfr9-H04qC1knwD5sepkAq0sTEQwpsPKHO5X76uXLzLblZQVE8Lw3aSxn60rvXeUxf8QOfDA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "no_usable_key",
+   "keys": {
+    "keys": []
+   }
+  },
+  {
+   "name": "two usable keys of one kid",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.XbbQBfRFWavH2GIfr9-H04qC1knwD5sepkAq0sTEQwpsPKHO5X76uXLzLblZQVE8Lw3aSxn60rvXeUxf8QOfDA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "keyset",
+   "keys": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ohyfUrIHcfOuTdvJN6HQBYEezKYRMHpsIkRpFbwCXrw",
+      "kid": "opr-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "receipt"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "jNncIn39sVi9QNd92PH8zQ2wp38sf5-BgV2uP4xMXMM",
+      "kid": "opr-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "receipt"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "jNncIn39sVi9QNd92PH8zQ2wp38sf5-BgV2uP4xMXMM",
+      "kid": "oph-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "webhook"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a set that is a list",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.XbbQBfRFWavH2GIfr9-H04qC1knwD5sepkAq0sTEQwpsPKHO5X76uXLzLblZQVE8Lw3aSxn60rvXeUxf8QOfDA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "keyset",
+   "keys": [
+    {
+     "kty": "OKP",
+     "crv": "Ed25519",
+     "x": "ohyfUrIHcfOuTdvJN6HQBYEezKYRMHpsIkRpFbwCXrw",
+     "kid": "opr-20000102",
+     "alg": "Ed25519",
+     "use": "sig",
+     "opups_use": "receipt"
+    },
+    {
+     "kty": "OKP",
+     "crv": "Ed25519",
+     "x": "jNncIn39sVi9QNd92PH8zQ2wp38sf5-BgV2uP4xMXMM",
+     "kid": "oph-20000102",
+     "alg": "Ed25519",
+     "use": "sig",
+     "opups_use": "webhook"
+    }
+   ]
+  },
+  {
+   "name": "a set whose keys is not a list",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.XbbQBfRFWavH2GIfr9-H04qC1knwD5sepkAq0sTEQwpsPKHO5X76uXLzLblZQVE8Lw3aSxn60rvXeUxf8QOfDA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "keyset",
+   "keys": {
+    "keys": {
+     "opr-20000102": {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ohyfUrIHcfOuTdvJN6HQBYEezKYRMHpsIkRpFbwCXrw",
+      "kid": "opr-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "receipt"
+     }
+    }
+   }
+  },
+  {
+   "name": "a webhook key under the receipt's kid",
+   "jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImFwcHJvdmUiLCJ2YWx1ZSI6eyJhcHByb3ZlZCI6dHJ1ZX19LCJhc3N1cmFuY2UiOiJwYXNza2V5IiwiYXVkIjoiYWtfMDEyMzQ1Njc4OWFiY2RlZiIsImNvbnRlbnRfaGFzaCI6ImNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MiLCJpYXQiOjE3OTUyMDAwMDAsImlzcyI6Imh0dHBzOi8vcG9wYm9sbC5jb20iLCJqdGkiOiJyY3B0XzAwMTEyMjMzNDQ1NTY2Nzc4ODk5Iiwib3B1cCI6Im9wdXBfMWEyYjNjNGQ1ZTZmNzA4MSIsInNlbmRlcl9raW5kIjoiYWdlbnQiLCJzdWIiOiJLM1FGWjdXQk5NMlhEWVA0UkE2VCIsInN1YmplY3RfaGFzaCI6ImFkNmM4NDY4M2U4NDMzMzc5MDYzZTc2NzNmODM5MzRkYWVhZDE0MDRhMzA5YTYyNWVhM2U2NGEzZDg3OWQ0MDEiLCJ2ZXIiOjF9.XbbQBfRFWavH2GIfr9-H04qC1knwD5sepkAq0sTEQwpsPKHO5X76uXLzLblZQVE8Lw3aSxn60rvXeUxf8QOfDA",
+   "args": {
+    "sender_id": "ak_0123456789abcdef",
+    "sub": "K3QFZ7WBNM2XDYP4RA6T",
+    "opup_id": "opup_1a2b3c4d5e6f7081",
+    "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "subject_hash": "ad6c84683e8433379063e7673f83934daead1404a309a625ea3e64a3d879d401",
+    "answer": {
+     "approved": true
+    },
+    "item": null,
+    "min_assurance": "passkey",
+    "max_age_s": 3600,
+    "now": 1795200120
+   },
+   "want": "unknown_key",
+   "keys": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "jNncIn39sVi9QNd92PH8zQ2wp38sf5-BgV2uP4xMXMM",
+      "kid": "opr-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "webhook"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ohyfUrIHcfOuTdvJN6HQBYEezKYRMHpsIkRpFbwCXrw",
+      "kid": "opr-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "receipt"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "jNncIn39sVi9QNd92PH8zQ2wp38sf5-BgV2uP4xMXMM",
+      "kid": "oph-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "webhook"
+     }
+    ]
+   }
   },
   {
    "name": "another issuer",

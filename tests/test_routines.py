@@ -432,6 +432,161 @@ class Hooks(Folder):
             self.assertEqual(song["plan"], sim.demo_plan(3), "a refused change leaves the plan as it was: " + line)
             self.assertEqual(song["meta"]["routines_applied"], [], "a failed routine is not listed as applied")
 
+    def composer_plan(self):
+        """A plan from a composer that goes past on_plan's limits: a 2-bar intro, 16 chords a part, chords the
+        library does not name, a label past 40 characters."""
+        plan = sim.demo_plan(3)
+        plan.parts[0].bars, plan.parts[0].label = 2, "an intro whose label runs well past forty characters"
+        plan.parts[1].bars, plan.parts[1].progression = 16, ["~vi:9:9.0.4"] * 16
+        plan.total_bars = sum(p.bars for p in plan.parts)
+        return plan
+
+    def planned(self, name, code, plan, factory=sim.FACTORY):
+        """Run one on_plan routine over `plan`; returns (the plan, the routine's failure or None, the set)."""
+        rset = load_routines([self.routine(name, code)], factory=factory)
+        rset.begin_song(song_id="s", rng_seed=1)
+        out = rset.plan(plan)
+        failed = rset.report()["routines_failed"]
+        return out, (failed[0] if failed else None), rset
+
+    def test_on_plan_checks_only_what_the_routine_changed(self):
+        before = self.composer_plan()
+        out, failed, rset = self.planned("looker", """
+            def on_plan(plan, ctx):
+                ctx.log("seen")
+            def on_export(meta, ctx):
+                return {"ran": True}
+            """, self.composer_plan())
+        self.assertIsNone(failed, "a routine that changes nothing passes, whatever the composer made")
+        self.assertEqual(out, before, "and the plan is kept as it was: no label is cut, no chord refused")
+        self.assertEqual(rset.export({"song_id": "s"})["routine_meta"], {"looker": {"ran": True}}, "its other hooks still run")
+        out, failed, _ = self.planned("lifter", """
+            def on_plan(plan, ctx):
+                for p in plan.parts:
+                    p.energy = 0.5
+            """, self.composer_plan())
+        self.assertIsNone(failed)
+        self.assertEqual([p.energy for p in out.parts], [0.5] * 4)
+        self.assertEqual([(p.bars, p.progression) for p in out.parts], [(p.bars, p.progression) for p in before.parts])
+        for i, (line, why) in enumerate({
+                "plan.parts[1].progression = ['~vi:9:9.0.4'] * 15": "chords from the chord library",
+                "plan.parts[0].bars = 3": "multiple of 4",
+                "plan.parts[2].energy = 2.0": "outside 0-1"}.items()):
+            out, failed, _ = self.planned("editor%d" % i, "def on_plan(plan, ctx):\n    %s\n" % line,
+                                          self.composer_plan())
+            self.assertIsNotNone(failed, line)
+            self.assertIn(why, failed["error"], "a value the routine changed must fit the limits: " + line)
+            self.assertEqual(out, before, line)
+
+    def test_the_host_may_hold_edits_fixed(self):
+        held = Factory(chords=sim.CHORDS, note_type=sim.NoteEvent, ticks_per_bar=1920,
+                       plan_fixed=lambda plan: ("order", "progression", "bars"))
+        before = self.composer_plan()
+        out, failed, _ = self.planned("open", """
+            def on_plan(plan, ctx):
+                plan.parts[0].energy, plan.parts[0].label = 0.3, "Intro"
+            """, self.composer_plan(), held)
+        self.assertIsNone(failed, "energy and label stay open")
+        self.assertEqual((out.parts[0].energy, out.parts[0].label), (0.3, "Intro"))
+        for i, (line, why) in enumerate({
+                "plan.parts[2].progression = ['I', 'V']": "may not change part.progression of this plan (part 3)",
+                "plan.parts[2].bars = 8": "may not change part.bars of this plan (part 3)",
+                "plan.parts.reverse()": "the host holds the order fixed"}.items()):
+            out, failed, _ = self.planned("held%d" % i, "def on_plan(plan, ctx):\n    %s\n" % line,
+                                          self.composer_plan(), held)
+            self.assertIsNotNone(failed, line)
+            self.assertIn(why, failed["error"], line)
+            self.assertEqual(out, before, line)
+        same, failed, _ = self.planned("tupled", "def on_plan(plan, ctx):\n    plan.parts[2].progression = "
+                                       "tuple(plan.parts[2].progression)\n", self.composer_plan(), held)
+        self.assertIsNone(failed, "the same chords in a tuple are no change")
+        self.assertEqual(same, before)
+        for returned in (None, [], iter(["bars"])):
+            loose = Factory(chords=sim.CHORDS, note_type=sim.NoteEvent, ticks_per_bar=1920,
+                            plan_fixed=lambda plan, r=returned: r)
+            _, failed, _ = self.planned("loose_%s" % type(returned).__name__.lower(),
+                                        "def on_plan(plan, ctx):\n    plan.parts[0].energy = 0.5\n",
+                                        self.composer_plan(), loose)
+            self.assertIsNone(failed, "None, an empty list and any iterable of names are read")
+        one = Factory(chords=sim.CHORDS, note_type=sim.NoteEvent, ticks_per_bar=1920, plan_fixed=lambda plan: "order")
+        with self.assertRaisesRegex(RoutineSetupError, "not one string"):
+            self.planned("stringy", "def on_plan(plan, ctx):\n    pass\n", self.composer_plan(), one)
+        wrong = Factory(chords=sim.CHORDS, note_type=sim.NoteEvent, ticks_per_bar=1920, plan_fixed=lambda plan: ["key"])
+        with self.assertRaises(RoutineSetupError):
+            self.planned("any", "def on_plan(plan, ctx):\n    pass\n", self.composer_plan(), wrong)
+        self.assertEqual(routines.PLAN_FIXABLE, ("order", "progression", "bars", "energy", "label"))
+
+    def test_on_plan_reads_what_the_host_holds_fixed(self):
+        """ctx.plan_fixed is Factory.plan_fixed's names in on_plan, and empty in the other hooks."""
+        held = replace(sim.FACTORY, plan_fixed=lambda plan: ["progression", "bars"])
+        code = """
+            def on_plan(plan, ctx):
+                ctx.log("plan " + ",".join(sorted(ctx.plan_fixed)))
+            def on_export(meta, ctx):
+                ctx.log("export " + ",".join(sorted(ctx.plan_fixed)))
+            """
+        for factory, want in ((held, ["plan bars,progression", "export "]), (sim.FACTORY, ["plan ", "export "])):
+            rset = load_routines([self.routine("reader_%d" % len(want[0]), code)], factory=factory)
+            song = sim.run_song(rset, seed=3)
+            self.assertEqual(song["meta"]["routines_failed"], [])
+            self.assertEqual(song["meta"]["routines_applied"][0]["log"], want)
+
+    def test_the_example_bridge_skips_a_plan_whose_chords_are_held(self):
+        """mixolydian_bridge works on songs written the old way: where the host holds the progressions it changes
+        nothing, fails nothing and says so; elsewhere it rechords every Bridge."""
+        held = replace(sim.FACTORY, plan_fixed=lambda plan: ("order", "progression", "bars"))
+        for factory, skips in ((held, True), (sim.FACTORY, False)):
+            rset = load_routines([EXAMPLES / "mixolydian_bridge"], factory=factory)
+            rset.begin_song(song_id="s", rng_seed=1)
+            plan = sim.demo_plan(3)
+            out = rset.plan(copy.deepcopy(plan))
+            report = rset.report()
+            self.assertEqual(report["routines_failed"], [])
+            (rec,) = report["routines_applied"]
+            bridges = [p.part_index for p in plan.parts if p.category == "Bridge"]
+            self.assertTrue(bridges)
+            if skips:
+                self.assertEqual(out, plan)
+                self.assertEqual(len(rec["log"]), 1)
+                self.assertIn("written the old way", rec["log"][0])
+            else:
+                self.assertEqual([p.progression for p in out.parts if p.category == "Bridge"],
+                                 [["I", "bVII", "IV", "I"]] * len(bridges))
+
+    def test_a_part_ends_at_its_own_bar(self):
+        """Factory.part_bar_ticks: a part whose bar is 1440 ticks (6/8) ends at bars x 1440, not bars x 1920."""
+        six_eight = replace(sim.FACTORY, part_bar_ticks=lambda part: 1440)
+        plan = sim.demo_plan(3)
+        part = plan.parts[0]
+        note = sim.NoteEvent(1, 60, 90, 0, 120)
+        for i, (factory, tick, ok) in enumerate(((sim.FACTORY, part.bars * 1920 - 1, True),
+                                                 (sim.FACTORY, part.bars * 1920, False),
+                                                 (six_eight, part.bars * 1440 - 1, True),
+                                                 (six_eight, part.bars * 1440, False))):
+            for hook, call in (
+                    ("on_part_candidate(part, notes, ctx)", "return [replace(notes[0], start_tick=%d)]" % tick),
+                    ("on_overdub(plan, bus, ctx)", "return {1: [replace(bus['locked_parts'][1][0], start_tick=%d)]}"
+                     % tick)):
+                name = "edge%d_%s" % (i, hook[3:8])
+                rset = load_routines([self.routine(name, "from dataclasses import replace\n\ndef %s:\n    %s\n"
+                                                   % (hook, call))], factory=factory)
+                rset.begin_song(song_id="s", rng_seed=1)
+                if hook.startswith("on_part"):
+                    rset.part_candidate(part, [note], take=1)
+                else:
+                    rset.overdub(plan, sim.Bus(locked_parts={1: [note]}))
+                failed = rset.report()["routines_failed"]
+                self.assertEqual(failed == [], ok, (hook, tick, failed))
+                if not ok:
+                    self.assertIn("invalid", failed[0]["error"])
+        for bad in (0, 1440.0, True, None):
+            rset = load_routines([self.routine("bad_%s" % type(bad).__name__.lower(),
+                                               "def on_part_candidate(part, notes, ctx):\n    return None\n")],
+                                 factory=replace(sim.FACTORY, part_bar_ticks=lambda part, b=bad: b))
+            rset.begin_song(song_id="s", rng_seed=1)
+            with self.assertRaisesRegex(RoutineSetupError, "part_bar_ticks"):
+                rset.part_candidate(part, [note], take=1)
+
     def test_a_suite_keeps_its_order(self):
         path = self.routine("shuffler", "def on_plan(plan, ctx):\n    plan.parts.reverse()\n")
         rset = load_routines([path], factory=sim.FACTORY)

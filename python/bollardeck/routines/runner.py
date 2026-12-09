@@ -24,7 +24,7 @@ import zipfile
 from dataclasses import asdict, dataclass, is_dataclass, replace as dc_replace
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any, Callable, Container, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Container, Dict, FrozenSet, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from ..device.identity import song_id_prefix
 from .errors import RoutineError, RoutineSetupError
@@ -33,7 +33,7 @@ from .manifest import (API_VERSION, ENTRY_NAME, HARD_LIMITS, HOOKS, MANIFEST_NAM
 
 __all__ = ["API_VERSION", "HOOKS", "HARD_LIMITS", "MANIFEST_NAME", "ENTRY_NAME", "NAME_RE", "DIRECTIVE_RE",
            "BANNED_IMPORTS", "BANNED_SDK_MODULES", "ENV_PATHS", "ENV_OFF", "ENV_DATA_DIR", "RoutineError", "RoutineSetupError",
-           "ManifestError", "Factory", "Routine", "RoutineSet", "RoutineContext", "CorpusView", "VerdictView",
+           "ManifestError", "Factory", "PLAN_FIXABLE", "Routine", "RoutineSet", "RoutineContext", "CorpusView", "VerdictView",
            "freeze", "thaw", "check_source", "is_package", "discover", "default_routine_dirs", "load_routine",
            "load_routines", "is_hosted_service", "parse_manifest", "main"]
 
@@ -66,10 +66,24 @@ class Factory:
     chords         the chord names a plan's progression may use (anything `in` works on)
     note_type      the class of a note event. A dataclass with the fields channel_1based, pitch,
                    velocity, start_tick, duration_ticks and origin_tag
-    ticks_per_bar  how long a bar is, in the ticks note events are timed in"""
+    ticks_per_bar  how long a bar is, in the ticks note events are timed in
+    plan_fixed     optional: given a plan, the edits on_plan may not make to it, from PLAN_FIXABLE
+                   ("order", "progression", "bars", "energy", "label"). For a plan whose other data
+                   is derived from those fields (a composer's chord rows timed to the bars, say). None:
+                   every edit the hook allows is open, as before. on_plan reads the names as
+                   ctx.plan_fixed
+    part_bar_ticks optional: given a part, how long its bars are in ticks, for a host whose parts
+                   have meters of their own (a 6/8 bar is 1440 ticks where a 4/4 one is 1920). A
+                   part ends at bars x this. None: every bar is ticks_per_bar, as before"""
     chords: Container[str]
     note_type: type
     ticks_per_bar: int
+    plan_fixed: Optional[Callable[[Any], Iterable[str]]] = None
+    part_bar_ticks: Optional[Callable[[Any], int]] = None
+
+
+# What a host may hold fixed on one plan (Factory.plan_fixed): the part order and the part fields on_plan edits.
+PLAN_FIXABLE = ("order", "progression", "bars", "energy", "label")
 
 
 # ── read-only views ─────────────────────────────────────────────────────────────────────
@@ -147,11 +161,13 @@ class VerdictView:
 
 class RoutineContext:
     """The `ctx` every hook receives. Everything on it is read-only except `rng`, `log` and
-    the routine's own `folder`."""
+    the routine's own `folder`. `plan_fixed` is the edits on_plan may not make to this song's plan
+    (Factory.plan_fixed, a frozenset of PLAN_FIXABLE names); it is empty in the other hooks."""
 
     def __init__(self, *, routine: "Routine", hook: str, song_id: str, rng: random.Random,
                  corpus: CorpusView, roster: _Lazy, taste_dna: _Lazy, device: Mapping[str, Any],
-                 part: Optional[Mapping[str, Any]], take: Optional[int], log: Callable[[str], None]):
+                 part: Optional[Mapping[str, Any]], take: Optional[int], log: Callable[[str], None],
+                 plan_fixed: FrozenSet[str] = frozenset()):
         self.routine_name = routine.name
         self.routine_version = routine.version
         self.hook = hook
@@ -166,6 +182,7 @@ class RoutineContext:
         self.folder = routine.folder
         self._log = log
         self.api = API_VERSION
+        self.plan_fixed = frozenset(plan_fixed)
 
     @property
     def roster(self) -> Mapping[str, Any]:
@@ -485,7 +502,7 @@ class RoutineSet:
         return [r for r in self.routines if hook in r.hooks and not self._disabled(r)]
 
     def _call(self, r: Routine, hook: str, args: Tuple[Any, ...], part: Any = None,
-              take: Optional[int] = None) -> Tuple[bool, Any]:
+              take: Optional[int] = None, plan_fixed: FrozenSet[str] = frozenset()) -> Tuple[bool, Any]:
         """(ok, result). On any failure the routine is disabled for the song and recorded."""
         rec = self.state["applied"][r.name]
         cap = int(r.limit("max_log_lines"))
@@ -503,7 +520,7 @@ class RoutineSet:
             rng=random.Random(f"{self._song.get('seed')}|{r.name}|{hook}|"
                               f"{getattr(part, 'part_index', '')}|{take if take is not None else ''}"),
             corpus=self._song["corpus"], roster=self._song["roster"], taste_dna=self._song["taste"],
-            device=self._song["device"], part=part_view, take=take, log=_log)
+            device=self._song["device"], part=part_view, take=take, log=_log, plan_fixed=plan_fixed)
         where = hook if part is None else f"{hook} part {part.part_index}" + (f" take {take}" if take else "")
         t0 = time.perf_counter()
         try:
@@ -518,6 +535,16 @@ class RoutineSet:
         rec["hooks_called"][hook] = rec["hooks_called"].get(hook, 0) + 1
         return True, result
 
+    def _part_end(self, part: Any) -> int:
+        """Where `part` ends, in ticks from its start: its bars times its own bar (Factory.part_bar_ticks), else
+        times ticks_per_bar. A note must start before it."""
+        factory = self._need_factory()
+        bar = factory.part_bar_ticks(part) if factory.part_bar_ticks is not None else factory.ticks_per_bar
+        if isinstance(bar, bool) or not isinstance(bar, int) or bar <= 0:
+            raise RoutineSetupError(f"Factory.part_bar_ticks returned {bar!r} for part {getattr(part, 'part_index', '?')}: "
+                                    f"return a whole number of ticks above 0")
+        return int(part.bars) * bar
+
     def _fail(self, r: Routine, where: str, exc: BaseException) -> None:
         self.state["failed"].append({"name": r.name, "version": r.version, "hook": where.split(" ")[0],
                                      "where": where, "error": f"{type(exc).__name__}: {exc}"[:400]})
@@ -531,24 +558,33 @@ class RoutineSet:
         """on_plan(plan, ctx) after the planning summit. A routine may re-order the parts of a
         single (not a suite), and change each part's progression (1-8 chords from the factory's
         chord library), energy (0-1), bars (a multiple of 4, 4-32) and label. Anything else it
-        changes is a violation. part_index is renumbered in the new order; total_bars is
-        recomputed."""
+        changes is a violation. The rules bind the routine's edits: a field it leaves as the plan
+        had it is kept as it is, whatever the composer put there. The factory's plan_fixed may hold
+        the order or any of those fields fixed on this plan; an edit to one is a violation too.
+        part_index is renumbered in the new order; total_bars is recomputed."""
         if not self._active("on_plan"):
             return plan
-        chords = self._need_factory().chords
+        factory = self._need_factory()
+        names = factory.plan_fixed(plan) if factory.plan_fixed is not None else None
+        if isinstance(names, (str, bytes)):
+            raise RoutineSetupError(f"Factory.plan_fixed returned {names!r}: return a list of names, not one string")
+        fixed = frozenset(names or ())                              # None: nothing held fixed on this plan
+        unknown = sorted(fixed - set(PLAN_FIXABLE))
+        if unknown:
+            raise RoutineSetupError(f"Factory.plan_fixed named {unknown}: it may name only {list(PLAN_FIXABLE)}")
         for r in self._active("on_plan"):
             work = copy.deepcopy(plan)
-            ok, res = self._call(r, "on_plan", (work,))
+            ok, res = self._call(r, "on_plan", (work,), plan_fixed=fixed)
             if not ok:
                 continue
             new = res if res is not None else work
             try:
-                plan = self._accept_plan(plan, new, chords)
+                plan = self._accept_plan(plan, new, factory.chords, fixed)
             except Exception as exc:  # noqa: BLE001
                 self._fail(r, "on_plan", exc)
         return plan
 
-    def _accept_plan(self, old: Any, new: Any, chords: Container[str]) -> Any:
+    def _accept_plan(self, old: Any, new: Any, chords: Container[str], fixed: Container[str] = ()) -> Any:
         if type(new) is not type(old):
             raise RoutineError("on_plan must return the plan (or None)")
         a, b = asdict(old), asdict(new)
@@ -559,24 +595,44 @@ class RoutineSet:
         new_idx = [p.part_index for p in new.parts]
         if sorted(new_idx) != sorted(old_by_idx):
             raise RoutineError("on_plan may re-order parts but not add or remove them")
-        if (old.form == "suite" or old.movements) and new_idx != [p.part_index for p in old.parts]:
+        reordered = new_idx != [p.part_index for p in old.parts]
+        if reordered and (old.form == "suite" or old.movements):
             raise RoutineError("on_plan may not re-order the parts of a suite")
+        if reordered and "order" in fixed:
+            raise RoutineError("on_plan may not re-order the parts of this plan (the host holds the order fixed)")
         staged = []
         for pos, np in enumerate(new.parts, start=1):
             op = old_by_idx[np.part_index]
             for k in self._PLAN_PART_FIXED:
                 if getattr(np, k) != getattr(op, k):
                     raise RoutineError(f"on_plan may not change part.{k} (part {op.part_index})")
-            prog = list(np.progression)
-            if not 1 <= len(prog) <= 8 or any(c not in chords for c in prog):
-                raise RoutineError(f"part {op.part_index}: progression {prog} must be 1-8 chords from the chord library")
-            energy = float(np.energy)
-            if not 0.0 <= energy <= 1.0:
-                raise RoutineError(f"part {op.part_index}: energy {energy} outside 0-1")
-            bars = int(np.bars)
-            if bars % 4 or not 4 <= bars <= 32:
-                raise RoutineError(f"part {op.part_index}: bars {bars} must be a multiple of 4 in 4-32")
-            staged.append((op, pos, prog, energy, bars, str(np.label)[:40]))
+            # Each editable field is checked only when the routine changed it: the rules bind the routine's
+            # edits, and what the composer made (chords outside the library, a 2-bar intro) stands as it is.
+            changed = {k for k in ("progression", "energy", "bars", "label") if getattr(np, k) != getattr(op, k)}
+            if "progression" in changed and list(np.progression) == list(op.progression):
+                changed.discard("progression")                        # the same chords in a tuple or a list
+            held = sorted(changed & set(fixed))
+            if held:
+                raise RoutineError(f"on_plan may not change part.{held[0]} of this plan (part {op.part_index}): "
+                                   f"the host holds it fixed")
+            prog = op.progression
+            if "progression" in changed:
+                prog = list(np.progression)
+                if not 1 <= len(prog) <= 8 or any(c not in chords for c in prog):
+                    raise RoutineError(f"part {op.part_index}: progression {prog} must be 1-8 chords from the "
+                                       f"chord library")
+            energy = op.energy
+            if "energy" in changed:
+                energy = float(np.energy)
+                if not 0.0 <= energy <= 1.0:
+                    raise RoutineError(f"part {op.part_index}: energy {energy} outside 0-1")
+            bars = op.bars
+            if "bars" in changed:
+                bars = int(np.bars)
+                if bars % 4 or not 4 <= bars <= 32:
+                    raise RoutineError(f"part {op.part_index}: bars {bars} must be a multiple of 4 in 4-32")
+            label = str(np.label)[:40] if "label" in changed else op.label
+            staged.append((op, pos, prog, energy, bars, label))
         # Everything validated: apply to the ORIGINAL plan objects, so whatever the factory
         # aliases into the plan (e.g. the live good-enough benchmarks) stays aliased.
         for op, pos, prog, energy, bars, label in staged:
@@ -592,7 +648,7 @@ class RoutineSet:
         place). Every note must be a valid NoteEvent inside the part."""
         if not self._active("on_part_candidate"):
             return notes
-        NoteEvent, TICKS_PER_BAR = self._need_factory().note_type, self._need_factory().ticks_per_bar
+        NoteEvent, end = self._need_factory().note_type, self._part_end(part)
         for r in self._active("on_part_candidate"):
             work = [copy.copy(n) for n in notes]
             ok, res = self._call(r, "on_part_candidate", (copy.deepcopy(part), work), part, take)
@@ -603,7 +659,6 @@ class RoutineSet:
                 cap = int(len(notes) * r.limit("max_notes_factor")) + 512
                 if not isinstance(new, list) or len(new) > cap:
                     raise RoutineError(f"on_part_candidate must return a list of at most {cap} NoteEvents")
-                end = part.bars * TICKS_PER_BAR
                 for n in new:
                     if not isinstance(n, NoteEvent):
                         raise RoutineError("on_part_candidate returned something that is not a NoteEvent")
@@ -654,9 +709,9 @@ class RoutineSet:
         origin "routine:<name>". Returns what was added, for the overdub report."""
         if not self._active("on_overdub"):
             return []
-        NoteEvent, TICKS_PER_BAR = self._need_factory().note_type, self._need_factory().ticks_per_bar
+        NoteEvent = self._need_factory().note_type
         added: List[Dict[str, Any]] = []
-        bars_by_idx = {p.part_index: p.bars for p in plan.parts}
+        end_by_idx = {p.part_index: self._part_end(p) for p in plan.parts}
         for r in self._active("on_overdub"):
             view = MappingProxyType({"locked_parts": MappingProxyType(
                 {k: tuple(copy.copy(n) for n in v) for k, v in bus.locked_parts.items()})})
@@ -674,7 +729,7 @@ class RoutineSet:
                     evs = list(evs)
                     if len(evs) > r.limit("max_overdub_notes_per_part"):
                         raise RoutineError(f"too many overdub notes for part {k}")
-                    end = bars_by_idx.get(k, 0) * TICKS_PER_BAR
+                    end = end_by_idx.get(k, 0)
                     for n in evs:
                         if not isinstance(n, NoteEvent) or not (1 <= n.channel_1based <= 16 and 0 <= n.pitch <= 127
                                                                  and 1 <= n.velocity <= 127 and 0 <= n.start_tick < end

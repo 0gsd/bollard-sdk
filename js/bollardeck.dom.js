@@ -21,7 +21,7 @@
  *       prefers-reduced-motion setting. opts.now: a clock in ms, by default performance.now.
  *       opts.properties and opts.undriven are passed to apply().
  *
- *   bollardeck.gestures.listen(elements, onGesture, opts) -> {engine, edge(kind, button), setCombos(combos), stop()}
+ *   bollardeck.gestures.listen(elements, onGesture, opts) -> {engine, edge(kind, button), setCombos(combos, tapHolds), stop()}
  *       Feed a gesture engine from three elements and call onGesture(gesture) for each gesture.
  *       `elements` is {1: el, 2: el, 3: el} or [el1, el2, el3]. A pointer going down or up on an
  *       element is that button's edge, and so is Space or Enter on a focused one; a pointer that
@@ -30,7 +30,7 @@
  *       (default the document; null for no keys). The result's edge(kind, button) feeds an edge
  *       from an event of your own. One timer is
  *       kept, set to the engine's next deadline. Other opts: engine (one you made) or holdMs,
- *       tapFollowMs, combos for a new one; now (a clock in ms, default performance.now);
+ *       tapFollowMs, combos, tapHolds for a new one; now (a clock in ms, default performance.now);
  *       raw (a function asked as each press begins: raw(button) true sends that press's two
  *       edges to onEdge(button, "down" | "up", tMs) and not through the engine, for a prompt
  *       that takes press and release times itself);
@@ -39,8 +39,8 @@
  *       before any gesture that edge completes. It is for drawing a pressed button; an edge the
  *       engine ignores, such as a second down, is not reported. The engine is fed even when
  *       onChange throws, and stop() ends a press in flight with kind "cancel").
- *       The result's setCombos(combos) changes which chain lengths are gestures while it
- *       listens (null: the keymap's). A press in flight and pending taps are kept; taps that
+ *       The result's setCombos(combos, tapHolds) changes which chain lengths are gestures while it
+ *       listens (null: the keymap's), and the tap holds when tapHolds is given (left out: as they were). A press in flight and pending taps are kept; taps that
  *       can no longer become a combo are reported at once.
  *
  *   bollardeck.help.listen(root, engine, opts) -> {rescan(), stop()}
@@ -215,7 +215,7 @@
 
   function listenGestures(bollardeck, elements, onGesture, opts) {
     opts = opts || {};
-    var engine = opts.engine || bollardeck.gestures.engine({ holdMs: opts.holdMs, tapFollowMs: opts.tapFollowMs, combos: opts.combos });
+    var engine = opts.engine || bollardeck.gestures.engine({ holdMs: opts.holdMs, tapFollowMs: opts.tapFollowMs, combos: opts.combos, tapHolds: opts.tapHolds });
     var clock = opts.now || nowMs;
     var keys = opts.keys || { "1": 1, "2": 2, "3": 3 };
     var keyTarget = opts.keyTarget === undefined ? root.document : opts.keyTarget;
@@ -300,8 +300,8 @@
     return {
       engine: engine,
       edge: edge,                   // edge("down" | "up" | "cancel", button): feed it from an event of your own
-      setCombos: function (combos) {
-        engine.setCombos(combos);
+      setCombos: function (combos, tapHolds) {
+        engine.setCombos(combos, tapHolds);
         if (!stopped) { report(engine.tick(time())); arm(); }
         return this;
       },

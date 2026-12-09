@@ -76,6 +76,8 @@ def matrix_result(lm, call, args):
                                           g("tier", "")).hex()
     if call == "tone":
         return "frame", lm.tone_frame(frame(g("frame")), g("tone")).hex()
+    if call == "switcher":
+        return "frame", lm.switcher_frame(g("apps"), g("index", 0), g("t_ms"), bool(g("calm", False))).hex()
     if call == "dj_beat":
         return "value", lm.dj_beat(g("seg"), g("pos_s"))
     if call == "dj_crossfader":
@@ -93,7 +95,9 @@ def matrix_result(lm, call, args):
     raise SystemExit("pin_vectors: no matrix call named %r" % call)
 
 
-OVERLAY_KEYWORDS = {"scroll_text": ("loop", "priority", "ttl_s"), "premiere": ("opened", "tier", "ttl_s")}
+OVERLAY_KEYWORDS = {"scroll_text": ("loop", "priority", "ttl_s"), "premiere": ("opened", "tier", "ttl_s"),
+                    "switcher": ("index", "ttl_s")}
+OVERLAY_FIRST = {"scroll_text": "text", "premiere": "number", "switcher": "apps"}
 
 
 def overlay_shows(lm, steps, calm):
@@ -107,8 +111,8 @@ def overlay_shows(lm, steps, calm):
         if call == "show":
             ov, fr = stack.active(now[0]), stack.frame(now[0], calm)
             shows.append([ov["priority"] if ov else None, fr.hex() if fr else None])
-        elif call in ("scroll_text", "premiere"):
-            first = a.get("text" if call == "scroll_text" else "number")
+        elif call in OVERLAY_FIRST:
+            first = a.get(OVERLAY_FIRST[call])
             getattr(stack, call)(first, **{k: a[k] for k in OVERLAY_KEYWORDS[call] if k in a})
         elif call == "clear":
             stack.clear(a.get("priority"))

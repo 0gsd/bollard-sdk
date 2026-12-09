@@ -106,6 +106,8 @@ seconds on a monotonic clock, the caller's; the stack has no clock, thread or so
     ov.active(now=None)   the overlay showing (a dict), or None;  ov.frame(now=None, calm=False)
     ov.handle(msg)        one request as a mapping: {"op": "scroll_text" | "premiere" | "clear", ...}
 
+    ov.switcher(apps, index=0, ttl_s=8)                               the app switcher (App Boll), over all
+
 A priority PRIORITIES does not name ranks 10, under "notice"; between two of the same rank the
 later one shows, and between two put up at the same instant the first. `conformance/matrix/
 overlays.json` pins what shows when. One stack shared by several threads needs the caller's lock.
@@ -125,8 +127,8 @@ __all__ = [
     "MatrixFrame", "to_ascii", "to_hex", "from_hex",
     "str_seed", "song_seed", "film_reel", "dj_beat", "dj_crossfader", "dj_camelot", "text_pass_ms",
     "film_frame", "playback_frame", "idle_frame", "corpus_frame", "glyph_frame", "dj_frame", "text_frame",
-    "premiere_frame", "tone_frame", "Overlays",
-    "film", "playback", "idle", "corpus", "glyph", "dj", "text", "premiere", "tone",
+    "premiere_frame", "tone_frame", "switcher_frame", "Overlays", "SWITCHER_RGB", "SWITCHER_TTL_S",
+    "film", "playback", "idle", "corpus", "glyph", "dj", "text", "premiere", "tone", "switcher",
 ]
 
 W, H = 13, 8
@@ -1748,7 +1750,7 @@ def dj_frame(seg: Dict[str, Any], pos_s: float, t_ms: float = 0, calm: bool = Fa
 # matrix is doing; which text wins when two are up is PRIORITIES, highest first. The Overlays
 # stack below keeps the list of what is up, and for how long, on the caller's clock.
 
-PRIORITIES: Dict[str, int] = {"pairing": 300, "jam": 200, "premiere": 150, "notice": 100}
+PRIORITIES: Dict[str, int] = {"switcher": 400, "pairing": 300, "jam": 200, "premiere": 150, "notice": 100}
 TEXT_PPS = 10                      # scroll speed, pixels per second (about 1.7 characters/s)
 TEXT_GAP = 7                       # pixels between loops of a ticker, with a dot in the middle
 TEXT_HOLD_MS = 2500                # how long a one-shot word that fits (e.g. "BYE") stays up
@@ -1770,7 +1772,8 @@ FONT57_SRC = (
 FONT57: Dict[str, Tuple[int, ...]] = {FONT57_SRC[i]: tuple(int(FONT57_SRC[i + 1 + 2 * k:i + 3 + 2 * k], 16)
                                                          for k in range(7))
                                       for i in range(0, len(FONT57_SRC), 15)}
-OVERLAY_RGB: Dict[str, Tuple[int, int, int]] = {"pairing": (0, 229, 255), "jam": (255, 42, 133),
+SWITCHER_RGB = (170, 120, 255)
+OVERLAY_RGB: Dict[str, Tuple[int, int, int]] = {"switcher": SWITCHER_RGB, "pairing": (0, 229, 255), "jam": (255, 42, 133),
                                                 "premiere": (255, 210, 63), "notice": (255, 210, 63)}
 
 
@@ -1833,6 +1836,65 @@ def text_frame(text: Any, t_ms: float, loop: bool = True, priority: str = "pairi
     return MatrixFrame(buf, (_scale(col, pulse), _scale(col, 60), (0, 0, 0)))
 
 
+# ── the app switcher (App Boll): the focused app's mark and a dot per app ───────────────────
+# Rows 0-6: the mark, two characters of the 5x7 font centred, or seven rows of an 11-pixel bitmap
+# (bit 1024 is the left column) from column 1. Row 7: one dot per app two pixels apart, centred,
+# the focused one breathing (lit and still when calm), the others dim; past SWITCHER_DOTS apps a
+# dim rail with the focus at floor(index * W / count). LED1 pulses in the switcher's colour, LED3
+# is the focused app's colour. An app is a mark (a string) or {"mark": ..., "rgb": [r, g, b]};
+# the index wraps. No apps: a dark frame.
+SWITCHER_DOTS = 6
+SWITCHER_TTL_S = 8                 # bollardeck.constants.SWITCHER_QUIET_MS / 1000: the quiet back-out
+
+
+def _app_rgb(v: Any) -> Tuple[int, int, int]:
+    vals = _list(v)
+    if len(vals) != 3:
+        return SWITCHER_RGB
+    return (int(_clamp(_int(vals[0]), 0, 255)), int(_clamp(_int(vals[1]), 0, 255)), int(_clamp(_int(vals[2]), 0, 255)))
+
+
+def _app_mark(buf: List[int], mark: Any, v: float) -> None:
+    if isinstance(mark, list):
+        for y, row in enumerate(mark[:7]):
+            bits = int(_clamp(_int(row), 0, 2047))
+            for c in range(11):
+                if bits & (1024 >> c):
+                    _px(buf, 1 + c, y, v)
+        return
+    if not isinstance(mark, str):      # letters come only from text: any other value draws none, as in JS
+        return
+    s = "".join(ch for ch in _asc(mark) if ch in FONT57)[:2]
+    if s:
+        _text57(buf, s, math.floor((W - (len(s) * 6 - 1)) / 2), 0, v)
+
+
+def switcher_frame(apps: Any, index: Any, t_ms: float, calm: bool = False) -> MatrixFrame:
+    """The app switcher at t_ms since its focus last moved: `apps` in the switcher's order, the
+    focus on apps[index] (wrapping)."""
+    items = _list(apps)
+    n = len(items)
+    buf = [0] * N
+    if not n:
+        return MatrixFrame(buf, ((0, 0, 0),) * 3)
+    t = max(0, math.floor(_num(t_ms, 0)))
+    i = int(_mod(_int(index), n))
+    app = items[i]
+    entry = app if isinstance(app, dict) else {"mark": app}
+    _app_mark(buf, entry.get("mark"), 255)
+    focus = 255 if calm else 120 + math.floor(135 * _breath(t, 1600))
+    if n <= SWITCHER_DOTS:
+        x0 = math.floor((W - (2 * n - 1)) / 2)
+        for k in range(n):
+            _px(buf, x0 + 2 * k, 7, focus if k == i else 60)
+    else:
+        for x in range(W):
+            _px(buf, x, 7, 40)
+        buf[7 * W + math.floor(i * W / n)] = focus
+    led1 = _scale(SWITCHER_RGB, 200 if calm else 90 + math.floor(165 * _breath(t, 1600)))
+    return MatrixFrame(buf, (led1, _app_rgb(entry.get("rgb")), (0, 0, 0)))
+
+
 # ── overlays: what shows over the matrix, and until when ──────────────────────────────────
 # A stack of named overlays, one per priority: putting one up at a priority that is up replaces it
 # (in its place, so ties keep their order). active() drops the ones whose time is over and returns
@@ -1853,7 +1915,7 @@ class Overlays:
         self._live: Dict[str, Dict[str, Any]] = {}
 
     def _put(self, text: Any, loop: Any, priority: str, ttl_s: Any,
-             premiere: Optional[Dict[str, Any]] = None) -> bool:
+             premiere: Optional[Dict[str, Any]] = None, switcher: Optional[Dict[str, Any]] = None) -> bool:
         now = self._clock()
         words = str(text if text is not None else "")
         ttl = _num(ttl_s, 0)
@@ -1866,6 +1928,8 @@ class Overlays:
               "until": until}
         if premiere is not None:
             ov["premiere"] = dict(premiere)
+        if switcher is not None:
+            ov["switcher"] = dict(switcher)
         self._live[priority] = ov
         return True
 
@@ -1883,6 +1947,17 @@ class Overlays:
         shot), at priority "premiere"."""
         box = self._box(number, opened, tier)
         return self._put("S" + str(box["number"]), not box["opened"], "premiere", ttl_s, premiere=box)
+
+    def switcher(self, apps: Any, *, index: Any = 0, ttl_s: Any = SWITCHER_TTL_S) -> bool:
+        """The app switcher over everything (priority "switcher"), focus on apps[index], until
+        clear("switcher") or ttl_s seconds (None or 0: no limit). Put it up again on every move:
+        that restarts its time, so the time limit is the quiet back-out."""
+        return self._put("", True, "switcher", ttl_s, switcher=self._apps(apps, index))
+
+    @staticmethod
+    def _apps(apps: Any, index: Any) -> Dict[str, Any]:
+        items = list(_list(apps))
+        return {"apps": items, "index": int(_mod(_int(index), len(items))) if items else 0}
 
     def clear(self, priority: Any = None) -> bool:
         """End the overlay at `priority`; None, "all" or "*" ends every one."""
@@ -1910,12 +1985,16 @@ class Overlays:
         box = ov.get("premiere")
         if box:
             return premiere_frame(box["number"], (now - ov["t0"]) * 1000, box["opened"], calm, box["tier"])
+        sw = ov.get("switcher")
+        if sw:
+            return switcher_frame(sw["apps"], sw["index"], (now - ov["t0"]) * 1000, calm)
         return text_frame(ov["text"], (now - ov["t0"]) * 1000, ov["loop"], ov["priority"], ov["ttl_ms"], calm)
 
     def handle(self, msg: Any) -> bool:
         """One request as a mapping, as a device's control socket carries it:
         {"op": "scroll_text", "text", "loop" (true), "priority" ("pairing"), "ttl_s" (120)},
-        {"op": "premiere", "number" (2), "opened" (false), "tier", "ttl_s"} or {"op": "clear", "priority"}.
+        {"op": "premiere", "number" (2), "opened" (false), "tier", "ttl_s"},
+        {"op": "switcher", "apps" ([]), "index" (0), "ttl_s" (8)} or {"op": "clear", "priority"}.
         True when it was one of those."""
         if not isinstance(msg, dict):
             return False
@@ -1926,6 +2005,9 @@ class Overlays:
         if op == "premiere":
             box = self._box(msg.get("number", 2), msg.get("opened", False), msg.get("tier"))
             return self._put("S" + str(box["number"]), not box["opened"], "premiere", msg.get("ttl_s"), premiere=box)
+        if op == "switcher":
+            return self._put("", True, "switcher", msg.get("ttl_s", SWITCHER_TTL_S),
+                             switcher=self._apps(msg.get("apps"), msg.get("index", 0)))
         if op == "clear":
             return self.clear(msg.get("priority"))
         return False
@@ -1953,3 +2035,4 @@ dj = dj_frame
 text = text_frame
 premiere = premiere_frame
 tone = tone_frame
+switcher = switcher_frame

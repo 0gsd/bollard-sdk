@@ -50,26 +50,37 @@ BUTTON_NUMBERS = (1, 2, 3)
 BUTTONS = ({"button": 1, "label": "inner", "wire": "inner", "id": "BTN_1_PLAY_PAUSE", "job": "play/pause"}, {"button": 2, "label": "middle", "wire": "middle", "id": "BTN_2_ONLINE_UPLOAD", "job": "online/upload"}, {"button": 3, "label": "outer", "wire": "outer", "id": "BTN_3_POWER", "job": "power"})
 
 # Every gesture name: tap<button> for one tap, tap<button>x<count> for a chain of 2 or 3 taps,
-# hold<button> for a hold.
-GESTURES = ("tap1", "tap2", "tap3", "tap1x2", "tap2x2", "tap3x2", "tap1x3", "tap2x3", "tap3x3", "hold1", "hold2", "hold3")
+# hold<button> for a hold, and tap<button>x2hold for two taps and then a third press held (a tap
+# hold, which an engine reports only on the buttons it is asked to: its tap_holds).
+GESTURES = ("tap1", "tap2", "tap3", "tap1x2", "tap2x2", "tap3x2", "tap1x3", "tap2x3", "tap3x3", "hold1", "hold2", "hold3", "tap1x2hold", "tap2x2hold", "tap3x2hold")
 
 # The kinds of prompt the keymap gives meanings for.
 PROMPT_KINDS = ("abc", "spectrum", "game")
 
-# The engagement keymap, version 2: what each gesture means. "prompt" applies while a prompt is
+# The engagement keymap, version 3: what each gesture means. "prompt" applies while a prompt is
 # showing and gives one meaning per kind of prompt: {"choice": x} answers the prompt with x, {"do":
 # name} is a verb ("raw": this kind wants press and release times, not gestures), null takes the
 # gesture and does nothing. "idle" (no prompt showing) and "always" (both, and first) map a gesture
 # to a verb. "pocket" (optional) maps a gesture to a player verb when no prompt is showing and the
 # device is in the pocket context (a cart with no dock), and is looked at before "idle". "opup"
-# (optional) maps a gesture to a card verb while an opup card is up (OPUPS.md §15). It fits
-# schema/keymap.schema.json.
-KEYMAP = {"v": 2, "prompt": {"tap1": {"abc": {"choice": "A"}, "spectrum": {"choice": -1}, "game": {"do": "raw"}}, "tap2": {"abc": {"choice": "B"}, "spectrum": {"choice": 0}, "game": {"do": "raw"}}, "tap3": {"abc": {"choice": "C"}, "spectrum": {"choice": 1}, "game": {"do": "raw"}}, "tap1x3": {"abc": {"choice": "A"}, "spectrum": {"choice": -2}, "game": {"do": "raw"}}, "tap3x3": {"abc": {"choice": "C"}, "spectrum": {"choice": 2}, "game": {"do": "raw"}}, "hold1": {"abc": {"do": "replay"}, "spectrum": {"do": "replay"}, "game": None}, "hold2": {"abc": {"do": "pass"}, "spectrum": {"do": "pass"}, "game": {"do": "forfeit"}}}, "idle": {"tap1": "skip_to_frontier", "tap1x3": "leave_us_alone"}, "always": {"hold3": "power"}, "pocket": {"tap1": "play_pause", "hold1": "stop", "tap1x2": "volume_down", "tap2": "whats_on", "tap2x2": "prev", "tap2x3": "pair", "hold2": "share", "tap3": "next", "tap3x2": "volume_up"}, "opup": {"tap1": "prev", "tap3": "next", "tap2": "select", "hold2": "dismiss", "hold1": "exits"}}
+# (optional) maps a gesture to a card verb while an opup card is up (OPUPS.md §15). "switcher"
+# (optional) maps a gesture to a switcher verb while the app switcher is open (App Boll; tap2x2hold
+# opens it, from "always"). Version 3 adds the tap holds and the switcher context to version 2,
+# which a reader still accepts. It fits schema/keymap.schema.json.
+KEYMAP = {"v": 3, "prompt": {"tap1": {"abc": {"choice": "A"}, "spectrum": {"choice": -1}, "game": {"do": "raw"}}, "tap2": {"abc": {"choice": "B"}, "spectrum": {"choice": 0}, "game": {"do": "raw"}}, "tap3": {"abc": {"choice": "C"}, "spectrum": {"choice": 1}, "game": {"do": "raw"}}, "tap1x3": {"abc": {"choice": "A"}, "spectrum": {"choice": -2}, "game": {"do": "raw"}}, "tap3x3": {"abc": {"choice": "C"}, "spectrum": {"choice": 2}, "game": {"do": "raw"}}, "hold1": {"abc": {"do": "replay"}, "spectrum": {"do": "replay"}, "game": None}, "hold2": {"abc": {"do": "pass"}, "spectrum": {"do": "pass"}, "game": {"do": "forfeit"}}}, "idle": {"tap1": "skip_to_frontier", "tap1x3": "leave_us_alone"}, "always": {"hold3": "power", "tap2x2hold": "switcher"}, "pocket": {"tap1": "play_pause", "hold1": "stop", "tap1x2": "volume_down", "tap2": "whats_on", "tap2x2": "prev", "tap2x3": "pair", "hold2": "share", "tap3": "next", "tap3x2": "volume_up"}, "opup": {"tap1": "prev", "tap3": "next", "tap2": "select", "hold2": "dismiss", "hold1": "exits"}, "switcher": {"tap1": "prev", "tap3": "next", "tap2": "select", "hold2": "back"}}
 
 # The device contexts a keymap may give meanings for besides idle; a resolver is told the context,
 # and with none given only prompt, idle and always apply. pocket: a cart with no dock. opup: an opup
-# card is up (OPUPS.md §15).
-KEYMAP_CONTEXTS = ("pocket", "opup")
+# card is up (OPUPS.md §15). switcher: the app switcher is open (App Boll).
+KEYMAP_CONTEXTS = ("pocket", "opup", "switcher")
+
+# What the buttons do while the app switcher is open (KEYMAP's switcher context): move the focus one
+# app back or on (wrapping at the ends), bring the focused app to the front, close the switcher and
+# change nothing. hold3 stays power.
+SWITCHER_VERBS = ("prev", "next", "select", "back")
+
+# The app switcher closes by itself, changing nothing, after this long with no press.
+SWITCHER_QUIET_MS = 8000
 
 # Where a cart's sound can go: the dock's audio, the headphone jack, a Bluetooth headset or speaker,
 # USB-C headphones on the side port, or nowhere. One route plays at a time.
@@ -266,4 +277,4 @@ HELP_DIRECTOR_VERBS = ("chapter", "say", "spot", "cue", "unspot", "hide", "modul
 # instead).
 HELP_HOLD_MS = {"chapter": 0, "say": 0, "spot": 300, "cue": 300, "unspot": 0, "hide": 300, "module": 400, "open": 300, "close": 300, "wait": 0, "cut": 0, "act": 600, "mark": 0}
 
-__all__ = ["HOLD_MS", "TAP_FOLLOW_MS", "PRESS_MATCH_MS", "PRESS_LOST_MS", "TAP_CHAIN_MAX", "CUE_STATES", "CUE_ROLES", "PULSE_PERIOD_MS", "CHASE_PERIOD_MS", "PULSE_FLOOR", "CHASE_TAIL", "CHASE_STEPS", "BUTTON_NUMBERS", "BUTTONS", "GESTURES", "PROMPT_KINDS", "KEYMAP", "KEYMAP_CONTEXTS", "AUDIO_ROUTES", "POWER_SOURCES", "CART_ROLES", "DOCK_PORT", "DOCK_FROM_DOCK", "DOCK_FROM_CART", "DOCK_SLOT_OTHERS", "DOCK_LINK_VIAS", "DOCK_SWAP_BY", "DOCK_SWAP_SOON_MS", "DOCK_FORCE_HOLD_MS", "DOCK_SWAP_WAIT_MS", "DOCK_KNOB_DELTA_MAX", "DOCK_ART", "OPUP_VERBS", "OPUP_TYPES", "OPUP_KINDS", "OPUP_STATES", "OPUP_REASONS", "OPUP_EXITS", "OPUP_EVENTS", "SENDER_KINDS", "ASSURANCE", "OPUP_LIMITS", "OPUP_TTL", "OPUP_LAYOUTS", "OPUP_URL_TLDS", "POCKET_VERBS", "HELP_DETECTORS", "HELP_PILLS_AT_ONCE", "HELP_OFFERS_PER_VIEW", "HELP_BACKOFF_IGNORES", "HELP_BACKOFF_MS", "HELP_BACKOFF_MAX_MS", "HELP_EVENTS_MAX", "HELP_TOPIC_COOLDOWN_MS", "HELP_SNOOZE_MS", "HELP_IGNORES_TO_SNOOZE", "HELP_OFFER_MS", "HELP_LANDING_QUIET_MS", "HELP_READ_MS", "HELP_RECUR_DAYS", "HELP_SAY_MS_PER_WORD", "HELP_SAY_MIN_MS", "HELP_SAY_MAX_CHARS", "HELP_CAPTION_LINE", "HELP_SCRIPT_MAX_MS", "HELP_DIRECTOR_VERBS", "HELP_HOLD_MS"]
+__all__ = ["HOLD_MS", "TAP_FOLLOW_MS", "PRESS_MATCH_MS", "PRESS_LOST_MS", "TAP_CHAIN_MAX", "CUE_STATES", "CUE_ROLES", "PULSE_PERIOD_MS", "CHASE_PERIOD_MS", "PULSE_FLOOR", "CHASE_TAIL", "CHASE_STEPS", "BUTTON_NUMBERS", "BUTTONS", "GESTURES", "PROMPT_KINDS", "KEYMAP", "KEYMAP_CONTEXTS", "SWITCHER_VERBS", "SWITCHER_QUIET_MS", "AUDIO_ROUTES", "POWER_SOURCES", "CART_ROLES", "DOCK_PORT", "DOCK_FROM_DOCK", "DOCK_FROM_CART", "DOCK_SLOT_OTHERS", "DOCK_LINK_VIAS", "DOCK_SWAP_BY", "DOCK_SWAP_SOON_MS", "DOCK_FORCE_HOLD_MS", "DOCK_SWAP_WAIT_MS", "DOCK_KNOB_DELTA_MAX", "DOCK_ART", "OPUP_VERBS", "OPUP_TYPES", "OPUP_KINDS", "OPUP_STATES", "OPUP_REASONS", "OPUP_EXITS", "OPUP_EVENTS", "SENDER_KINDS", "ASSURANCE", "OPUP_LIMITS", "OPUP_TTL", "OPUP_LAYOUTS", "OPUP_URL_TLDS", "POCKET_VERBS", "HELP_DETECTORS", "HELP_PILLS_AT_ONCE", "HELP_OFFERS_PER_VIEW", "HELP_BACKOFF_IGNORES", "HELP_BACKOFF_MS", "HELP_BACKOFF_MAX_MS", "HELP_EVENTS_MAX", "HELP_TOPIC_COOLDOWN_MS", "HELP_SNOOZE_MS", "HELP_IGNORES_TO_SNOOZE", "HELP_OFFER_MS", "HELP_LANDING_QUIET_MS", "HELP_READ_MS", "HELP_RECUR_DAYS", "HELP_SAY_MS_PER_WORD", "HELP_SAY_MIN_MS", "HELP_SAY_MAX_CHARS", "HELP_CAPTION_LINE", "HELP_SCRIPT_MAX_MS", "HELP_DIRECTOR_VERBS", "HELP_HOLD_MS"]

@@ -122,9 +122,10 @@ the LEDs are LED1, LED3 and LED4. Every frame is a pure function of its argument
 | `corpus(tMs, level, bands, calm)` | A spinning record and a level meter. |
 | `glyph(name, tMs, calm)` | One of `GLYPHS`. |
 | `dj(seg, posS, tMs, calm)` | A mix segment: platters, crossfader, key, judges, riser, drop. |
-| `text(text, tMs, loop, priority, ttlMs, calm)` | 5 × 7 text; `textPassMs(text)` is how long one pass takes. `PRIORITIES` ranks the four priorities (`pairing` 300, `jam` 200, `premiere` 150, `notice` 100): when two texts are up, the higher one shows. |
+| `text(text, tMs, loop, priority, ttlMs, calm)` | 5 × 7 text; `textPassMs(text)` is how long one pass takes. `PRIORITIES` ranks the five priorities (`switcher` 400, `pairing` 300, `jam` 200, `premiere` 150, `notice` 100): when two texts are up, the higher one shows. |
 | `premiere(number, tMs, opened, calm, tier)` | A series box waiting, or bursting open. |
-| `overlays(clock)` | The stack a device shows over every scene, on your clock (`clock()` is seconds on a monotonic clock): `scrollText(text, {loop, priority, ttl_s})`, `premiere(number, {opened, tier, ttl_s})`, `clear(priority)` (`null`, `"all"` or `"*"`: every one), `active(now)` (the overlay showing, a copy, or `null`), `frame(now, calm)` and `handle({op, ...})` (a device's control-socket request). The highest of `PRIORITIES` shows; a priority it does not name ranks `OTHER_RANK` (10). Python's `Overlays`, held to `conformance/matrix/overlays.json`. |
+| `overlays(clock)` | The stack a device shows over every scene, on your clock (`clock()` is seconds on a monotonic clock): `scrollText(text, {loop, priority, ttl_s})`, `premiere(number, {opened, tier, ttl_s})`, `switcher(apps, {index, ttl_s})`, `clear(priority)` (`null`, `"all"` or `"*"`: every one), `active(now)` (the overlay showing, a copy, or `null`), `frame(now, calm)` and `handle({op, ...})` (a device's control-socket request). The highest of `PRIORITIES` shows; a priority it does not name ranks `OTHER_RANK` (10). Python's `Overlays`, held to `conformance/matrix/overlays.json`. |
+| `switcher(apps, index, tMs, calm)` | The App Boll switcher: the focused app's mark (two 5 × 7 letters, or an 11 × 7 bitmap as seven row numbers), a dot for each app on the bottom row (a rail past six) with the focused one breathing, LED1 the switcher's colour and LED3 the app's `rgb`. `apps` is `[{mark, rgb}]`; an empty list is a dark frame. `overlays().switcher(apps, {index, ttl_s})` shows it over everything (`PRIORITIES.switcher` is 400) for `SWITCHER_TTL_S` (8) seconds. |
 | `tone(frame, tone)` | A brightness curve and RGB tint on any frame. |
 | `toHex(frame)`, `fromHex(hex)`, `toBytes(frame)`, `ascii(frame)` | The 113-byte wire form as hex or bytes, and eight lines of text for a console. |
 | `djBeat`, `djCrossfader`, `djCamelot`, `filmReel`, `songSeed`, `strSeed` | The engine's helpers. |
@@ -142,19 +143,19 @@ draws the frame it returns.
 The twin of `python/bollardeck/device/gestures.py`, held to `conformance/gestures/timelines.json`.
 A pure state machine: it never reads a clock, every call carries a time in milliseconds, and time
 must not run backwards (the engine throws; a host that mixes two clocks clamps before it calls).
-The ten rules are at the top of `bollardeck.gestures.js`.
+The eleven rules are at the top of `bollardeck.gestures.js`.
 
 | | |
 | :--- | :--- |
-| `engine({holdMs, tapFollowMs, combos, pressLostMs})` | A new engine. The defaults are `HOLD_MS`, `TAP_FOLLOW_MS`, `PRESS_LOST_MS` and the combos the platform keymap names (`{1: [3], 3: [3]}`). |
-| `engine.setCombos(combos)` | Change the combos of a running engine (`null`: the keymap's). A button that is down stays down and pending taps stay pending; taps that can no longer become a combo are reported by the next call. |
+| `engine({holdMs, tapFollowMs, combos, tapHolds, pressLostMs})` | A new engine. The defaults are `HOLD_MS`, `TAP_FOLLOW_MS`, `PRESS_LOST_MS`, the combos the platform keymap names (`{1: [3], 3: [3]}`) and no tap holds (`{}`). `tapHolds` is `{button: [2]}` for each button whose tap, tap, hold is one gesture, `tap<b>x2hold` (rule 11); a tap hold is never on unless the host asks for it. |
+| `engine.setCombos(combos, tapHolds)` | Change the combos of a running engine (`null`: the keymap's) and, when `tapHolds` is given, its tap holds (`undefined` keeps them; `null` is none). A button that is down stays down and pending taps stay pending; taps that can no longer become a combo are reported by the next call. |
 | `engine.down(b, tMs)`, `.up(b, tMs)`, `.cancel(b, tMs)`, `.tick(tMs)` | Feed it. Each returns the gestures that became certain, oldest first. |
 | `engine.nextDeadlineMs()` | When the next `tick` will have something to say, or `null`. One timer set to this replaces a hold timer and a chain timer. |
 | `engine.press(b, downMs, upMs)`, `.key(event, nowMs)`, `.feed(event)`, `.run(events)` | A whole press; a device key event; a vector's event; a list of them. |
 | `engine.pending()`, `.isDown(b)`, `.waiting(b)`, `.holdMs`, `.tapFollowMs`, `.pressLostMs`, `.combos` | Its state and settings. `waiting` is true while a key source has announced a press whose release has not been read. |
-| `gestureName(kind, button, count)`, `parseGesture(name)`, `combosFromKeymap(keymap)` | Names, and the combos a keymap needs. |
+| `gestureName(kind, button, count)`, `parseGesture(name)`, `combosFromKeymap(keymap, contexts)`, `tapHoldsFromKeymap(keymap, contexts)` | Names (kind `"tap"`, `"hold"` or `"taphold"`), and the combos and tap holds a keymap needs. |
 
-A gesture is `{name, button, kind, count, tMs, holdMs}`: `name` is `tap1`, `tap3x3` or `hold2`,
+A gesture is `{name, button, kind, count, tMs, holdMs}`: `name` is `tap1`, `tap3x3`, `hold2` or `tap2x2hold`,
 `tMs` is when it became certain, and `holdMs` is how long its press lasted (a chain's last tap;
 the engine's `holdMs` for a hold that fires while the button is still down). A button that is not 1, 2 or 3, and a time that runs backwards, throw a
 `RangeError`.
@@ -170,19 +171,19 @@ edge, so a release read late became a hold.)
 
 From `bollardeck.dom.js`: `listen(elements, onGesture, opts)` feeds an engine from pointer events
 on three elements, from Space or Enter on a focused one and from the keys 1, 2, 3, keeps the one
-timer, and returns `{engine, edge(kind, button), setCombos(combos), stop()}`. A cancelled pointer, and an element or
+timer, and returns `{engine, edge(kind, button), setCombos(combos, tapHolds), stop()}`. A cancelled pointer, and an element or
 the window losing focus, cancel the press. `opts`: `engine`, or `holdMs`,
-`tapFollowMs`, `combos`; `keys` (key to button) and `keyTarget` (`null` for no keys); `now`;
+`tapFollowMs`, `combos`, `tapHolds`; `keys` (key to button) and `keyTarget` (`null` for no keys); `now`;
 `raw(button)` and `onEdge(button, "down" | "up", tMs)` for a prompt that takes press and release
 times itself; `onChange(button, isDown, {tMs, raw, kind})` for every press beginning and ending,
 raw or not, called before the gesture that edge completes (for drawing a pressed button).
-`setCombos(combos)` changes the combos while it listens and drops nothing in flight. `stop()`
+`setCombos(combos, tapHolds)` changes the combos (and the tap holds, when given) while it listens and drops nothing in flight. `stop()`
 cancels a press in flight and tells `onChange` (kind `"cancel"`).
 
 ## bollardeck.keymap
 
 The twin of `python/bollardeck/device/keymap.py`, held to `conformance/gestures/resolve.json`.
-Keymap version 2. The platform's keymap is `bollardeck.constants.KEYMAP`.
+Keymap version 3 (it reads version 2 too). The platform's keymap is `bollardeck.constants.KEYMAP`.
 
 | | |
 | :--- | :--- |
@@ -190,13 +191,14 @@ Keymap version 2. The platform's keymap is `bollardeck.constants.KEYMAP`.
 | `isGesture(name)` | Is this a gesture name? Never throws, for a caller that routes other names through the same code. |
 | `wantsRaw(prompt, keymap)` | Does this kind of prompt take press and release times, not gestures? |
 | `problems(keymap)` | Every reason a document is not a keymap, as text; `[]` when it is fine. |
-| `combos(keymap)` | The combos an engine needs for this keymap. |
-| `VERSION`, `RAW` | `2`, `"raw"`. |
+| `combos(keymap, contexts)` | The combos an engine needs for this keymap. |
+| `tapHolds(keymap, contexts)` | The tap holds an engine needs for this keymap (`{2: [2]}` for the platform's, from `always.tap2x2hold`). |
+| `VERSION`, `READS`, `RAW` | `3`, `[2, 3]`, `"raw"`. |
 
 An answer is `{source, kind, value, handled, action, choice}`. `source` is `"always"`, `"prompt"`,
 `"idle"` or `null`; `kind` is `"choice"` (answer the prompt with `value`), `"do"` (`value` is a
 verb's name) or `null`. `handled` is false when the gesture is not the keymap's business. A name
-that is not a gesture and a keymap that is not version 2 throw a `RangeError`.
+that is not a gesture and a keymap that is not version 2 or 3 throw a `RangeError`.
 
 ```js
 bollardeck.gestures.listen(buttons, function (g) {

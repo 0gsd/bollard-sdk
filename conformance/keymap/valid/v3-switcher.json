@@ -1,0 +1,23 @@
+{
+  "v": 3,
+  "prompt": {
+    "tap2": {
+      "quiz": {
+        "choice": "second"
+      }
+    }
+  },
+  "idle": {
+    "tap1x2hold": "wave"
+  },
+  "always": {
+    "hold3": "sleep",
+    "tap2x2hold": "switcher"
+  },
+  "switcher": {
+    "tap1": "prev",
+    "tap3": "next",
+    "tap2": "select",
+    "hold2": "back"
+  }
+}

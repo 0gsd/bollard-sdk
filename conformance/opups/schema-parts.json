@@ -604,6 +604,35 @@
    "why": "a header without its typ"
   },
   {
+   "schema": "decision#/$defs/key",
+   "doc": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "E9DaCJCoPeCsi0TNOYfXxAepjU8-Ta87u6xzICLwg-w",
+    "kid": "opr-20000101",
+    "alg": "Ed25519",
+    "use": "sig",
+    "opups_use": "webhook"
+   },
+   "valid": false,
+   "why": "a webhook key under a receipt kid (a verifier skips it)"
+  },
+  {
+   "schema": "decision#/$defs/key",
+   "doc": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "E9DaCJCoPeCsi0TNOYfXxAepjU8-Ta87u6xzICLwg-w",
+    "kid": "opr-20000101",
+    "alg": "Ed25519",
+    "use": "sig",
+    "opups_use": "receipt",
+    "exp": 1795200000
+   },
+   "valid": false,
+   "why": "a receipt key with a member the schema does not name (a verifier skips it)"
+  },
+  {
    "schema": "decision#/$defs/keyset",
    "doc": {
     "keys": [
@@ -614,12 +643,20 @@
       "kid": "opr-20000101",
       "alg": "Ed25519",
       "use": "sig",
-      "opups_use": "webhook"
+      "opups_use": "receipt"
+     },
+     {
+      "kty": "EC",
+      "crv": "P-256",
+      "kid": "opr-20000103",
+      "x": "AQ",
+      "y": "Ag"
      }
-    ]
+    ],
+    "next_update": "2027-01-01"
    },
-   "valid": false,
-   "why": "a webhook key under a receipt kid"
+   "valid": true,
+   "why": "a key set with a key of another kind and a member beside keys (verifiers skip what they don't know)"
   },
   {
    "schema": "opup#/$defs/send",
@@ -1030,6 +1067,18 @@
    },
    "valid": false,
    "why": "an image on https://cores.fyi:8443"
+  },
+  {
+   "schema": "opup#/$defs/locale",
+   "doc": "abcd",
+   "valid": false,
+   "why": "a four-letter language subtag (popboll.com refuses it at send since 0.5.0, one rule with this schema)"
+  },
+  {
+   "schema": "opup#/$defs/locale",
+   "doc": "zh-Hant-TW",
+   "valid": true,
+   "why": "a language, a script and a region"
   }
  ]
 }

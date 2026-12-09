@@ -25,6 +25,7 @@ function run(call, a) {
     case "text": return M.toHex(M.text(a.text, a.t_ms, !!or(a.loop, true), or(a.priority, "pairing"), a.ttl_ms, !!a.calm));
     case "premiere": return M.toHex(M.premiere(a.number, a.t_ms, !!a.opened, !!a.calm, or(a.tier, "")));
     case "tone": return M.toHex(M.tone(M.fromHex(a.frame), a.tone));
+    case "switcher": return M.toHex(M.switcher(a.apps, or(a.index, 0), a.t_ms, !!a.calm));
     case "dj_beat": return M.djBeat(a.seg, a.pos_s);
     case "dj_crossfader": return M.djCrossfader(a.seg, a.pos_s);
     case "dj_camelot": return M.djCamelot(a.value);
@@ -49,6 +50,7 @@ function shows(steps, calm) {
       out.push([ov ? ov.priority : null, fr ? M.toHex(fr) : null]);
     } else if (st.call === "scroll_text") stack.scrollText(a.text, a);
     else if (st.call === "premiere") stack.premiere(a.number, a);
+    else if (st.call === "switcher") stack.switcher(a.apps, a);
     else if (st.call === "clear") stack.clear(a.priority);
     else if (st.call === "handle") stack.handle(a.msg);
     else throw new Error("no overlays step named " + st.call);
@@ -83,7 +85,7 @@ test("there are vectors for every part of the engine", () => {
     }
   }
   assert.deepEqual([...calls].sort(), ["ascii", "corpus", "dj", "dj_beat", "dj_camelot", "dj_crossfader", "film", "glyph", "idle",
-    "overlays", "playback", "premiere", "str_seed", "text", "text_pass_ms", "tone"]);
+    "overlays", "playback", "premiere", "str_seed", "switcher", "text", "text_pass_ms", "tone"]);
   assert.ok(count >= 1100, "only " + count + " matrix vectors");
 });
 

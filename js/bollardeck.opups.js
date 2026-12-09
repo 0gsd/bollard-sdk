@@ -21,6 +21,9 @@
 
   var MAX_SAFE = Number.MAX_SAFE_INTEGER, MAX_DEPTH = 64;
   var ISSUER = "https://popboll.com", RECEIPT_TYP = "opups-decision+jwt";
+  // the claims of decision/1 as §9.2 defines them (and crit itself): never named in crit
+  var BASE_CLAIMS = ["iss", "aud", "sub", "jti", "iat", "ver", "opup", "sender_kind", "assurance", "content_hash",
+    "subject_hash", "answer", "items", "crit"];
   var KEYS_URL = "https://popboll.com/.well-known/opups-keys.json";
   var SUBJECT_KEY = /^[A-Za-z0-9_.:-]{1,64}$/;
   // OPUPS.md §5's URL-like run, the same rule as Python's (whitespace spelt out: \s differs between the two)
@@ -180,6 +183,7 @@
     if (record.details) out.details = record.details;
     if (record.facts && record.facts.length) out.facts = record.facts;
     if (has(record, "respoptions")) out.respoptions = record.respoptions;
+    if (typeof record.locale === "string" && record.locale) out.locale = record.locale;   // the language of the sender's text
     if (has(record, "subject")) subjects.push([out, "subject_hash", record.subject]);
     if (record.items && record.items.length) {
       out.items = record.items.map(function (it) {
@@ -513,14 +517,30 @@
 
   // popboll.com's key set, cached an hour; an unknown kid fetches again at most once a minute; one fetch in flight
   var fetched = { keys: null, at: -1e18, inflight: null };
-  function validKeyset(j) { return !bollardeck.schema.validate("decision#/$defs/keyset", j).length; }
+  // {kid: key} of the keys this SDK can use (Python's usable_keys): exactly decision.schema.json#/$defs/key; every other
+  // entry is skipped (RFC 7517 §5), and a kid a skipped entry also carries is not used. Throws keyset or no_usable_key.
+  function usableKeys(j) {
+    if (!isObject(j) || !Array.isArray(j.keys)) throw fail("keyset", "a key set is a JSON object with a \"keys\" array");
+    var out = {}, skipped = {};
+    j.keys.forEach(function (k) {
+      if (bollardeck.schema.validate("decision#/$defs/key", k).length) {
+        if (isObject(k) && typeof k.kid === "string") skipped[k.kid] = true;
+        return;
+      }
+      if (has(out, k.kid)) throw fail("keyset", "two usable keys are named " + k.kid);
+      out[k.kid] = k;
+    });
+    Object.keys(skipped).forEach(function (kid) { delete out[kid]; });   // one name, two shapes: never guess
+    if (!Object.keys(out).length) throw fail("no_usable_key", "the key set has no key this SDK can use");
+    return out;
+  }
   function keyFor(keys, kid, use, code) {
     var get;
-    if (keys && Array.isArray(keys.keys)) get = Promise.resolve(keys);
-    else if (typeof keys === "function") get = Promise.resolve(keys(kid));
+    if (keys !== undefined && keys !== null && typeof keys !== "function") get = Promise.resolve().then(function () { return usableKeys(keys); });
+    else if (typeof keys === "function") get = Promise.resolve(keys(kid)).then(usableKeys);
     else {
       var now = Date.now() / 1000;
-      var known = fetched.keys && fetched.keys.keys.some(function (x) { return x.kid === kid; });
+      var known = fetched.keys && has(fetched.keys, kid);
       if (fetched.keys && now - fetched.at < 3600 && (known || now - fetched.at < 60)) get = Promise.resolve(fetched.keys);
       else if (fetched.inflight) get = fetched.inflight;
       else if (now - fetched.at < 60 && !fetched.keys) get = Promise.reject(fail(code, "the key set could not be fetched; trying again within a minute"));
@@ -528,13 +548,13 @@
         fetched.at = now;                                 // a failed fetch waits its minute too
         get = fetched.inflight = fetch(KEYS_URL, { headers: { Accept: "application/json" }, redirect: "error" })
           .then(function (r) { return r.json(); })
-          .then(function (j) { if (!validKeyset(j)) throw fail(code, "the key set does not fit decision.schema.json#/$defs/keyset"); fetched.keys = j; return j; })
+          .then(function (j) { var u = usableKeys(j); fetched.keys = u; return u; })
+          .catch(function (e) { if (fetched.keys) return fetched.keys; throw e; })   // as Python: a bad refetch keeps the keys it had
           .finally(function () { fetched.inflight = null; });
       }
     }
-    return get.then(function (set) {
-      if (bollardeck.schema.validate("decision#/$defs/keyset", set).length) throw fail(code, "the key set does not fit decision.schema.json#/$defs/keyset");
-      var key = set.keys.filter(function (x) { return x.kid === kid; })[0];
+    return get.then(function (usable) {
+      var key = has(usable, kid) ? usable[kid] : null;
       return key && key.opups_use === use ? b64(key.x, "the key's x", code) : null;
     });
   }
@@ -549,6 +569,10 @@
       var maxAge = o.maxAgeS === undefined ? 3600 : o.maxAgeS, item = o.item === undefined ? null : o.item;
       if (item !== null && !Number.isInteger(item)) throw new RangeError("item is a bundle index (a whole number)");
       var subjectHashArg = o.subjectHash === undefined ? null : o.subjectHash;
+      var understood = o.understood === undefined ? [] : o.understood;
+      if (!Array.isArray(understood) || !understood.every(function (n) { return typeof n === "string" && /^[a-z][a-z0-9_]{0,31}$/.test(n) && BASE_CLAIMS.indexOf(n) < 0; })) {
+        throw new RangeError("understood names claims beyond §9.2's (lowercase, 1-32 characters)");
+      }
       var d = decodeReceipt(jws), header = d.header, claims = d.claims, parts = jws.split(".");
       if (bollardeck.schema.validate("decision#/$defs/header", header).length || header.alg !== "Ed25519" || header.typ !== RECEIPT_TYP) {
         throw fail("header", "alg must be \"Ed25519\" and typ \"" + RECEIPT_TYP + "\"");
@@ -560,6 +584,15 @@
       }).then(function (ok) {
         if (!ok) throw fail("signature", "the signature does not verify");
         if (bollardeck.schema.validate("decision", claims).length) throw fail("claims", "the claims do not fit decision.schema.json");
+        if (has(claims, "crit")) {                        // opups' own payload rule (§9.2), not the JWS header parameter
+          var crit = claims.crit, seenNames = {};
+          crit.forEach(function (n) {
+            if (has(seenNames, n) || BASE_CLAIMS.indexOf(n) >= 0 || !has(claims, n)) throw fail("crit", "crit lists each extra claim of this receipt once, and no claim of §9.2");
+            seenNames[n] = true;
+          });
+          var unknown = crit.filter(function (n) { return understood.indexOf(n) < 0; }).sort();
+          if (unknown.length) throw fail("crit", "this receipt needs " + unknown.join(", ") + " understood");
+        }
         if (claims.iss !== ISSUER) throw fail("issuer", "not issued by " + ISSUER);
         if (claims.aud !== o.senderId) throw fail("audience", "this receipt is for another sender");
         if (claims.sub !== o.sub) throw fail("subject", "this receipt is for another person (not the sub pinned at login)");
@@ -636,7 +669,8 @@
   }
 
   var api = {
-    KEYS_URL: KEYS_URL, ISSUER: ISSUER, RECEIPT_TYP: RECEIPT_TYP, MAX_SAFE_INT: MAX_SAFE,
+    KEYS_URL: KEYS_URL, ISSUER: ISSUER, RECEIPT_TYP: RECEIPT_TYP, MAX_SAFE_INT: MAX_SAFE, BASE_CLAIMS: BASE_CLAIMS.slice(),
+    usableKeys: usableKeys,
     rank: rank, finals: finals, loads: loads, canonical: canonical, subjectHash: subjectHash, shown: shown,
     contentHash: contentHash, hasAddress: hasAddress, hostProblems: hostProblems, ttlBounds: ttlBounds,
     problems: problems, answerProblems: answerProblems, layout: layout, focusOrder: focusOrder, resolve: resolve,

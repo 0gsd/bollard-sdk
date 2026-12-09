@@ -1,6 +1,6 @@
 # bollardeck API
 
-Version 0.2-draft · Status: speculative draft · Updated 2026-12-05 · As of Bollawax 0.4.8 and Bollard SDK 0.7.2
+Version 0.2-draft · Status: speculative draft · Updated 2026-12-09 · As of Bollawax 0.5.0 and Bollard SDK 0.8.0
 
 > **Speculative draft.** No Pop Boll hardware has shipped, and most of this API has not run against a real Boll yet. Message names, fields and limits will change without notice, and nothing here is an offer, a commitment or a promise of compatibility. We would love to hear about partnership, OEM and dev-kit ideas: use the contact form on this site.
 
@@ -19,12 +19,12 @@ bollardeck is the software side of Bollard: everything above the physical connec
 | Item | Version |
 | :--- | :--- |
 | This document | 0.2-draft |
-| Bollard SDK | 0.7.2 (the first, 0.1.0, shipped with Bollawax 0.2.4) |
+| Bollard SDK | 0.8.0 (the first, 0.1.0, shipped with Bollawax 0.2.4) |
 | Wire protocol (Part A) | `bollardeck/1` |
 | Message envelope | `"v": 1` |
 | Routine API (Part B) | `api: 1` |
 | Corpus licence block | `popboll.licence/1` |
-| Engagement keymap | `"v": 2` |
+| Engagement keymap | `"v": 3` |
 
 **Status.**
 
@@ -522,7 +522,7 @@ A routine defines one or more of these as plain module-level functions in `routi
 
 | Hook | Called | May | May not |
 | :--- | :--- | :--- | :--- |
-| `on_plan(plan, ctx)` | once per song, right after the planning summit | re-order the parts of a single; change each part's progression, energy, bars and label | add or remove parts; change any other plan or part field; re-order the parts of a suite |
+| `on_plan(plan, ctx)` | once per song, right after the planning summit | re-order the parts of a single; change each part's progression, energy, bars and label | add or remove parts; change any other plan or part field; re-order the parts of a suite; make an edit the host holds fixed on the plan |
 | `on_part_candidate(part, notes, ctx)` | every take of every part, after synthesis and autotune, before the judges | return a transformed note list: add, remove or change notes, which are then judged as they are | exceed 2 × the input notes + 512; produce a note outside the part or outside MIDI ranges |
 | `on_verdict(part, verdicts, ctx)` | every take, after the judges | add up to 4 directive codes to the next take; veto a lock | change a score, a vote or a threshold |
 | `on_overdub(plan, bus, ctx)` | once, after the band's overdub votes | add notes to locked parts (≤ 512 per part) | remove or change locked notes |
@@ -534,13 +534,15 @@ A routine defines one or more of these as plain module-level functions in `routi
 - **Receives** a copy of the song plan. Return the plan, or `None` to keep the edits you made to the copy in place.
 - **May** re-order the parts of a single (not a suite), and change each part's `progression` (1–8 chords from `I`, `ii`, `iii`, `IV`, `V`, `vi` and `bVII`), `energy` (0–1), `bars` (a multiple of 4 from 4 to 32) and `label` (truncated to 40 characters). `part_index` is renumbered in the new order, and the plan's `total_bars` is recomputed.
 - **May not** add or remove parts, change any other plan field (key, tempo, teams, taste, corpora, title and so on) or any other part field (category, assigned teams, study-break channel, movement, leitmotif role).
+- **The rules bind the routine's edits.** A field the routine leaves as it was is kept as it is, even where the composer went outside these limits: a 2-bar intro, a 16-chord progression, or a chord the library does not name. Only a value the routine changes must fit them.
+- **The host may hold edits fixed on a plan.** A plan whose other data is derived from its parts (chord rows timed to the bars, for example) may not allow some of these edits. The factory names them per plan with `Factory.plan_fixed(plan)`, from `order`, `progression`, `bars`, `energy` and `label` (`PLAN_FIXABLE`). Changing one is a violation like any other. With no `plan_fixed`, every edit above is open. On a summit song Pop Boll holds the order, progressions and bars fixed; energy and labels stay open, but the players and dynamics stay as composed (they are drawn from the composed energy before `on_plan` runs).
 - A result that breaks any of these rules is rejected as a whole, and the routine is disabled for the rest of the song.
 
 ### 12.2 on_part_candidate
 
 - **Receives** a copy of the part and a list of copied note events.
 - **Returns** a new list, or `None` after editing the list in place. The routine owns those notes, and the judges hear them as they are.
-- **Limits:** at most 2 × the input count + 512 notes, and every note valid: `channel_1based` 1–16, `pitch` 0–127, `velocity` 1–127, `duration_ticks` greater than 0, and `start_tick` from 0 up to (not including) `bars` × 1,920.
+- **Limits:** at most 2 × the input count + 512 notes, and every note valid: `channel_1based` 1–16, `pitch` 0–127, `velocity` 1–127, `duration_ticks` greater than 0, and `start_tick` from 0 up to (not including) the part's end: `bars` × the part's bar, which is 1,920 ticks in 4/4. A part in another meter counts its own bar (the factory's `Factory.part_bar_ticks`, from SDK 0.8.0): a 6/8 bar is 1,440 ticks, a 12/8 one 2,880.
 
 ### 12.3 on_verdict
 
@@ -593,7 +595,7 @@ Any other well-formed code is recorded with the take and carried into the next t
 | `part_index` | int, 1…N | renumbered |
 | `label` | str, for example "Verse 1" | yes |
 | `category` | `Intro`, `Verse`, `Chorus`, `Bridge`, `Instrumental Break` or `Outro` | no |
-| `bars` | int, a multiple of 4 | yes |
+| `bars` | int; a routine's value is a multiple of 4 | yes |
 | `progression` | list of chord symbols, for example `["I", "V", "vi", "IV"]` | yes |
 | `energy` | float, 0–1 | yes |
 | `assigned_team_ids`, `study_break_channel`, `movement_index`, `leitmotif_role` | band and suite bookkeeping | no |
@@ -606,7 +608,7 @@ The plan also carries read-only fields such as `song_id`, `title`, `bpm`, `key_s
 | :--- | :--- |
 | `channel_1based` | MIDI channel, 1–16 |
 | `pitch` | MIDI note number, 0–127 |
-| `start_tick` | offset from the start of the part; 480 ticks per quarter note, 1,920 per bar |
+| `start_tick` | offset from the start of the part; 480 ticks per quarter note, 1,920 per bar. That bar (`Factory.ticks_per_bar`) is the factory's 4/4 bar: a song in another meter is the planning summit's (when the Boll plans meters, from 0.5.0), and in a part of it a bar is shorter or longer than 1,920 ticks. §12.2's limit counts that part's own bar |
 | `duration_ticks` | length in ticks |
 | `velocity` | 1–127 |
 | `origin_tag` | where the note came from, for example `jam`, `overdub` or `routine:<name>` |
@@ -624,6 +626,7 @@ To make a new note, copy one you received with `dataclasses.replace(note, pitch=
 | :--- | :--- | :--- |
 | `ctx.routine_name`, `ctx.routine_version`, `ctx.api` | who is running, and the API version (1) | no |
 | `ctx.hook`, `ctx.song_id`, `ctx.part`, `ctx.take` | where in the song: `part` is a frozen summary, and `take` is the 1-based take for per-take hooks | no |
+| `ctx.plan_fixed` | in `on_plan`, the edits the host holds fixed on this plan (§12.1), as a frozenset of `order`, `progression`, `bars`, `energy` and `label`; empty in the other hooks. A routine can look before it edits | no |
 | `ctx.corpus` | a frozen view with `ids`, `labels`, `summaries` and `dna` (the merged musical DNA of the active corpora). There is no handle to a corpus | no |
 | `ctx.roster` | `{"musicians": {channel: …}, "judges": {judge_id: …}}`, the evolving roster, frozen | no |
 | `ctx.taste_dna` | the song's taste profile, frozen | no |
@@ -717,7 +720,7 @@ Copy the routine's folder, or a zip of it, into the `routines/` folder of the Bo
 
 ### 15.1 mixolydian_bridge
 
-`on_plan`: every Bridge's progression becomes the Mixolydian jam cell **I – bVII – IV – I** (in C: C, B♭, F, C), and each change is logged. Nothing else in the plan changes.
+`on_plan`: every Bridge's progression becomes the Mixolydian jam cell **I – bVII – IV – I** (in C: C, B♭, F, C), and each change is logged. Nothing else in the plan changes. It works on songs written the old way: on a song whose chords its composer holds (a Pop Boll song from the summit composer, where `ctx.plan_fixed` names `progression`), it changes nothing, logs one line that says it skipped the song, and is not marked failed.
 
 ```yaml
 # A bollardeck routine. Its "bollawax file" is this folder, or a zip of it.
@@ -727,7 +730,9 @@ author: Pop Boll examples
 api: 1
 description: >
   Every Bridge plays the factory's Mixolydian jam cell (I - bVII - IV - I) instead of the
-  progression the planning summit picked. Nothing else about the plan changes.
+  progression the planning summit picked. Nothing else about the plan changes. It works on
+  songs written the old way: a song whose chords its composer holds (the host holds the
+  progression fixed) is skipped, with a line in the log that says so.
 hooks: [on_plan]
 limits:
   max_ms_per_call: 20
@@ -738,12 +743,22 @@ limits:
 
 The cell is the "corpus quirk: Mixolydian Jam Break" progression of the factory's
 Instrumental Break table, I - bVII - IV - I (in C: C, Bb, F, C).
+
+It works on songs written the old way. On a plan whose progressions the host holds fixed
+(ctx.plan_fixed names "progression": a song from a composer whose chord rows are timed to its
+bars), it changes nothing and logs that it skipped the song.
 """
 
 MIXOLYDIAN_JAM_CELL = ["I", "bVII", "IV", "I"]
 
 
 def on_plan(plan, ctx):
+    if "progression" in ctx.plan_fixed:
+        # a song written the new way: its composer's chord rows are timed to the bars, so the host
+        # holds every progression fixed and a rechord would be refused. Skip it and say so.
+        ctx.log("skipped: this song's composer holds its chords, so its Bridges stay as written "
+                "(this routine rechords songs written the old way)")
+        return None
     for part in plan.parts:
         if part.category == "Bridge" and list(part.progression) != MIXOLYDIAN_JAM_CELL:
             ctx.log(f"part {part.part_index} {part.label}: {'-'.join(part.progression)} -> "
@@ -818,7 +833,7 @@ Bollard SDK 0.6.0, shipped with Bollawax 0.4.2, adds that check in the browser t
 | :--- | :--- | :--- |
 | `bollardeck.routines` | the routine API of Part B: loader, guard, limits, a simulator and a command line | shipped |
 | `bollardeck.device` | the hal protocols with a simulated board and optional parts (playing a file, audio routes, Bluetooth, the power source and charging), the rule that recognises an Arduino Uno Q, device identity and maker codes, gestures, cues, the keymap (§18), and audio decoders | shipped |
-| `bollardeck.matrix` | the 13 × 8 light matrix engine, every renderer and the overlay stack (the text or box a device shows over every scene) included, in Python and JavaScript | shipped |
+| `bollardeck.matrix` | the 13 × 8 light matrix engine, every renderer and the overlay stack (the text, box or app switcher a device shows over every scene; the switcher, Bollard SDK 0.8.0, ranks over every other) included, in Python and JavaScript | shipped |
 | `bollardeck.corpus` | the corpus reader, the licence gate, the hub client, attestation checks, self-hosted corpus discovery (§19) | shipped |
 | `bollardeck.schema` | a JSON Schema validator and the schemas of §17.2, in Python and JavaScript | shipped |
 | `bollardeck.constants` | one source of the timings, button names, cue values and keymap, generated into Python and JavaScript | shipped |
@@ -891,7 +906,8 @@ The gesture engine (`bollardeck.device.gestures`, and `bollardeck.gestures` in t
 
 - A complete press is a tap or a hold by its `hold_ms` alone: `HOLD_MS` or longer is a hold. Releasing a hold means nothing more.
 - Taps on one button that follow each other within `TAP_FOLLOW_MS` chain into a multiple tap, up to `TAP_CHAIN_MAX`. Which chains a button waits for comes from the keymap, so a single tap is not delayed where no multiple tap is bound.
-- Names are `tap<button>`, `tap<button>x<count>` and `hold<button>`: `tap1`, `tap3x3`, `hold2`. `GESTURES` lists them.
+- Names are `tap<button>`, `tap<button>x<count>`, `hold<button>` and `tap<button>x2hold`: `tap1`, `tap3x3`, `hold2`, `tap2x2hold`. `GESTURES` lists all fifteen.
+- **Tap holds** (Bollard SDK 0.8.0). `tap<button>x2hold` is two taps and then a third press held: one gesture, reported once that press has lasted `HOLD_MS` (its release then means nothing) or, when a host feeds whole key events (the cart's key lines), when its release is read; its `t_ms` is the third press plus `HOLD_MS` either way. An engine reports it only on the buttons it is given in `tap_holds` (`{2: [2]}`; `tapHolds` in the browser), and the default is none, so a program that does not ask sees tap, tap, hold as it always did: the taps, then `hold<button>`. On a button that already waits for a triple tap a tap hold adds no delay; on any other it makes two taps wait out their window. `tap_holds_from_keymap` reads which buttons a keymap binds one on.
 - A `Gesture` carries `name`, `button`, `kind`, `count`, `t_ms` and `hold_ms`, how long its press lasted. Its `to_dict()` is `{"gesture": "tap1", "t_ms": 91340}`: the name says the button.
 
 The numbers behind the names are `HOLD_MS`, `TAP_FOLLOW_MS`, `PRESS_MATCH_MS`, `PRESS_LOST_MS` and `TAP_CHAIN_MAX`. Read them from the constants; do not copy them.
@@ -909,22 +925,48 @@ A cue says how a button should be lit. In the SDK a cue list is an array of at m
 
 ### 18.4 The keymap
 
-The engagement keymap says what a gesture means while the band is asking the person something, and when it is not. It is `bollardeck.constants.KEYMAP`, version 2, checked by the `keymap` schema.
+The engagement keymap says what a gesture means while the band is asking the person something, and when it is not. It is `bollardeck.constants.KEYMAP`, version 3, checked by the `keymap` schema.
 
 ```json
-{"v": 2,
- "always": {"hold3": "power"},
+{"v": 3,
+ "always": {"hold3": "power", "tap2x2hold": "switcher"},
  "idle":   {"tap1": "skip_to_frontier"},
  "prompt": {"tap1":  {"abc": {"choice": "A"}, "spectrum": {"choice": -1}, "game": {"do": "raw"}},
             "hold1": {"abc": {"do": "replay"}, "spectrum": {"do": "replay"}, "game": null}}}
 ```
 
-- It has three maps keyed by gesture name, and an optional fourth. `always` is checked first; then `prompt` while a prompt is showing, and `idle` while none is. `pocket`, the fourth, is for a cart running with no dock on a battery of its own: when the device names that context, it is looked at before `idle`, and it maps gestures to player verbs (`POCKET_VERBS`: play and pause, stop, volume, what's on, previous and next, share, and `pair` on `tap2x3`).
-- In `always`, `idle` and `pocket`, a gesture's value is a string: the name of an action.
+- It has three maps keyed by gesture name, and optional maps for device contexts (`KEYMAP_CONTEXTS`). `always` is checked first; then `prompt` while a prompt is showing, and `idle` while none is. A context's map is looked at before `idle` when the device names that context. `pocket` is for a cart running with no dock on a battery of its own, and maps gestures to player verbs (`POCKET_VERBS`: play and pause, stop, volume, what's on, previous and next, share, and `pair` on `tap2x3`). `opup` is for an opup card that is up. `switcher` (version 3) is for the app switcher, which `tap2x2hold` opens from `always`: `tap1` previous, `tap3` next, `tap2` select, `hold2` back (`SWITCHER_VERBS`); it closes by itself after `SWITCHER_QUIET_MS` with no press. `hold3` stays power in every context.
+- In `always`, `idle` and the context maps, a gesture's value is a string: the name of an action.
 - In `prompt`, a gesture's value is an object with one member for each kind of prompt (`PROMPT_KINDS`: `abc`, `spectrum`, `game`). Each member is `{"choice": …}` (answer the prompt with that value), `{"do": …}` (a named action) or null (the gesture is taken and does nothing).
 - `bollardeck.device.keymap.resolve(gesture, prompt, context=None)` applies it and `problems(keymap)` checks one; the browser twin does the same. With no context named, the pocket map is never used. The example above is a valid keymap, cut down from the shipped one.
 
-A keymap whose `"v"` is not 2 is refused.
+A keymap whose `"v"` is not 2 or 3 is refused. Version 3 adds the tap holds and the switcher context; a version 2 keymap is read the same way as before.
+
+### 18.5 Apps
+
+From Bollawax 0.5.0 a Boll can hold more than one app. Pop Boll is always first; Pompa, the player, is the second app planned. One app is **in front**: it has the screens and the buttons. The others are **behind**. Tap, tap, hold of button 2 (`tap2x2hold`) opens the **switcher**, on a docked cart and on the web ball. A cart in the pocket role (no dock, on its own battery) has no switcher in 0.5.0.
+
+- **The gesture.** The switcher opens when the engine reports `tap2x2hold` (§18.2): while the press is still down on a page, which runs the engine's own timer, and at the release on a cart, which feeds key lines. A host that wants it must ask for it with `tap_holds`; popbollard asks on button 2 wherever button 2 already chains. Where button 2 answers at once (an open prompt, a confirm, a jam's compare) the gesture is not asked for, so the switcher cannot open over those. The web ball chains button 2 even with a question up, so it hands every gesture to the question first: there, tap, tap, hold answers the question as a single `tap2`, and the switcher does not open.
+- **In the switcher** the buttons resolve in the keymap's `switcher` context (§18.4): `tap1` previous, `tap3` next, `tap2` select, `hold2` back. Moves wrap at the ends. With no combos and no tap holds there, each press acts at its release. A gesture the context does not name is taken and does nothing, so nothing leaks to the app behind. The switcher backs out `SWITCHER_QUIET_MS` (8 s) after it opened or last moved (a taken press does not restart the clock), never while a button is down. `hold3` is power from anywhere, and a Boll that is off has no switcher.
+- **Select** on the app in front closes the switcher and changes nothing. Select on another app closes it, brings that app to the front (its screens and its keymap context) and tells the old app it went behind. It does not move the speaker (below).
+- **On the lights** the switcher is a matrix overlay above every other (`bollardeck.matrix` `PRIORITIES`, `switcher` 400, above `pairing` 300): `switcher_frame(apps, index, t_ms)` draws the focused app's mark on rows 0 to 6, one dot per app on row 7 (a rail past six apps), LED1 pulsing in the switcher's colour and LED3 in the focused app's colour. An app is a mark (1 or 2 characters of the 5 × 7 font, or seven rows of an 11-pixel bitmap) and an `rgb`. The overlays object puts it up with `switcher(apps, index=…, ttl_s=…)` in Python and `switcher(apps, {index, ttl_s})` in the browser; clear it when the switcher closes.
+- **The app in front is not remembered across a start.** A cart that boots and a page that loads both begin with Pop Boll in front.
+
+**Which apps a Boll has** is popbollard's own registry, one `bollapp/1` manifest per app (its id, name, order, mark, colour, keymap context, sound holder, and how the cart and the web run it). It names popbollard's own programs and pages, so the schema is not in the SDK, and a Boll installs no app at run time in 0.5.0. If third-party Boll apps come, the manifest moves to the SDK then, with a holder the cart assigns rather than one an app names.
+
+**The speaker moves on play, not on pick.**
+- Picking another app leaves the band playing. It plays until the app in front starts its own sound.
+- The app in front asks for the speaker and never snatches it. On a cart its `acquire` is refused with an ask, the holder behind lets go, and the speaker is free within 300 ms. One press of play therefore plays.
+- Once the app in front has played, an app behind never takes the speaker back by itself. If an app stops, pick Pop Boll again in the switcher to hear the band.
+- On the web ball the band is the page's only sound in 0.5.0; an app sharing the page's audio context will follow the same rule.
+- **On a two-slot dock** (the Pairtree, §20) each cart keeps its own speaker rule. The dock link carries no speaker owner, so both carts' apps may sound at once.
+
+**When Pop Boll goes behind mid-song**, the song is not lost. The band finishes it as ME@PROXY, answering the questions it would have asked, and saves it like any other. Picking Pop Boll again opens it fresh, and the song is in the list.
+
+**Budgets:**
+- the switcher's first frame within one matrix tick (90 ms) of the gesture's report;
+- each move within one tick of its release;
+- a pick's first useful screen within 100 ms, with the band's audio never interrupted.
 
 ## 19. The corpus client and the gate
 

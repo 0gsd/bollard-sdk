@@ -240,6 +240,8 @@ def shown(record: Mapping[str, Any]) -> Dict[str, Any]:
         out["facts"] = record["facts"]
     if "respoptions" in record:
         out["respoptions"] = record["respoptions"]
+    if isinstance(record.get("locale"), str) and record["locale"]:                    # the language of the sender's text is part of what was shown
+        out["locale"] = record["locale"]
     if "subject" in record:
         out["subject_hash"] = subject_hash(record["subject"])
     if record.get("items"):

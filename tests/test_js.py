@@ -26,7 +26,7 @@ CONFORMANCE = ROOT / "conformance"
 NODE = shutil.which("node")
 PARTS = ("schemas", "schema", "cues", "matrix", "gestures", "keymap", "corpus", "help", "popsnip", "dock", "opups", "dom")
 MATRIX_CALLS = {"film", "playback", "idle", "corpus", "glyph", "dj", "text", "premiere", "tone",
-                "dj_beat", "dj_crossfader", "dj_camelot", "text_pass_ms", "str_seed", "ascii", "overlays"}
+                "dj_beat", "dj_crossfader", "dj_camelot", "text_pass_ms", "str_seed", "ascii", "overlays", "switcher"}
 
 
 def load_tool(name):

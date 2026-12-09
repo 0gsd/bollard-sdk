@@ -23,8 +23,9 @@ from bollardeck import matrix as M  # noqa: E402
 VECTORS = ROOT / "conformance" / "matrix"
 NODE = shutil.which("node")
 CALLS = ["ascii", "corpus", "dj", "dj_beat", "dj_camelot", "dj_crossfader", "film", "glyph", "idle", "overlays",
-         "playback", "premiere", "str_seed", "text", "text_pass_ms", "tone"]
-KEYWORDS = {"scroll_text": ("loop", "priority", "ttl_s"), "premiere": ("opened", "tier", "ttl_s")}
+         "playback", "premiere", "str_seed", "switcher", "text", "text_pass_ms", "tone"]
+KEYWORDS = {"scroll_text": ("loop", "priority", "ttl_s"), "premiere": ("opened", "tier", "ttl_s"), "switcher": ("index", "ttl_s")}
+FIRST = {"scroll_text": "text", "premiere": "number", "switcher": "apps"}
 
 
 def shows(steps, calm):
@@ -39,7 +40,7 @@ def shows(steps, calm):
             ov, fr = stack.active(now[0]), stack.frame(now[0], calm)
             out.append([ov["priority"] if ov else None, M.to_hex(fr) if fr else None])
         elif call in KEYWORDS:
-            getattr(stack, call)(a.get("text" if call == "scroll_text" else "number"),
+            getattr(stack, call)(a.get(FIRST[call]),
                                  **{k: a[k] for k in KEYWORDS[call] if k in a})
         elif call == "clear":
             stack.clear(a.get("priority"))
@@ -72,6 +73,8 @@ def run(call, a):
         return M.to_hex(M.premiere(g("number"), g("t_ms"), bool(g("opened", False)), calm, g("tier", "")))
     if call == "tone":
         return M.to_hex(M.tone(M.from_hex(g("frame")), g("tone")))
+    if call == "switcher":
+        return M.to_hex(M.switcher(g("apps"), g("index", 0), g("t_ms"), calm))
     if call == "dj_beat":
         return M.dj_beat(g("seg"), g("pos_s"))
     if call == "dj_crossfader":
@@ -332,3 +335,19 @@ class Module(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Switcher(unittest.TestCase):
+    """The app switcher (App Boll, SDK 0.8.0): what the vectors cannot say."""
+
+    def test_it_ranks_over_every_other_overlay_and_backs_out_with_the_constant(self):
+        from bollardeck import constants
+        self.assertEqual(max(M.PRIORITIES, key=M.PRIORITIES.get), "switcher")
+        self.assertEqual(M.SWITCHER_TTL_S * 1000, constants.SWITCHER_QUIET_MS)
+
+    def test_the_stack_keeps_its_own_copy_of_the_apps(self):
+        apps = ["PB", "PA"]
+        ov = M.Overlays(lambda: 1.0)
+        ov.switcher(apps, index=1)
+        apps.append("XX")
+        self.assertEqual(ov.active()["switcher"], {"apps": ["PB", "PA"], "index": 1})

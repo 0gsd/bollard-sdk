@@ -1,10 +1,10 @@
 # Pop Boll Developer Specifications
 
-Version 1.3-draft · Status: speculative draft · Updated 2026-12-05 · As of Bollawax 0.4.8 and Bollard SDK 0.7.2
+Version 1.3-draft · Status: speculative draft · Updated 2026-12-09 · As of Bollawax 0.5.0 and Bollard SDK 0.8.0
 
 > **Speculative draft.** No Pop Boll hardware has shipped, and nothing on these pages has been built or validated on hardware. Dimensions, pinouts and protocols will change without notice, and nothing here is an offer, a commitment or a promise of compatibility. We would love to hear about partnership, OEM and dev-kit ideas: use the contact form below.
 
-> **Note:** The band's brain is a removable cart, the **Poptridge**. It lives in the ball, and the same cart can also go into other docks, such as the Pop Snipler. The software pages here are current with Bollawax 0.4.8. The hardware page is not: [Bollard](bollard.md) still documents the first interface, under the Boll's foot, and the specification that replaces it for the cart is not written.
+> **Note:** The band's brain is a removable cart, the **Poptridge**. It lives in the ball, and the same cart can also go into other docks, such as the Pop Snipler. The software pages here are current with Bollawax 0.5.0. The hardware page is not: [Bollard](bollard.md) still documents the first interface, under the Boll's foot, and the specification that replaces it for the cart is not written.
 
 These pages are for people who want to build things for the Pop Boll: software that changes how the Boll writes songs, clients of its corpora, and docks and accessories. They are open specifications. You do not need our permission, a licence fee or a certification to build to them.
 
@@ -19,10 +19,10 @@ Pop Boll is a music platform with a tiny band inside every Boll. Sixteen virtual
 
 ## The Bollard SDK
 
-The **Bollard SDK** is the open library (Apache-2.0) that every client of the platform builds on, ours included: the Pop Boll's image and popboll.com run on it. Its import name is `bollardeck`, in Python and in the browser. Bollard SDK 0.7.2 (shipped with Bollawax 0.4.8) holds:
+The **Bollard SDK** is the open library (Apache-2.0) that every client of the platform builds on, ours included: the Pop Boll's image and popboll.com run on it. Its import name is `bollardeck`, in Python and in the browser. Bollard SDK 0.8.0 (shipped with Bollawax 0.5.0) holds:
 
-- **routines**: the hooks into the song factory, with a simulator and a command line;
-- **the device layer**: buttons and gestures, button cues, the keymap (with a pocket map for a cart on its own battery), device identity and maker codes, draft dock and cart descriptors, and the 13 × 8 light matrix engine with the overlays it shows over every scene, the same code on the device and on the web;
+- **routines**: the hooks into the song factory, with a simulator and a command line, which check a routine's notes against each part's own bar and tell it which edits a song's plan holds fixed;
+- **the device layer**: buttons and gestures (with the tap hold that opens the App Boll switcher), button cues, the keymap (with a pocket map for a cart on its own battery, and the switcher's own map), device identity and maker codes, draft dock and cart descriptors, and the 13 × 8 light matrix engine with the overlays it shows over every scene, the same code on the device and on the web;
 - **the corpus client**: the one way to read a corpus, with a gate that refuses whatever a corpus's licence does not allow, now nine capabilities with `stream_render` for corpora that may be heard rendered through Pop Boll's own sounds (popboll.com plays such a corpus "played from the score" to everyone signed in; a Boll renders it on the device);
 - **help**: the help framework the site runs on (help packs, offers when a person seems stuck, guided tours and captioned INTRO videos);
 - **Pop Snip files**: reading, writing and checking `.pxs`, a tracker module that carries its song's credits, licences and MIDI;
@@ -90,7 +90,7 @@ This table is the v1 foot interface. For the cart and the Bollport, see [Bollard
 
 - **[Bollard Physical Specification](bollard.md)**, version 1.0-draft, for hardware developers: datums and dimensions, the floating plate and piston, the BCR-10 pins and pinout, power, USB-C roles, analog audio, enumeration, sync, profiles, stacking, the Boll Cap, the Reference Bollard speaker design, hobbyist builds, the conformance checklist, and what is decided for Bollard v2.
 - **[bollardeck API](bollardeck.md)**, version 0.2-draft, for software developers: routines (hooks, context, limits, packaging and two complete examples); the Bollard SDK (buttons, gestures, cues, the keymap, the corpus client and its gate, the schemas); and the draft dock messages (transports, the envelope, the handshake and capabilities, stems and rights).
-- **[Popsniplish](popsniplish.md)**, edition 0.1.0, for software developers: the MiniCOSM the band inside the Boll speaks, told as a MiniCOSM is told on cosmoes.org: its volumes, modules and kinds, the entries as constructed fabulas and their shorts, the vote, morphs and readings, the knob lexicon, the eight moves it declares for Thym, its checks, FEED on a Boll and conformance, with the reference generated from its manifest and programs.
+- **[Popsniplish](popsniplish.md)**, edition 0.2.2, for software developers: the MiniCOSM the band inside the Boll speaks, told as a MiniCOSM is told on cosmoes.org: its volumes, modules and kinds, the entries as constructed fabulas and their shorts, the vote, morphs and readings, the knob lexicon, the thirteen moves it declares for Thym, its checks, FEED on a Boll and conformance, with the reference generated from its manifest and programs.
 
 Good places to start:
 
@@ -110,11 +110,11 @@ The hardware pages are speculative drafts. No cart or dock has been built to the
 | Bollard Physical Specification | 1.0-draft | header magic `BLD1`, JSON `"bollard": "1.0"` |
 | bollardeck API, Part A (docks) | 0.2-draft | wire protocol `bollardeck/1`, envelope `"v": 1` |
 | bollardeck API, Part B (routines) | 0.2-draft | routine API `api: 1` |
-| Bollard SDK | 0.7.2 | licence block `popboll.licence/1`, keymap `"v": 2`, `mrph5/1`, `wbol/1`, `help-pack/1`, `help-director/1`, `pxs/1`, `popsnip/1`, dock descriptor `"v": 2`, `opup/1`, `decision/1` |
+| Bollard SDK | 0.8.0 | licence block `popboll.licence/1`, keymap `"v": 3`, `mrph5/1`, `wbol/1`, `help-pack/1`, `help-director/1`, `pxs/1`, `popsnip/1`, dock descriptor `"v": 2`, `opup/1`, `decision/1` |
 | Pop Snipler: Device Specification | 0.2.1-draft | keys `0`–`47`, side keys `0`–`5`, knobs `S` `M` `L` `H` |
 | Pop Snipler Clear Dev Pass Edition: Device Specification | 0.2.1-draft | as the Pop Snipler |
 | PWHAMSS | 0.0.5-draft | frame and event envelope `"v": 1`, sniplet ids `sn_` + 12 hex |
-| Popsniplish | edition 0.1.0 | `popsniplish/1` |
+| Popsniplish | edition 0.2.2 | `popsniplish/1` |
 
 - **Bollard** minor versions only add registers, classes, profiles or JSON fields. Any mechanical change, or any change to an assigned pin, is a new major version with a new header magic.
 - **bollardeck** additions within a major version are optional fields, new message types, new error codes and new capabilities. Removing a field or changing its meaning is a new major version, negotiated in the `hello` handshake.

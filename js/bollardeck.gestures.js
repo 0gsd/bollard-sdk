@@ -18,7 +18,8 @@
  * bollardeck.dom.js adds gestures.listen(elements, onGesture), which feeds an engine from
  * pointer and keyboard events and keeps that one timer.
  *
- * The rules. Names: tap<b> one tap, tap<b>x<n> a chain of n taps, hold<b> a hold; <b> is 1, 2, 3.
+ * The rules. Names: tap<b> one tap, tap<b>x<n> a chain of n taps, hold<b> a hold, tap<b>x2hold
+ * two taps and then a third press held (rule 11); <b> is 1, 2, 3.
  *  1. Hold. A press becomes hold<b> at the moment it has lasted holdMs, while still down. Its
  *     release then means nothing. A press released at exactly holdMs is a hold.
  *  2. Tap. A press released sooner is a tap.
@@ -60,6 +61,17 @@
  *     release; a chain's last tap; the engine's holdMs for a hold that fires while still down;
  *     the whole press for a hold fed as a complete press.
  *
+ * 11. Tap holds. `tapHolds` says after which chain lengths a held press is a gesture of its own,
+ *     per button: {2: [2]} gives button 2 tap2x2hold. The default is none, and on a button
+ *     without one rules 1 to 10 are all there is. On a button with a tap hold after n taps, a
+ *     chain of n taps does not end at n (it waits for its window), and when the next press
+ *     begins in time and becomes a hold, the chain and that press are one gesture,
+ *     tap<b>x<n>hold (kind "taphold", count n), reported when the press has lasted holdMs, or,
+ *     fed as a key event, when its release is read, stamped holdMs after it began. A pending
+ *     chain an announced press holds back is held until that release is read or the press is
+ *     given up. No delay on a button whose longest combo is longer than n; elsewhere the chain
+ *     waits out its window, as a longer combo would. tapHoldsFromKeymap reads a keymap's.
+ *
  * The clock is yours to keep: the engine throws when a time is earlier than the last one it was
  * given. One exception: when key() places an announced press by its beginning (rule 9), its
  * release may land later than any time you gave; a time between your last one and the engine's
@@ -71,7 +83,7 @@
 (function (root) {
   "use strict";
 
-  var NAME_RE = /^(tap|hold)([1-9])(?:x([1-9][0-9]*))?$/;
+  var NAME_RE = /^(tap|hold)([1-9])(?:x([1-9][0-9]*))?(hold)?$/;
   var bollardeck;                   // set at the bottom of this file
 
   function constant(name) {
@@ -84,6 +96,7 @@
   // "tap1", "tap3x3", "hold2".
   function gestureName(kind, button, count) {
     if (kind === "hold") return "hold" + button;
+    if (kind === "taphold") return "tap" + button + "x" + count + "hold";
     return count === undefined || count === 1 ? "tap" + button : "tap" + button + "x" + count;
   }
 
@@ -93,6 +106,7 @@
     if (!m || constant("GESTURES").indexOf(name) < 0) {
       throw new RangeError(JSON.stringify(name) + " is not a gesture name (one of " + constant("GESTURES").join(", ") + ")");
     }
+    if (m[4]) return { kind: "taphold", button: +m[2], count: +m[3] };
     return { kind: m[1], button: +m[2], count: m[3] ? +m[3] : 1 };
   }
 
@@ -100,13 +114,13 @@
   // that every gesture the keymap names can happen. {1: [3], 3: [3]} for the platform's keymap.
   // `contexts` (e.g. ["pocket"]) adds those device contexts' maps; without it the answer is what
   // it was before contexts existed.
-  function combosFromKeymap(keymap, contexts) {
+  function chainsFromKeymap(keymap, contexts, holds) {
     var found = {};
     ["prompt", "idle", "always"].concat(Array.isArray(contexts) ? contexts : []).forEach(function (section) {
       var block = keymap && keymap[section];
       Object.keys(isObject(block) ? block : {}).forEach(function (name) {
         var m = NAME_RE.exec(name);
-        if (m && m[1] === "tap" && m[3]) {
+        if (m && m[1] === "tap" && m[3] && !!m[4] === holds) {
           var list = found[m[2]] || (found[m[2]] = []);
           if (list.indexOf(+m[3]) < 0) list.push(+m[3]);
         }
@@ -115,16 +129,24 @@
     Object.keys(found).forEach(function (b) { found[b].sort(function (x, y) { return x - y; }); });
     return found;
   }
+  function combosFromKeymap(keymap, contexts) { return chainsFromKeymap(keymap, contexts, false); }
+  // The tap holds a keymap binds, per button ({2: [2]} for the platform's): an engine never takes
+  // these by itself (rule 11); a host passes them as tapHolds where it wants the gesture.
+  function tapHoldsFromKeymap(keymap, contexts) { return chainsFromKeymap(keymap, contexts, true); }
 
-  function checkCombos(combos) {
+  function checkCombos(combos, what) {
     var out = {}, buttons = constant("BUTTON_NUMBERS"), max = constant("TAP_CHAIN_MAX");
+    what = what || "combos";
     Object.keys(combos).forEach(function (key) {
       var button = /^[0-9]+$/.test(key) ? +key : key;
-      if (buttons.indexOf(button) < 0) throw new RangeError("combos: " + JSON.stringify(key) + " is not a button (1, 2 or 3)");
+      if (buttons.indexOf(button) < 0) throw new RangeError(what + ": " + JSON.stringify(key) + " is not a button (1, 2 or 3)");
       var ns = [];
       (combos[key] || []).forEach(function (n) {
         if (typeof n !== "number" || Math.floor(n) !== n || n < 2 || n > max) {
-          throw new RangeError("combos: a chain is 2 to " + max + " taps, not " + JSON.stringify(n));
+          throw new RangeError(what + ": a chain is 2 to " + max + " taps, not " + JSON.stringify(n));
+        }
+        if (what === "tapHolds" && constant("GESTURES").indexOf(gestureName("taphold", button, n)) < 0) {
+          throw new RangeError("tapHolds: there is no gesture " + gestureName("taphold", button, n));
         }
         if (ns.indexOf(n) < 0) ns.push(n);
       });
@@ -150,6 +172,7 @@
     followMs = Math.trunc(followMs);
     lostMs = Math.trunc(lostMs);
     var combos = checkCombos(opts.combos === undefined || opts.combos === null ? combosFromKeymap(constant("KEYMAP")) : opts.combos);
+    var tapHolds = checkCombos(opts.tapHolds || {}, "tapHolds");
     var buttons = constant("BUTTON_NUMBERS");
     var now = null;
     var fed = null;                 // the latest time the host itself gave
@@ -174,7 +197,25 @@
     // be a tap at time t?
     function heldBack(t) {
       return chainButton !== null && has(began, chainButton) && began[chainButton] <= chainRelease + followMs &&
-        t < began[chainButton] + holdMs;
+        t < hintUntil(began[chainButton]);
+    }
+    // Until when an announced press that began in the pending chain's window holds it back: while
+    // it may still be a tap; for a chain a tap hold could end, until its release is read or it is
+    // given up (rule 11).
+    function hintUntil(at) {
+      if ((tapHolds[chainButton] || []).indexOf(chainCount) >= 0) return at + lostMs + 1;
+      return Math.min(at + holdMs, at + lostMs + 1);
+    }
+    function chains(b) { return !!(combos[b] || tapHolds[b]); }
+    function tapGrows(b, n) {
+      var lengths = (combos[b] || []).concat(tapHolds[b] || []);
+      return lengths.length > 0 && n < Math.max.apply(null, lengths);
+    }
+    function canGrow(b, n) { return tapGrows(b, n) || (tapHolds[b] || []).indexOf(n) >= 0; }
+    function tapHold(b, t, held) {
+      var n = chainCount;
+      chainButton = null; chainCount = 0; chainOpen = false; chainHolds = [];
+      return gesture("taphold", b, n, t, held);
     }
     function button(b) {
       if (typeof b !== "number" || buttons.indexOf(b) < 0) throw new RangeError("button must be 1, 2 or 3, not " + JSON.stringify(b));
@@ -203,8 +244,7 @@
     // After setCombos: can the pending chain no longer grow (its button has no combos now, or
     // it is already as long as the longest)?
     function chainOver() {
-      var counts = chainCount ? combos[chainButton] : null;
-      return chainCount > 0 && (!counts || chainCount >= counts[counts.length - 1]);
+      return chainCount > 0 && !canGrow(chainButton, chainCount);
     }
     // Report a chain that setCombos ended, as of time t.
     function dropped(t) {
@@ -225,19 +265,15 @@
 
     // A tap on button b, `held` long, was released at time t.
     function tap(b, t, held) {
-      var counts = combos[b];
-      if (!counts) return flush(t).concat([gesture("tap", b, 1, t, held)]);
+      if (!chains(b)) return flush(t).concat([gesture("tap", b, 1, t, held)]);
       var out = chainCount && chainButton !== b ? flush(t) : [];
+      if (chainCount && !tapGrows(b, chainCount)) out = out.concat(flush(t));   // it waited only for a tap hold (rule 11)
       chainButton = b; chainOpen = false;
       chainCount += 1;
       chainHolds.push(held);
       // A tap that is reported late (a key event from the past) never moves the window back.
       chainRelease = chainCount === 1 ? t : Math.max(chainRelease, t);
-      if (chainCount >= counts[counts.length - 1]) {
-        var n = chainCount;
-        chainButton = null; chainCount = 0; chainHolds = [];
-        out.push(gesture("tap", b, n, chainRelease, held));
-      }
+      if (!canGrow(b, chainCount)) out = out.concat(flush(chainRelease));   // the combo, or (rule 11) its taps
       return out;
     }
 
@@ -257,9 +293,13 @@
         if (closeAt !== null && (holdAt === null || closeAt <= holdAt)) {
           out = out.concat(flush(closeAt));
         } else if (holdAt !== null) {
-          out = out.concat(flush(holdAt));              // a hold is never part of a chain
           down[holdButton][1] = true;
-          out.push(gesture("hold", holdButton, 1, holdAt, holdMs));
+          if (chainCount && chainOpen && chainButton === holdButton && (tapHolds[holdButton] || []).indexOf(chainCount) >= 0) {
+            out.push(tapHold(holdButton, holdAt, holdMs));                   // rule 11
+          } else {
+            out = out.concat(flush(holdAt));            // a hold is never part of a chain
+            out.push(gesture("hold", holdButton, 1, holdAt, holdMs));
+          }
         } else {
           return out;
         }
@@ -292,15 +332,19 @@
       tapFollowMs: followMs,
       pressLostMs: lostMs,
       combos: combos,
+      tapHolds: tapHolds,
 
       // Change which chain lengths are gestures, on a running engine. Nothing in flight is lost:
       // a button that is down stays down, and pending taps stay pending. They are judged by the
       // new combos from here on: taps pending on a button that no longer has a combo are
       // reported by the next call (stamped with the end of their window, or with that call's
       // time when the window is still open).
-      setCombos: function (next) {
+      // A second argument changes the tap holds too (null or {}: none); left out, they stay.
+      setCombos: function (next, holds) {
         combos = checkCombos(next === undefined || next === null ? combosFromKeymap(constant("KEYMAP")) : next);
+        if (holds !== undefined) tapHolds = checkCombos(holds || {}, "tapHolds");
         api.combos = combos;
+        api.tapHolds = tapHolds;
         chainDropped = chainOver();
         return api;
       },
@@ -331,7 +375,7 @@
           // ... or until it is given up on, whichever is sooner.
           var closes = chainRelease + followMs, at = closes + 1;
           if (has(began, chainButton) && began[chainButton] <= closes) {
-            at = Math.max(at, Math.min(began[chainButton] + holdMs, began[chainButton] + lostMs + 1));
+            at = Math.max(at, hintUntil(began[chainButton]));
           }
           if (best === null || at < best) best = at;
         }
@@ -406,7 +450,7 @@
         var start = release - held;
         if (now === null || start >= now) {
           return pressDown(b, start, false).concat(up(b, release, false)).map(function (g) {    // not api.up: a hint kept above stays
-            if (g.kind === "hold" && g.button === b) g.holdMs = held;
+            if ((g.kind === "hold" || g.kind === "taphold") && g.button === b) g.holdMs = held;
             return g;
           });
         }
@@ -418,8 +462,12 @@
           out = out.concat(flush(chainRelease + followMs));     // its window closed before this press began
         }
         if (held >= holdMs) {
-          out = out.concat(flush(start + holdMs));
-          out.push(gesture("hold", b, 1, start + holdMs, held));
+          if (chainCount && chainButton === b && (tapHolds[b] || []).indexOf(chainCount) >= 0) {
+            out.push(tapHold(b, start + holdMs, held));
+          } else {
+            out = out.concat(flush(start + holdMs));
+            out.push(gesture("hold", b, 1, start + holdMs, held));
+          }
         } else {
           out = out.concat(tap(b, release, held));
         }
@@ -433,7 +481,7 @@
       // is setCombos(event.combos).
       feed: function (event) {
         if (event.edge === "key") return api.key(event.key, event.t_ms);
-        if (event.edge === "combos") { api.setCombos(event.combos); return []; }
+        if (event.edge === "combos") { api.setCombos(event.combos, has(event, "tap_holds") ? event.tap_holds : undefined); return []; }
         if (event.edge === "tick") return api.tick(event.t_ms);
         if (event.edge === "down" || event.edge === "up" || event.edge === "cancel") return api[event.edge](event.button, event.t_ms);
         throw new RangeError("edge must be down, up, cancel, tick, key or combos, not " + JSON.stringify(event.edge));
@@ -449,7 +497,8 @@
     return api;
   }
 
-  var api = { engine: engine, gestureName: gestureName, parseGesture: parseGesture, combosFromKeymap: combosFromKeymap };
+  var api = { engine: engine, gestureName: gestureName, parseGesture: parseGesture, combosFromKeymap: combosFromKeymap,
+              tapHoldsFromKeymap: tapHoldsFromKeymap };
 
   bollardeck = (typeof root.bollardeck === "object" && root.bollardeck) ||
     ((typeof module === "object" && module.exports && typeof require === "function") ? require("./bollardeck.js") : (root.bollardeck = {}));

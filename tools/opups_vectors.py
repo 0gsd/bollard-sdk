@@ -97,8 +97,11 @@ def receipts() -> dict:
                        "answer": {"approved": True}, "item": None, "min_assurance": "passkey", "max_age_s": 3600,
                        "now": ex_claims["iat"] + 30}, "want": None}]
 
-    def case(name, token, want, **kw):
-        cases.append({"name": name, "jws": token, "args": args(**kw), "want": want})
+    def case(name, token, want, keyset=None, **kw):
+        one = {"name": name, "jws": token, "args": args(**kw), "want": want}
+        if keyset is not None:
+            one["keys"] = keyset                    # this case's own key set (else the file's)
+        cases.append(one)
 
     good = jws(base_claims())
     case("approved at passkey", good, None)
@@ -147,7 +150,48 @@ def receipts() -> dict:
          "unknown_key")
     case("alg EdDSA", jws(base_claims(), "receipt", {"alg": "EdDSA", "kid": "opr-20000102", "typ": "opups-decision+jwt"}), "header")
     case("another typ", jws(base_claims(), "receipt", {"alg": "Ed25519", "kid": "opr-20000102", "typ": "JWT"}), "header")
-    case("a device named in the claims", jws(base_claims(dev="hd_0123")), "claims")
+    # the extension rule (§9.2): a claim this SDK does not know is ignored unless crit lists it
+    case("an unknown claim (a device) is ignored", jws(base_claims(dev="hd_0123")), None)
+    case("an unknown claim holding an object is ignored", jws(base_claims(note={"any": ["thing", 1]})), None)
+    picks = {"cadence": "weekly"}
+    case("crit lists a claim this SDK does not understand", jws(base_claims(picks=picks, crit=["picks"])), "crit")
+    case("crit lists a claim the caller understands", jws(base_claims(picks=picks, crit=["picks"])), None,
+         understood=["picks"])
+    case("crit lists a claim the receipt does not carry", jws(base_claims(crit=["picks"])), "crit", understood=["picks"])
+    case("crit lists a claim of the base set", jws(base_claims(crit=["answer"])), "crit")
+    case("crit lists itself", jws(base_claims(crit=["crit"])), "crit")
+    case("crit names one claim twice", jws(base_claims(picks=picks, crit=["picks", "picks"])), "crit", understood=["picks"])
+    case("crit is empty", jws(base_claims(crit=[])), "claims")
+    case("crit is not a list", jws(base_claims(picks=picks, crit="picks")), "claims", understood=["picks"])
+    many = {"x%d" % i: 1 for i in range(17)}
+    case("crit lists 17 claims (malformed: the schema's limit)", jws(base_claims(crit=sorted(many), **many)), "claims",
+         understood=sorted(many))
+    case("crit names a claim in capitals (malformed)", jws(dict(base_claims(crit=["Picks"]), Picks=picks)), "claims",
+         understood=["picks"])
+    case("a known claim keeps its type: ver 2", jws(base_claims(ver=2)), "claims")
+    case("a known claim keeps its type: iat as text", jws(base_claims(iat=str(IAT))), "claims")
+    case("a crit in the protected header", jws(base_claims(), "receipt", {"alg": "Ed25519", "kid": "opr-20000102",
+         "typ": "opups-decision+jwt", "crit": ["exp"], "exp": IAT}), "header")
+    case("an unknown member in the protected header", jws(base_claims(), "receipt", {"alg": "Ed25519", "kid": "opr-20000102",
+         "typ": "opups-decision+jwt", "x5u": "https://cores.fyi/k"}), "header")
+    # the key set (§9.3): a verifier uses only keys of the exact shape it knows and skips the rest (RFC 7517 §5)
+    rk, wk = jwk("receipt", "opr-20000102", "receipt"), jwk("webhook", "oph-20000102", "webhook")
+    p256 = {"kty": "EC", "crv": "P-256", "kid": "opr-20000103", "alg": "ES256", "use": "sig", "opups_use": "receipt",
+            "x": b64u(b"\x01" * 32), "y": b64u(b"\x02" * 32)}
+    stamp = dict(jwk("stamp", "ots-20000102", "receipt"), opups_use="timestamp")
+    case("a set with a P-256 key it does not know", good, None, keyset={"keys": [p256, rk, wk]})
+    case("a set with a key of a use it does not know", good, None, keyset={"keys": [rk, stamp, wk]})
+    case("a set with members beside keys", good, None, keyset={"keys": [rk, wk], "next_update": "2027-01-01"})
+    case("a receipt key with a member it does not know is skipped", good, "unknown_key",
+         keyset={"keys": [dict(rk, exp=IAT + 86400), wk]})
+    case("a kid shared by a usable key and a skipped one is not used", good, "unknown_key",
+         keyset={"keys": [rk, dict(rk, exp=IAT + 86400), wk]})
+    case("a set of keys it does not know", good, "no_usable_key", keyset={"keys": [p256, stamp]})
+    case("an empty set", good, "no_usable_key", keyset={"keys": []})
+    case("two usable keys of one kid", good, "keyset", keyset={"keys": [rk, dict(rk, x=wk["x"]), wk]})
+    case("a set that is a list", good, "keyset", keyset=[rk, wk])
+    case("a set whose keys is not a list", good, "keyset", keyset={"keys": {"opr-20000102": rk}})
+    case("a webhook key under the receipt's kid", good, "unknown_key", keyset={"keys": [dict(wk, kid="opr-20000102"), rk, wk]})
     case("another issuer", jws(base_claims(iss="https://pboll.com")), "claims")
     h, c, s = good.split(".")
     case("a changed signature", h + "." + c + "." + s[:-4] + ("AAAA" if not s.endswith("AAAA") else "BBBB"), "signature")
@@ -157,7 +201,8 @@ def receipts() -> dict:
     case("claims swapped under a good signature", h + "." + other + "." + s, "signature")
     return {"version": 1,
             "about": "verify_receipt cases (OPUPS.md §9.4). args are the keyword arguments (now in seconds); want is null "
-                     "when the receipt passes, else the ReceiptError code of the first check that refuses it. The keys: "
+                     "when the receipt passes, else the ReceiptError code of the first check that refuses it; args.understood, when "
+                     "present, is verify_receipt's understood. A case's own keys, when present, replace the file's. The keys: "
                      "the contract's example key (opr-20000101) and TEST keys whose seeds are sha256 of "
                      "\"opups-test-key/receipt\" and \"opups-test-key/webhook\". Never trust any of them.",
             "keys": keys, "cases": cases}
@@ -177,9 +222,12 @@ def hooks() -> dict:
     body = json.dumps(ev, separators=(",", ":")).encode()
     cases = []
 
-    def case(name, header, raw, want, sender_id="cores-fyi", now=NOW):
-        cases.append({"name": name, "headers": {"Opups-Signature": header} if header is not None else {},
-                      "body": raw.decode("utf-8"), "sender_id": sender_id, "now": now, "want": want})
+    def case(name, header, raw, want, sender_id="cores-fyi", now=NOW, keyset=None):
+        one = {"name": name, "headers": {"Opups-Signature": header} if header is not None else {},
+               "body": raw.decode("utf-8"), "sender_id": sender_id, "now": now, "want": want}
+        if keyset is not None:
+            one["keys"] = keyset
+        cases.append(one)
 
     case("a good delivery", hook_header(NOW, body, "cores-fyi"), body, None)
     case("a retry, signed again later", hook_header(NOW + 600, body, "cores-fyi"), body, None, now=NOW + 610)
@@ -193,11 +241,19 @@ def hooks() -> dict:
     case("no header", None, body, "header")
     case("a field twice", hook_header(NOW, body, "cores-fyi") + ",t=%d" % NOW, body, "header")
     case("a changed body", hook_header(NOW, body, "cores-fyi"), body.replace(b"weekly", b"never!"), "signature")
+    wk = jwk("webhook", "oph-20000102", "webhook")
+    case("a set with a key of a use it does not know", hook_header(NOW, body, "cores-fyi"), body, None,
+         keyset={"keys": [dict(jwk("stamp", "ots-20000102", "receipt"), opups_use="timestamp"), wk]})
+    case("a webhook key with a member it does not know is skipped", hook_header(NOW, body, "cores-fyi"), body,
+         "unknown_key", keyset={"keys": [dict(wk, exp=NOW + 86400), jwk("receipt", "opr-20000102", "receipt")]})
+    case("a set of keys it does not know", hook_header(NOW, body, "cores-fyi"), body, "no_usable_key",
+         keyset={"keys": [dict(wk, exp=NOW + 86400)]})
     bad = b'{"v":1,"event":"opup.snoozed"}'
     case("a body that is not an event", hook_header(NOW, bad, "cores-fyi"), bad, "body")
     return {"version": 1,
             "about": "verify_hook cases (OPUPS.md §11.3). body is the raw body (UTF-8); want is null when the delivery "
-                     "passes, else the HookError code of the first check that refuses it. TEST keys as in receipts.json.",
+                     "passes, else the HookError code of the first check that refuses it. A case's own keys, when present, "
+                     "replace the file's. TEST keys as in receipts.json.",
             "keys": keys, "cases": cases}
 
 
@@ -230,6 +286,11 @@ def behaviour() -> dict:
     out["hashes"] = [{"subject": rec["subject"], "subject_hash": opups.subject_hash(rec["subject"])},
                      {"subject": {"emoji": "\U0001F39B", "n": -1, "list": [True, None]}, "subject_hash": opups.subject_hash({"emoji": "\U0001F39B", "n": -1, "list": [True, None]})}]
     out["content"] = [{"record": rec, "content_hash": opups.content_hash(rec)}]
+    # §6.2: locale is part of what was shown; a record without one hashes as it always did (the example, pinned)
+    assert opups.content_hash(rec) == rec["content_hash"], "the example record's hash moved"
+    for loc in ("en", "pt-BR"):
+        out["content"].append({"name": "the example in " + loc, "record": dict(rec, locale=loc),
+                               "content_hash": opups.content_hash(dict(rec, locale=loc))})
     for name, doc in (("bundle", dict(bundle, id="opup_0011223344556677", sender={"kind": "agent", "id": "ak_0123456789abcdef", "name": "deps bot"}, type="request")),
                       ("choice with a link", dict(choice, sender={"kind": "app", "id": "cores-fyi", "name": "cores.fyi"}, clickthru_url="https://cores.fyi:443/t/42"))):
         out["content"].append({"name": name, "record": doc, "content_hash": opups.content_hash(doc)})

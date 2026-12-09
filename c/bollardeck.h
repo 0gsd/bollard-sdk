@@ -5,7 +5,7 @@
 #ifndef BOLLARDECK_H
 #define BOLLARDECK_H
 
-#define BOLLARDECK_SDK_VERSION "0.7.2"
+#define BOLLARDECK_SDK_VERSION "0.8.0"
 #define BOLLARDECK_WIRE "bollardeck/1"
 
 /* The dock link: each slot controller's CDC interface carries JSON lines, one object each. */

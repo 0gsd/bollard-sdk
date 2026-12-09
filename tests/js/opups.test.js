@@ -27,6 +27,10 @@ test("canonical writes RFC 8785 as Python does", () => {
 test("the subject and content hashes are Python's", async () => {
   for (const h of B.hashes) assert.equal(await O.subjectHash(h.subject), h.subject_hash);
   for (const c of B.content) assert.equal(await O.contentHash(c.record), c.content_hash, c.name || "the example");
+  const rec = B.content[0].record;
+  for (const odd of [5, true, ["en"], ""]) {        // only a non-empty string is shown, as in Python
+    assert.equal(await O.contentHash(Object.assign({}, rec, { locale: odd })), await O.contentHash(rec));
+  }
 });
 
 test("loads reads and refuses every text as Python does", () => {
@@ -84,7 +88,7 @@ test("verifyReceipt answers every receipt case as Python does", async () => {
     try {
       await O.verifyReceipt(c.jws, { senderId: a.sender_id, sub: a.sub, opupId: a.opup_id, contentHash: a.content_hash,
         subjectHash: a.subject_hash, answer: a.answer, item: a.item, minAssurance: a.min_assurance, maxAgeS: a.max_age_s,
-        now: a.now, keys: R.keys });
+        now: a.now, keys: "keys" in c ? c.keys : R.keys, understood: a.understood });
     } catch (e) { got = e.code || String(e); }
     assert.equal(got, c.want, c.name);
   }
@@ -98,6 +102,9 @@ test("a receipt is acted on once when a store is given", async () => {
   await O.verifyReceipt(c.jws, o);
   await assert.rejects(O.verifyReceipt(c.jws, o), (e) => e.code === "replayed");
   await assert.rejects(O.verifyReceipt(c.jws, Object.assign({}, o, { minAssurance: "biometric", seen: null })), RangeError);
+  for (const bad of ["picks", "a", ["iss"], ["Picks"], null, { picks: 1 }]) {   // a bare string is not a set of letters
+    await assert.rejects(O.verifyReceipt(c.jws, Object.assign({}, o, { understood: bad, seen: null })), RangeError);
+  }
 });
 
 test("verifyHook answers every delivery as Python does", async () => {
@@ -105,7 +112,7 @@ test("verifyHook answers every delivery as Python does", async () => {
   for (const c of H.cases) {
     let got = null;
     try {
-      await O.verifyHook(c.headers, new TextEncoder().encode(c.body), { senderId: c.sender_id, keys: H.keys, now: c.now });
+      await O.verifyHook(c.headers, new TextEncoder().encode(c.body), { senderId: c.sender_id, keys: "keys" in c ? c.keys : H.keys, now: c.now });
     } catch (e) { got = e.code || String(e); }
     assert.equal(got, c.want, c.name);
   }

@@ -62,11 +62,11 @@ README) how to run them:
 
 | Files | For | What a vector is | Run by |
 | :--- | :--- | :--- | :--- |
-| `gestures/timelines.json` (59) | the gesture engine | a configuration, button events with times, and the gestures each event must produce | Python |
-| `gestures/resolve.json` (77) | the keymap resolver, keymap version 2 | a keymap, a gesture, the kind of prompt showing, and the expected answer | Python |
+| `gestures/timelines.json` (80) | the gesture engine | a configuration, button events with times, and the gestures each event must produce | Python |
+| `gestures/resolve.json` (126) | the keymap resolver, keymap version 3 | a keymap, a gesture, the kind of prompt showing, and the expected answer | Python |
 | `cues/normalise.json` (19 and 5) | what a valid cue list is, and the cue normaliser | an input, whether it is valid, the normalised list, the repairs reported, the text line and the wire form | Python and JS |
 | `cue-render/` (150) | what a button shows at a time | a cue list, a time, and each button's level, arc, head and pixel | Python and JS |
-| `matrix/` (1,135) | the LED matrix engine | inputs and the frame the engine makes for them | Python and JS |
+| `matrix/` (1,177) | the LED matrix engine | inputs and the frame the engine makes for them | Python and JS |
 | `yaml/subset.json` (84) | the reader for `routine.yaml` | a text and its value, or a text that must be refused and the line to name | Python |
 | `corpus-gate/` | the corpus gate | see below | Python |
 | `pxs/blocks.json` (43) | the .pxs validator, rules V1-V9, and HEAD read as strict JSON (the PXS specification, §5) | a whole file (base64 of its zlib bytes, made by `tools/pxs_vectors.py`) and the verdict: valid, kind (`pxs`, `it`, `invalid`) and the first rule broken | Python (`tests/test_pxs.py`); Amorphus runs the same file |

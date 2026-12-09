@@ -9,7 +9,7 @@ const { CONFORMANCE, readJson, bollardeck } = require("./support.js");
 const G = bollardeck.gestures, K = bollardeck.keymap, C = bollardeck.constants;
 const timelines = readJson(CONFORMANCE, "gestures", "timelines.json");
 const resolve = readJson(CONFORMANCE, "gestures", "resolve.json");
-const engineFor = (config) => G.engine({ holdMs: config.hold_ms, tapFollowMs: config.tap_follow_ms, combos: config.combos });
+const engineFor = (config) => G.engine({ holdMs: config.hold_ms, tapFollowMs: config.tap_follow_ms, combos: config.combos, tapHolds: config.tap_holds });
 const names = (found) => found.map((g) => g.name + "@" + g.tMs);
 
 test("every gesture timeline: each call returns exactly what the vector says", () => {
@@ -45,7 +45,11 @@ test("a gesture says what it is, and every name it can have is in GESTURES", () 
     const p = G.parseGesture(name);
     assert.equal(G.gestureName(p.kind, p.button, p.count), name);
   }
-  for (const bad of ["tap4", "tap1x4", "hold_outer", "", null, 7]) assert.throws(() => G.parseGesture(bad), RangeError, String(bad));
+  for (const bad of ["tap4", "tap1x4", "hold_outer", "tap2x3hold", "hold2x2hold", "", null, 7]) assert.throws(() => G.parseGesture(bad), RangeError, String(bad));
+  assert.deepEqual(G.parseGesture("tap2x2hold"), { kind: "taphold", button: 2, count: 2 });
+  assert.deepEqual(G.tapHoldsFromKeymap(C.KEYMAP), { 2: [2] });
+  assert.deepEqual(G.combosFromKeymap({ prompt: {}, idle: { tap1x2hold: "x" }, always: {} }), {});
+  assert.deepEqual(engine.tapHolds, {});
   assert.deepEqual(G.combosFromKeymap({ prompt: { tap2x2: {}, tap2x3: {}, tap1: {} }, idle: { tap3x2: "x" }, always: { tap2x2: "y" } }), { 2: [2, 3], 3: [2] });
 });
 

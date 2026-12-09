@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://popboll.com/sdk/schema/decision.schema.json",
   "title": "decision/1 receipt claims (opups 2, draft for 0.4.3)",
-  "description": "The payload of a decision receipt: a compact JWS signed by popboll.com with an Ed25519 key, header #/$defs/header (OPUPS.md §9). Never carries the device, the authenticator, the credential, the uid or the email. #/$defs/keyset is /.well-known/opups-keys.json.",
+  "description": "The payload of a decision receipt: a compact JWS signed by popboll.com with an Ed25519 key, header #/$defs/header (OPUPS.md §9). Never carries the device, the authenticator, the credential, the uid or the email. The claims of §9.2 are checked strictly; a claim this schema does not name is ignored by a verifier unless `crit` lists it (§9.2, the extension rule). #/$defs/keyset is /.well-known/opups-keys.json; a verifier uses only its entries that fit #/$defs/key and skips the rest.",
   "type": "object",
   "required": [
     "iss",
@@ -16,7 +16,6 @@
     "assurance",
     "content_hash"
   ],
-  "additionalProperties": false,
   "properties": {
     "iss": {
       "const": "https://popboll.com"
@@ -85,6 +84,16 @@
           }
         }
       }
+    },
+    "crit": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,31}$"
+      },
+      "description": "Extra claims of this receipt that a verifier must understand, or refuse it (OPUPS.md §9.2): each named once, each present, none of §9.2's own. opups' own payload rule, not the JWS header parameter."
     }
   },
   "anyOf": [
@@ -202,23 +211,24 @@
             }
           }
         }
-      ]
+      ],
+      "description": "A key a verifier can use: exactly these members. Any other shape is skipped."
     },
     "keyset": {
       "type": "object",
       "required": [
         "keys"
       ],
-      "additionalProperties": false,
       "properties": {
         "keys": {
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/key"
+            "type": "object"
           }
         }
-      }
+      },
+      "description": "A JWKS. Entries that don't fit #/$defs/key exactly (another kty, crv, opups_use or an unknown member) are skipped by verifiers, never used (RFC 7517 §5)."
     }
   }
 }

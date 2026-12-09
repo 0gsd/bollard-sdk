@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * bollardeck.keymap: what a gesture means, by keymap version 2.
+ * bollardeck.keymap: what a gesture means, by keymap version 3 (a version 2 keymap reads the same).
  *
  * The twin of python/bollardeck/device/keymap.py, held to conformance/gestures/resolve.json.
  * The platform's keymap is bollardeck.constants.KEYMAP; any other may be passed in.
@@ -34,7 +34,7 @@
 (function (root) {
   "use strict";
 
-  var RAW = "raw", VERSION = 2;
+  var RAW = "raw", VERSION = 3, READS = [2, 3];
   var bollardeck;                   // set at the bottom of this file
 
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -75,8 +75,8 @@
       throw new RangeError(JSON.stringify(gesture) + " is not a gesture name (one of " + names.join(", ") + ")");
     }
     if (keymap === undefined || keymap === null) keymap = constant("KEYMAP");
-    if (!isObject(keymap) || keymap.v !== VERSION) {
-      throw new RangeError("this is keymap version " + JSON.stringify(isObject(keymap) ? keymap.v : keymap) + "; bollardeck reads version " + VERSION);
+    if (!isObject(keymap) || READS.indexOf(keymap.v) < 0) {
+      throw new RangeError("this is keymap version " + JSON.stringify(isObject(keymap) ? keymap.v : keymap) + "; bollardeck reads versions 2 and 3");
     }
     var always = map(keymap, "always");
     if (has(always, gesture)) return answer("always", "do", always[gesture]);
@@ -128,7 +128,14 @@
     return bollardeck.gestures.combosFromKeymap(keymap === undefined || keymap === null ? constant("KEYMAP") : keymap, contexts);
   }
 
-  var api = { RAW: RAW, VERSION: VERSION, isGesture: isGesture, resolve: resolve, wantsRaw: wantsRaw, problems: problems, combos: combos };
+  // The tap holds an engine needs for this keymap (bollardeck.gestures.tapHoldsFromKeymap): which
+  // buttons the keymap binds tap<b>x2hold on, in prompt, idle, always and `contexts`.
+  function tapHolds(keymap, contexts) {
+    return bollardeck.gestures.tapHoldsFromKeymap(keymap === undefined || keymap === null ? constant("KEYMAP") : keymap, contexts);
+  }
+
+  var api = { RAW: RAW, VERSION: VERSION, READS: READS, isGesture: isGesture, resolve: resolve, wantsRaw: wantsRaw, problems: problems, combos: combos,
+              tapHolds: tapHolds };
 
   bollardeck = (typeof root.bollardeck === "object" && root.bollardeck) ||
     ((typeof module === "object" && module.exports && typeof require === "function") ? require("./bollardeck.js") : (root.bollardeck = {}));

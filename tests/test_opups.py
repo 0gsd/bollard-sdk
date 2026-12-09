@@ -63,6 +63,8 @@ class Vectors(unittest.TestCase):
         for c in B["content"]:
             self.assertEqual(opups.content_hash(c["record"]), c["content_hash"], c.get("name"))
         rec = B["content"][0]["record"]
+        for odd in (5, True, ["en"], ""):       # only a non-empty string is shown, as in JS
+            self.assertEqual(opups.content_hash(dict(rec, locale=odd)), opups.content_hash(rec))
         self.assertEqual((opups.subject_hash(rec["subject"]), opups.content_hash(rec)),
                          (rec["subject_hash"], rec["content_hash"]), "the contract's own example record")
         for bad in ({"a": 1.5}, {"a": 1.0}, {"é": 1}, {"a": "\ud800"}, {"a": 2 ** 53}, {"a": object()}):
@@ -115,15 +117,20 @@ class Vectors(unittest.TestCase):
         for c in R["cases"]:
             with self.subTest(c["name"]):
                 try:
-                    service.verify_receipt(c["jws"], keys=R["keys"], **c["args"])
+                    service.verify_receipt(c["jws"], keys=c.get("keys", R["keys"]), **c["args"])
                     got = None
                 except service.ReceiptError as e:
                     got = e.code
                 self.assertEqual(got, c["want"])
+        ok = next(c for c in R["cases"] if c["name"] == "approved at passkey")
+        for bad in ("picks", "a", ["iss"], ["Picks"], None, {"picks": 1}):   # a bare string is not a set of letters
+            with self.subTest(understood=bad), self.assertRaises(ValueError):
+                service.verify_receipt(ok["jws"], keys=R["keys"], understood=bad, **ok["args"])
         for c in H["cases"]:
             with self.subTest(c["name"]):
                 try:
-                    service.verify_hook(c["headers"], c["body"].encode(), sender_id=c["sender_id"], keys=H["keys"], now=c["now"])
+                    service.verify_hook(c["headers"], c["body"].encode(), sender_id=c["sender_id"],
+                                        keys=c.get("keys", H["keys"]), now=c["now"])
                     got = None
                 except service.HookError as e:
                     got = e.code

@@ -29,7 +29,8 @@ routine's hook functions at six fixed points of a song; every hook is optional.
 `ctx` gives every hook: `ctx.rng` (a seeded random.Random: use it, so the song stays
 reproducible), `ctx.log(text)`, `ctx.folder` (the one place you may write), `ctx.corpus`
 (read-only ids, labels, summaries, DNA), `ctx.roster`, `ctx.taste_dna`, `ctx.device`, `ctx.part`,
-`ctx.take`, `ctx.song_id`, `ctx.api`.
+`ctx.take`, `ctx.song_id`, `ctx.api`, and in `on_plan` `ctx.plan_fixed` (the edits the host
+holds fixed on this plan).
 
 The rules:
 
@@ -78,6 +79,11 @@ the first routine with a name wins, and they run in (manifest `order`, discovery
 
 `Factory` tells the routine API what a chord, a note and a bar are in your program; it carries
 no music theory of its own. A hook that needs it and finds none raises `RoutineSetupError`.
+A host whose parts have meters of their own passes `part_bar_ticks(part)`, the part's bar in
+ticks; a part ends at its bars times that, and a note must start before it.
+Its optional `plan_fixed(plan)` names the `on_plan` edits a plan does not allow, from `PLAN_FIXABLE`
+(`order`, `progression`, `bars`, `energy`, `label`): for a plan whose other data is derived from
+them. `on_plan`'s rules bind only what a routine changes; what the composer made stands.
 
 A routine may not import the modules in `BANNED_IMPORTS` (the network, other processes, foreign
 code). Your program has modules of its own that a routine must not reach, the ones that write
@@ -88,13 +94,13 @@ from . import manifest, sim, yamlsubset
 from .errors import RoutineError, RoutineSetupError
 from .manifest import (API_VERSION, DEFAULT_ORDER, ENTRY_NAME, HARD_LIMITS, HOOKS, MANIFEST_NAME, NAME_RE,
                        ManifestError, parse_manifest)
-from .runner import (BANNED_IMPORTS, DIRECTIVE_RE, ENV_DATA_DIR, ENV_OFF, ENV_PATHS, CorpusView, Factory, Routine,
-                     RoutineContext, RoutineSet, VerdictView, check_source, default_routine_dirs, discover, freeze,
+from .runner import (BANNED_IMPORTS, DIRECTIVE_RE, ENV_DATA_DIR, ENV_OFF, ENV_PATHS, PLAN_FIXABLE, CorpusView, Factory,
+                     Routine, RoutineContext, RoutineSet, VerdictView, check_source, default_routine_dirs, discover, freeze,
                      is_hosted_service, is_package, load_routine, load_routines, main, thaw)
 
 __all__ = ["API_VERSION", "HOOKS", "HARD_LIMITS", "MANIFEST_NAME", "ENTRY_NAME", "NAME_RE", "DEFAULT_ORDER",
            "DIRECTIVE_RE", "BANNED_IMPORTS", "ENV_PATHS", "ENV_OFF", "ENV_DATA_DIR",
-           "RoutineError", "RoutineSetupError", "ManifestError", "Factory", "Routine", "RoutineSet",
+           "RoutineError", "RoutineSetupError", "ManifestError", "Factory", "PLAN_FIXABLE", "Routine", "RoutineSet",
            "RoutineContext", "CorpusView", "VerdictView", "freeze", "thaw", "parse_manifest", "check_source",
            "is_package", "discover", "default_routine_dirs", "load_routine", "load_routines",
            "is_hosted_service", "main", "manifest", "sim", "yamlsubset"]

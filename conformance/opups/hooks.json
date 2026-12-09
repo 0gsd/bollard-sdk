@@ -1,6 +1,6 @@
 {
  "version": 1,
- "about": "verify_hook cases (OPUPS.md §11.3). body is the raw body (UTF-8); want is null when the delivery passes, else the HookError code of the first check that refuses it. TEST keys as in receipts.json.",
+ "about": "verify_hook cases (OPUPS.md §11.3). body is the raw body (UTF-8); want is null when the delivery passes, else the HookError code of the first check that refuses it. A case's own keys, when present, replace the file's. TEST keys as in receipts.json.",
  "keys": {
   "keys": [
    {
@@ -131,6 +131,95 @@
    "sender_id": "cores-fyi",
    "now": 1795200120,
    "want": "signature"
+  },
+  {
+   "name": "a set with a key of a use it does not know",
+   "headers": {
+    "Opups-Signature": "t=1795200120,kid=oph-20000102,sig=THDMebaHAE7_hh0FYBcdG5P2P25IePTnHKlZxkynDd1pfCLRh71WO53wO5ZvJVr-wG6HcjBgTPPYhr4xcPEkCA"
+   },
+   "body": "{\"v\":1,\"event\":\"opup.answered\",\"event_id\":\"ev_0011223344556677\",\"aud\":\"cores-fyi\",\"id\":\"opup_1a2b3c4d5e6f7081\",\"sub\":\"K3QFZ7WBNM2XDYP4RA6T\",\"state\":\"answered\",\"answer\":{\"kind\":\"choice\",\"value\":[\"weekly\"]},\"assurance\":\"tap\",\"receipt\":\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImNob2ljZSIsInZhbHVlIjpbIndlZWtseSJdfSwiYXNzdXJhbmNlIjoidGFwIiwiYXVkIjoiY29yZXMtZnlpIiwiY29udGVudF9oYXNoIjoiY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYyIsImlhdCI6MTc5NTIwMDAwMCwiaXNzIjoiaHR0cHM6Ly9wb3Bib2xsLmNvbSIsImp0aSI6InJjcHRfMDAxMTIyMzM0NDU1NjY3Nzg4OTkiLCJvcHVwIjoib3B1cF8xYTJiM2M0ZDVlNmY3MDgxIiwic2VuZGVyX2tpbmQiOiJhZ2VudCIsInN1YiI6IkszUUZaN1dCTk0yWERZUDRSQTZUIiwic3ViamVjdF9oYXNoIjoiYWQ2Yzg0NjgzZTg0MzMzNzkwNjNlNzY3M2Y4MzkzNGRhZWFkMTQwNGEzMDlhNjI1ZWEzZTY0YTNkODc5ZDQwMSIsInZlciI6MX0.FDZ4dOCqCrkaXdQKHpDX-fgoB_pbUQvJVQrLg2WUcNAh_wCd583V592khNMsfW9ybYz6WknaxTaF_F_k9is8CA\",\"at_ms\":1795200120000,\"link_requested\":false}",
+   "sender_id": "cores-fyi",
+   "now": 1795200120,
+   "want": null,
+   "keys": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ciOmjEztK_kaxQcETks2MrQ4DZPVkHJbKvWhP1t4p-E",
+      "kid": "ots-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "timestamp"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "jNncIn39sVi9QNd92PH8zQ2wp38sf5-BgV2uP4xMXMM",
+      "kid": "oph-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "webhook"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a webhook key with a member it does not know is skipped",
+   "headers": {
+    "Opups-Signature": "t=1795200120,kid=oph-20000102,sig=THDMebaHAE7_hh0FYBcdG5P2P25IePTnHKlZxkynDd1pfCLRh71WO53wO5ZvJVr-wG6HcjBgTPPYhr4xcPEkCA"
+   },
+   "body": "{\"v\":1,\"event\":\"opup.answered\",\"event_id\":\"ev_0011223344556677\",\"aud\":\"cores-fyi\",\"id\":\"opup_1a2b3c4d5e6f7081\",\"sub\":\"K3QFZ7WBNM2XDYP4RA6T\",\"state\":\"answered\",\"answer\":{\"kind\":\"choice\",\"value\":[\"weekly\"]},\"assurance\":\"tap\",\"receipt\":\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImNob2ljZSIsInZhbHVlIjpbIndlZWtseSJdfSwiYXNzdXJhbmNlIjoidGFwIiwiYXVkIjoiY29yZXMtZnlpIiwiY29udGVudF9oYXNoIjoiY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYyIsImlhdCI6MTc5NTIwMDAwMCwiaXNzIjoiaHR0cHM6Ly9wb3Bib2xsLmNvbSIsImp0aSI6InJjcHRfMDAxMTIyMzM0NDU1NjY3Nzg4OTkiLCJvcHVwIjoib3B1cF8xYTJiM2M0ZDVlNmY3MDgxIiwic2VuZGVyX2tpbmQiOiJhZ2VudCIsInN1YiI6IkszUUZaN1dCTk0yWERZUDRSQTZUIiwic3ViamVjdF9oYXNoIjoiYWQ2Yzg0NjgzZTg0MzMzNzkwNjNlNzY3M2Y4MzkzNGRhZWFkMTQwNGEzMDlhNjI1ZWEzZTY0YTNkODc5ZDQwMSIsInZlciI6MX0.FDZ4dOCqCrkaXdQKHpDX-fgoB_pbUQvJVQrLg2WUcNAh_wCd583V592khNMsfW9ybYz6WknaxTaF_F_k9is8CA\",\"at_ms\":1795200120000,\"link_requested\":false}",
+   "sender_id": "cores-fyi",
+   "now": 1795200120,
+   "want": "unknown_key",
+   "keys": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "jNncIn39sVi9QNd92PH8zQ2wp38sf5-BgV2uP4xMXMM",
+      "kid": "oph-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "webhook",
+      "exp": 1795286520
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ohyfUrIHcfOuTdvJN6HQBYEezKYRMHpsIkRpFbwCXrw",
+      "kid": "opr-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "receipt"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a set of keys it does not know",
+   "headers": {
+    "Opups-Signature": "t=1795200120,kid=oph-20000102,sig=THDMebaHAE7_hh0FYBcdG5P2P25IePTnHKlZxkynDd1pfCLRh71WO53wO5ZvJVr-wG6HcjBgTPPYhr4xcPEkCA"
+   },
+   "body": "{\"v\":1,\"event\":\"opup.answered\",\"event_id\":\"ev_0011223344556677\",\"aud\":\"cores-fyi\",\"id\":\"opup_1a2b3c4d5e6f7081\",\"sub\":\"K3QFZ7WBNM2XDYP4RA6T\",\"state\":\"answered\",\"answer\":{\"kind\":\"choice\",\"value\":[\"weekly\"]},\"assurance\":\"tap\",\"receipt\":\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoib3ByLTIwMDAwMTAyIiwidHlwIjoib3B1cHMtZGVjaXNpb24rand0In0.eyJhbnN3ZXIiOnsia2luZCI6ImNob2ljZSIsInZhbHVlIjpbIndlZWtseSJdfSwiYXNzdXJhbmNlIjoidGFwIiwiYXVkIjoiY29yZXMtZnlpIiwiY29udGVudF9oYXNoIjoiY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYyIsImlhdCI6MTc5NTIwMDAwMCwiaXNzIjoiaHR0cHM6Ly9wb3Bib2xsLmNvbSIsImp0aSI6InJjcHRfMDAxMTIyMzM0NDU1NjY3Nzg4OTkiLCJvcHVwIjoib3B1cF8xYTJiM2M0ZDVlNmY3MDgxIiwic2VuZGVyX2tpbmQiOiJhZ2VudCIsInN1YiI6IkszUUZaN1dCTk0yWERZUDRSQTZUIiwic3ViamVjdF9oYXNoIjoiYWQ2Yzg0NjgzZTg0MzMzNzkwNjNlNzY3M2Y4MzkzNGRhZWFkMTQwNGEzMDlhNjI1ZWEzZTY0YTNkODc5ZDQwMSIsInZlciI6MX0.FDZ4dOCqCrkaXdQKHpDX-fgoB_pbUQvJVQrLg2WUcNAh_wCd583V592khNMsfW9ybYz6WknaxTaF_F_k9is8CA\",\"at_ms\":1795200120000,\"link_requested\":false}",
+   "sender_id": "cores-fyi",
+   "now": 1795200120,
+   "want": "no_usable_key",
+   "keys": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "jNncIn39sVi9QNd92PH8zQ2wp38sf5-BgV2uP4xMXMM",
+      "kid": "oph-20000102",
+      "alg": "Ed25519",
+      "use": "sig",
+      "opups_use": "webhook",
+      "exp": 1795286520
+     }
+    ]
+   }
   },
   {
    "name": "a body that is not an event",
