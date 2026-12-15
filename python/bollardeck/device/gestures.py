@@ -88,10 +88,14 @@ then a third press held (rule 11). `<b>` is 1, 2 or 3.
    button with a tap hold after n taps, a chain of n taps does not end at n (it waits for its
    window, as for a longer combo), and when the next press begins in time and becomes a hold,
    the chain and that press are one gesture, `tap<b>x<n>hold`, reported when the press has
-   lasted `hold_ms` (its release then means nothing) or, for a press fed as a key event, when
-   its release is read, stamped `hold_ms` after it began. A pending chain an announced press
-   holds back (rule 9) is held until that press's release is read or it is given up, not only
-   for `hold_ms`. A tap hold costs no delay on a button whose longest combo is longer than n;
+   lasted `hold_ms` (its release then means nothing). A press a key source only announced
+   (rule 9) is reported by the second `tick` that finds it past `hold_ms` with no release read in
+   between, or when its release is read if that is first; either way it is stamped `hold_ms`
+   after it began. Two ticks, because one alone may be a host catching up after a stall, with
+   the release still unread in its queue. This is the one gesture an announcement can become
+   before its release; the release then means nothing, whatever it says. Until then the pending
+   chain is held back, until the press's release is read or it is given up, not only for
+   `hold_ms`. A tap hold costs no delay on a button whose longest combo is longer than n;
    elsewhere it makes the chain wait out its window, as a longer combo would. Its `kind` is
    "taphold", its `count` n. `tap_holds_from_keymap` reads a keymap's.
 
@@ -212,6 +216,8 @@ class GestureEngine:
         self._fed: Optional[Any] = None             # the latest time the host itself gave
         self._down: Dict[int, List[Any]] = {}       # button -> [down_ms, hold already fired]
         self._began: Dict[int, Any] = {}            # button -> when a key source said a press began (a hint)
+        self._due: Optional[Tuple[Any, Any]] = None  # an announced tap hold a tick found past hold_ms: (press, tick)
+        self._told: Dict[int, Any] = {}             # button -> the announced press already reported (rule 11)
         self._chain_holds: List[Any] = []           # how long each pending tap lasted, oldest first
         self._chain_dropped = False                 # set_combos took the pending chain's combos away
         self._chain_button: Optional[int] = None
@@ -244,18 +250,23 @@ class GestureEngine:
         return bool(self._began) if button is None else button in self._began
 
     def next_deadline_ms(self) -> Optional[int]:
-        """The earliest time at which `tick` would report something if nothing else happens; None
-        when nothing is waiting on the clock."""
+        """The earliest time at which `tick` has something to do if nothing else happens; None when
+        nothing is waiting on the clock. That tick reports something, but for an announced tap
+        hold, which takes the tick after it too (rule 11): ask again after each tick."""
         if self._chain_dropped and self._chain_count:
             return self._now or 0
         times = [d + self.hold_ms for d, held in self._down.values() if not held]
         if self._chain_count and not self._chain_open:
             began = self._began.get(self._chain_button)
             closes = self._chain_release + self.tap_follow_ms
-            # An announced press that began inside the window holds it until it could no longer
-            # be a tap, or until it is given up on, whichever is sooner.
-            until = None if began is None or began > closes else self._hint_until(began)
-            times.append(closes + 1 if until is None else max(closes + 1, until))
+            if self._announced_hold(began) is not None:
+                press = (self._chain_button, began)      # rule 11: the tick that finds it, then the next one
+                times.append(self._due[1] + 1 if self._due and self._due[0] == press else began + self.hold_ms)
+            else:
+                # An announced press that began inside the window holds it until it could no longer
+                # be a tap, or until it is given up on, whichever is sooner.
+                until = None if began is None or began > closes else self._hint_until(began)
+                times.append(closes + 1 if until is None else max(closes + 1, until))
         return min(times) if times else None
 
     def set_combos(self, combos: Optional[Mapping[Any, Iterable[int]]] = None,
@@ -277,7 +288,32 @@ class GestureEngine:
 
     def tick(self, t_ms: int) -> List[Gesture]:
         """Say what time it is. Returns what became certain since the last call."""
-        return self._advance(self._time(t_ms, host=True))
+        t = self._time(t_ms, host=True)
+        return self._advance(t) + self._announced(t)
+
+    def _announced_hold(self, began: Any) -> Any:
+        """`began`, if the press announced then is the third press of a tap hold (rule 11), else None."""
+        if (began is None or self._chain_open or not self._chain_count
+                or self._chain_count not in self.tap_holds.get(self._chain_button, ())
+                or began > self._chain_release + self.tap_follow_ms):
+            return None
+        return began
+
+    def _announced(self, t: Any) -> List[Gesture]:
+        """The tap hold of an announced press, at the second tick that finds it past hold_ms (rule 11)."""
+        b = self._chain_button
+        began = self._announced_hold(self._began.get(b))
+        if began is None or t < began + self.hold_ms:
+            self._due = None
+            return []
+        if self._due is None or self._due[0] != (b, began):
+            self._due = ((b, began), t)
+            return []
+        if t <= self._due[1]:
+            return []
+        self._due = None
+        self._told[b] = began
+        return [self._tap_hold(b, began + self.hold_ms, self.hold_ms)]
 
     def down(self, button: int, t_ms: int) -> List[Gesture]:
         return self._down_at(self._button(button), t_ms, host=True)
@@ -298,7 +334,7 @@ class GestureEngine:
     def up(self, button: int, t_ms: int) -> List[Gesture]:
         b = self._button(button)
         if b in self._down:
-            self._began.pop(b, None)                  # an edge is the truth: a hint for this button is over
+            self._unhint(b)                           # an edge is the truth: a hint for this button is over
         return self._up(b, t_ms, host=True)
 
     def _up(self, b: int, t_ms: int, host: bool = False) -> List[Gesture]:
@@ -314,7 +350,7 @@ class GestureEngine:
     def cancel(self, button: int, t_ms: int) -> List[Gesture]:
         b, t = self._button(button), self._time(t_ms, host=True)
         out = self._advance(t)
-        self._began.pop(b, None)                      # a cancelled press takes its announcement with it
+        self._unhint(b)                               # a cancelled press takes its announcement with it
         if b not in self._down:
             return out
         self._down.pop(b)
@@ -354,10 +390,11 @@ class GestureEngine:
         # it is matched first, however late it is read.
         self._forget_lost(read_at, keep=None if event.get("down") else b)
         if event.get("down"):
+            self._unhint(b)
             self._began[b] = release                                     # a hint, and nothing more
             return []
         if b in self._down:
-            self._began.pop(b, None)
+            self._unhint(b)
             return self._up(b, max(release, self._now or release), host=True)   # the end of a press down() began
         began = self._began.get(b)
         stated = event.get("hold_ms")
@@ -372,11 +409,14 @@ class GestureEngine:
                 own_time = event.get("t_ms") is not None
                 belongs = (abs(starts - began) <= PRESS_MATCH_MS if own_time else starts >= began - PRESS_MATCH_MS)
                 stale = starts > began                                   # the announced press was lost
+            told = belongs and b in self._told
             if belongs or stale:
-                del self._began[b]
+                self._unhint(b)
             if not belongs:
                 began = None
             self._forget_lost(read_at)                                   # a hint this release was not for
+            if told:
+                return self._dropped(self._now)                          # reported while it was down (rule 11)
         held = max(0, int(stated or 0))
         if began is not None:
             release = began + held                                       # placed by its beginning
@@ -503,7 +543,11 @@ class GestureEngine:
         """Drop the hint of a press whose release has not come press_lost_ms after it began
         (except button `keep`'s, whose release is being read)."""
         for b in [b for b, began in self._began.items() if b != keep and t - began > self.press_lost_ms]:
-            del self._began[b]
+            self._unhint(b)
+
+    def _unhint(self, b: int) -> None:
+        self._began.pop(b, None)
+        self._told.pop(b, None)
 
     def _held_back(self, t: Any) -> bool:
         """Is the pending chain waiting on an announced press that began in its window and may

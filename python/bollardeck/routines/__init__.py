@@ -29,7 +29,8 @@ routine's hook functions at six fixed points of a song; every hook is optional.
 `ctx` gives every hook: `ctx.rng` (a seeded random.Random: use it, so the song stays
 reproducible), `ctx.log(text)`, `ctx.folder` (the one place you may write), `ctx.corpus`
 (read-only ids, labels, summaries, DNA), `ctx.roster`, `ctx.taste_dna`, `ctx.device`, `ctx.part`,
-`ctx.take`, `ctx.song_id`, `ctx.api`, and in `on_plan` `ctx.plan_fixed` (the edits the host
+`ctx.take`, `ctx.song_id`, `ctx.api`, `ctx.bar_ticks(part)` and `ctx.meter(part)` (a part's own bar and
+time signature; `ctx.part["bar_ticks"]` and `ctx.part["meter"]` say the same of the current part), and in `on_plan` `ctx.plan_fixed` (the edits the host
 holds fixed on this plan).
 
 The rules:
@@ -80,7 +81,8 @@ the first routine with a name wins, and they run in (manifest `order`, discovery
 `Factory` tells the routine API what a chord, a note and a bar are in your program; it carries
 no music theory of its own. A hook that needs it and finds none raises `RoutineSetupError`.
 A host whose parts have meters of their own passes `part_bar_ticks(part)`, the part's bar in
-ticks; a part ends at its bars times that, and a note must start before it.
+ticks; a part ends at its bars times that, and a note must start before it. `part_meter(part)`
+is the same part's time signature, (numerator, denominator); without it every part is (4, 4).
 Its optional `plan_fixed(plan)` names the `on_plan` edits a plan does not allow, from `PLAN_FIXABLE`
 (`order`, `progression`, `bars`, `energy`, `label`): for a plan whose other data is derived from
 them. `on_plan`'s rules bind only what a routine changes; what the composer made stands.

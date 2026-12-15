@@ -48,7 +48,8 @@
  *     closed until the press ends or has lasted holdMs, and the press is then placed at
  *     began .. began + hold_ms. A beginning whose release never comes is a lost press: it yields
  *     nothing, the next press on that button is its own, and the hint is forgotten after
- *     pressLostMs. A hold that arrives as a key event is reported when its release is read.
+ *     pressLostMs. A hold that arrives as a key event is reported when its release is read
+ *     (a tap hold may be sooner: rule 11).
  *     A release is matched to a beginning before the beginning is believed. One that states
  *     its own t_ms and hold_ms describes a press that began at t_ms - hold_ms: it belongs to
  *     the announced press only when that is within PRESS_MATCH_MS of the announcement (so the
@@ -66,10 +67,12 @@
  *     without one rules 1 to 10 are all there is. On a button with a tap hold after n taps, a
  *     chain of n taps does not end at n (it waits for its window), and when the next press
  *     begins in time and becomes a hold, the chain and that press are one gesture,
- *     tap<b>x<n>hold (kind "taphold", count n), reported when the press has lasted holdMs, or,
- *     fed as a key event, when its release is read, stamped holdMs after it began. A pending
- *     chain an announced press holds back is held until that release is read or the press is
- *     given up. No delay on a button whose longest combo is longer than n; elsewhere the chain
+ *     tap<b>x<n>hold (kind "taphold", count n), reported when the press has lasted holdMs. A
+ *     press a key source only announced is reported by the second tick that finds it past holdMs
+ *     with no release read in between (one tick alone may be a host catching up after a stall),
+ *     or when its release is read if that is first; stamped holdMs after it began either way, and
+ *     once it is reported its release means nothing. A pending chain an announced press holds
+ *     back is held until that release is read or the press is given up. No delay on a button whose longest combo is longer than n; elsewhere the chain
  *     waits out its window, as a longer combo would. tapHoldsFromKeymap reads a keymap's.
  *
  * The clock is yours to keep: the engine throws when a time is earlier than the last one it was
@@ -178,6 +181,8 @@
     var fed = null;                 // the latest time the host itself gave
     var down = {};                  // button -> [down time, hold already fired]
     var began = {};                 // button -> when a key source said a press began (a hint)
+    var due = null;                 // an announced tap hold a tick found past holdMs: [button, began, tick]
+    var told = {};                  // button -> the announced press was already reported (rule 11)
     var chainHolds = [];            // how long each pending tap lasted, oldest first
     var chainDropped = false;       // setCombos took the pending chain's combos away: report it
     var chainButton = null, chainCount = 0;
@@ -191,7 +196,23 @@
     // Drop the hint of a press whose release has not come pressLostMs after it began.
     // (Except button `keep`'s, whose release is being read.)
     function forgetLost(t, keep) {
-      Object.keys(began).forEach(function (b) { if (+b !== keep && t - began[b] > lostMs) delete began[b]; });
+      Object.keys(began).forEach(function (b) { if (+b !== keep && t - began[b] > lostMs) unhint(b); });
+    }
+    function unhint(b) { delete began[b]; delete told[b]; }
+    // Is the press announced on the chain's button the held press of a tap hold (rule 11)?
+    function announcedHold() {
+      return chainCount > 0 && !chainOpen && has(began, chainButton) && (tapHolds[chainButton] || []).indexOf(chainCount) >= 0 &&
+        began[chainButton] <= chainRelease + followMs;
+    }
+    // The tap hold of an announced press, at the second tick that finds it past holdMs (rule 11).
+    function announced(t) {
+      var b = chainButton;
+      if (!announcedHold() || t < began[b] + holdMs) { due = null; return []; }
+      if (due === null || due[0] !== b || due[1] !== began[b]) { due = [b, began[b], t]; return []; }
+      if (t <= due[2]) return [];
+      due = null;
+      told[b] = true;
+      return [tapHold(b, began[b] + holdMs, holdMs)];
     }
     // Is the pending chain waiting on an announced press that began in its window and may still
     // be a tap at time t?
@@ -363,14 +384,20 @@
       // expected?
       waiting: function (b) { return b === undefined ? Object.keys(began).length > 0 : has(began, b); },
 
-      // The earliest time at which tick would report something if nothing else happens.
+      // The earliest time at which tick has something to do if nothing else happens. That tick
+      // reports something, but for an announced tap hold, which takes the tick after it too
+      // (rule 11): ask again after each tick.
       nextDeadlineMs: function () {
         var best = null;
         Object.keys(down).forEach(function (b) {
           if (!down[b][1] && (best === null || down[b][0] + holdMs < best)) best = down[b][0] + holdMs;
         });
         if (chainDropped && chainCount) return now === null ? 0 : now;
-        if (chainCount && !chainOpen) {
+        if (announcedHold()) {
+          var press = began[chainButton];
+          var look = due !== null && due[0] === chainButton && due[1] === press ? due[2] + 1 : press + holdMs;
+          if (best === null || look < best) best = look;
+        } else if (chainCount && !chainOpen) {
           // An announced press that began inside the window holds it until it could no longer be a tap.
           // ... or until it is given up on, whichever is sooner.
           var closes = chainRelease + followMs, at = closes + 1;
@@ -383,20 +410,20 @@
       },
 
       // Say what time it is. Returns what became certain since the last call.
-      tick: function (tMs) { return advance(time(tMs, true)); },
+      tick: function (tMs) { var t = time(tMs, true), out = advance(t); return out.concat(announced(t)); },
 
       down: function (b, tMs) { return pressDown(button(b), tMs, true); },
 
       up: function (b, tMs) {
         button(b);
-        if (api.isDown(b)) delete began[b];                     // an edge is the truth: a hint for this button is over
+        if (api.isDown(b)) unhint(b);                           // an edge is the truth: a hint for this button is over
         return up(b, tMs, true);
       },
 
       cancel: function (b, tMs) {
         button(b);
         var t = time(tMs, true), out = advance(t);
-        delete began[b];                                        // a cancelled press takes its announcement with it
+        unhint(b);                                              // a cancelled press takes its announcement with it
         if (!api.isDown(b)) return out;
         delete down[b];
         if (chainCount && chainButton === b && chainOpen) {
@@ -421,9 +448,9 @@
         // Give up announcements nothing has been read for, but not the one this release may end:
         // it is matched first, however late it is read.
         forgetLost(readAt, event.down ? null : b);
-        if (event.down) { began[b] = release; return []; }      // a hint, and nothing more
+        if (event.down) { unhint(b); began[b] = release; return []; }      // a hint, and nothing more
         if (api.isDown(b)) {                                    // the end of a press down() began
-          delete began[b];
+          unhint(b);
           return up(b, now === null ? release : Math.max(release, now), true);
         }
         var hinted = has(began, b), start0 = began[b];
@@ -441,9 +468,11 @@
             belongs = ownTime ? Math.abs(starts - start0) <= match : starts >= start0 - match;
             stale = starts > start0;                            // the announced press was lost
           }
-          if (belongs || stale) delete began[b];
+          var reported = belongs && has(told, b);
+          if (belongs || stale) unhint(b);
           hinted = belongs;
           forgetLost(readAt);                                   // a hint this release was not for
+          if (reported) return dropped(now);                    // reported while it was down (rule 11)
         }
         var held = Math.max(0, Math.trunc(+stated || 0));
         if (hinted) release = start0 + held;                    // placed by its beginning

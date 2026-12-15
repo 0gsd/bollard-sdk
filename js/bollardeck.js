@@ -33,7 +33,7 @@
   // A part loaded before this file has already made the object: fill it in, do not replace it.
   var bollardeck = (root.bollardeck && typeof root.bollardeck === "object") ? root.bollardeck : {};
   var core = {
-    version: "0.8.0",
+    version: "0.9.0",
     speaks: {
       bollardeck: "bollardeck/1",
       routine_api: 1,
@@ -48,7 +48,7 @@
       opup: 1,
       decision: "decision/1",
     },
-    minBollawax: "0.5.0",
+    minBollawax: "0.5.1",
   };
   Object.keys(core).forEach(function (k) { bollardeck[k] = core[k]; });
   // BEGIN GENERATED CONSTANTS (tools/generate.py writes this block from constants/constants.json)

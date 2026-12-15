@@ -587,6 +587,43 @@ class Hooks(Folder):
             with self.assertRaisesRegex(RoutineSetupError, "part_bar_ticks"):
                 rset.part_candidate(part, [note], take=1)
 
+    def test_a_routine_reads_a_part_s_own_meter(self):
+        """ctx.bar_ticks(part) and ctx.meter(part) in every hook that has a part, and the same two in ctx.part."""
+        path = self.routine("counter", '''
+def on_plan(plan, ctx):
+    ctx.log("plan " + " ".join("%d/%d=%d" % (ctx.meter(p) + (ctx.bar_ticks(p),)) for p in plan.parts[:2]))
+
+def on_part_candidate(part, notes, ctx):
+    assert ctx.part["bar_ticks"] == ctx.bar_ticks(part) and tuple(ctx.part["meter"]) == ctx.meter(part)
+    ctx.log("take %d/%d=%d" % (ctx.meter(part) + (ctx.part["bar_ticks"],)))
+
+def on_verdict(part, verdicts, ctx):
+    ctx.log("judged in %d" % ctx.part["meter"][0])
+
+def on_overdub(plan, bus, ctx):
+    ctx.log("overdub %d" % ctx.bar_ticks(plan.parts[1]))
+''')
+        mixed = replace(sim.FACTORY, part_meter=lambda p: [6, 8] if p.part_index == 2 else [4, 4],
+                        part_bar_ticks=lambda p: 1440 if p.part_index == 2 else 1920)
+        for factory, want in ((mixed, ["plan 4/4=1920 6/8=1440", "take 6/8=1440", "judged in 6", "overdub 1440"]),
+                              (sim.FACTORY, ["plan 4/4=1920 4/4=1920", "take 4/4=1920", "judged in 4", "overdub 1920"])):
+            rset = load_routines([path], factory=factory)
+            rset.begin_song(song_id="s", rng_seed=1)
+            plan = rset.plan(sim.demo_plan(3))
+            part = plan.parts[1]
+            note = sim.NoteEvent(1, 60, 90, 0, 120)
+            rset.part_candidate(part, [note], take=1)
+            rset.verdict(part, [], take=1)
+            rset.overdub(plan, sim.Bus(locked_parts={2: [note]}))
+            report = rset.report()
+            self.assertEqual(report["routines_failed"], [])
+            self.assertEqual(report["routines_applied"][0]["log"], want)
+        for bad in ((6,), (6, 0), (6.0, 8), "68", None):
+            rset = load_routines([path], factory=replace(sim.FACTORY, part_meter=lambda p, b=bad: b))
+            rset.begin_song(song_id="s", rng_seed=1)
+            with self.assertRaisesRegex(RoutineSetupError, "part_meter"):
+                rset.part_candidate(sim.demo_plan(3).parts[0], [note], take=1)
+
     def test_a_suite_keeps_its_order(self):
         path = self.routine("shuffler", "def on_plan(plan, ctx):\n    plan.parts.reverse()\n")
         rset = load_routines([path], factory=sim.FACTORY)

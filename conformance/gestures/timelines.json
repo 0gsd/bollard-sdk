@@ -600,6 +600,45 @@
         {"t_ms": 400, "edge": "up", "button": 2, "emits": []},
         {"t_ms": 500, "edge": "combos", "combos": {"2": [2]}, "tap_holds": {}, "emits": []},
         {"t_ms": 510, "edge": "tick", "emits": [{"gesture": "tap2x2", "t_ms": 510}]}
+      ]},
+    {"name": "key-tap-hold-reported-while-it-is-held", "about": "An announced third press still down: the first tick past hold_ms reports nothing, the second reports the tap hold, stamped hold_ms after the press began. Its release then means nothing, and the next tap is a tap of its own.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 100, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 100}, "emits": []},
+        {"t_ms": 400, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 400}, "emits": []},
+        {"t_ms": 700, "edge": "key", "key": {"t": "key", "i": 2, "down": 1, "t_ms": 700}, "emits": []},
+        {"t_ms": 1499, "edge": "tick", "emits": []},
+        {"t_ms": 1500, "edge": "tick", "emits": []},
+        {"t_ms": 1550, "edge": "tick", "emits": [{"gesture": "tap2x2hold", "t_ms": 1500, "hold_ms": 800}]},
+        {"t_ms": 1600, "edge": "tick", "emits": []},
+        {"t_ms": 2700, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 2000, "t_ms": 2700}, "emits": []},
+        {"t_ms": 3100, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 3100}, "emits": []},
+        {"t_ms": 3601, "edge": "tick", "emits": [{"gesture": "tap2", "t_ms": 3600, "hold_ms": 100}]}
+      ]},
+    {"name": "key-tap-hold-one-late-tick-is-not-enough", "about": "A host that stalled: its one tick falls after hold_ms, and the third press's release, unread until then, says it was a tap. It is the triple tap.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 100, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 100}, "emits": []},
+        {"t_ms": 400, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 400}, "emits": []},
+        {"t_ms": 700, "edge": "key", "key": {"t": "key", "i": 2, "down": 1, "t_ms": 700}, "emits": []},
+        {"t_ms": 1600, "edge": "tick", "emits": []},
+        {"t_ms": 1601, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 200, "t_ms": 900}, "emits": [{"gesture": "tap2x3", "t_ms": 900, "hold_ms": 200}]},
+        {"t_ms": 9000, "edge": "tick", "emits": []}
+      ]},
+    {"name": "key-tap-hold-reported-then-its-release-is-lost", "about": "The tap hold is reported while the press is down and its release never comes. The next announced press on the button is a press of its own.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 100, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 100}, "emits": []},
+        {"t_ms": 400, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 400}, "emits": []},
+        {"t_ms": 700, "edge": "key", "key": {"t": "key", "i": 2, "down": 1, "t_ms": 700}, "emits": []},
+        {"t_ms": 1510, "edge": "tick", "emits": []},
+        {"t_ms": 1520, "edge": "tick", "emits": [{"gesture": "tap2x2hold", "t_ms": 1500, "hold_ms": 800}]},
+        {"t_ms": 3000, "edge": "key", "key": {"t": "key", "i": 2, "down": 1, "t_ms": 3000}, "emits": []},
+        {"t_ms": 3100, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 3100}, "emits": []},
+        {"t_ms": 3601, "edge": "tick", "emits": [{"gesture": "tap2", "t_ms": 3600, "hold_ms": 100}]}
+      ]},
+    {"name": "key-tap-hold-cancelled-after-it-is-reported", "about": "A cancel ends a reported press as its release would, and what follows starts afresh.", "config": {"hold_ms": 800, "tap_follow_ms": 500, "combos": {"2": [2, 3]}, "tap_holds": {"2": [2]}}, "events": [
+        {"t_ms": 100, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 100}, "emits": []},
+        {"t_ms": 400, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 100, "t_ms": 400}, "emits": []},
+        {"t_ms": 700, "edge": "key", "key": {"t": "key", "i": 2, "down": 1, "t_ms": 700}, "emits": []},
+        {"t_ms": 1510, "edge": "tick", "emits": []},
+        {"t_ms": 1520, "edge": "tick", "emits": [{"gesture": "tap2x2hold", "t_ms": 1500, "hold_ms": 800}]},
+        {"t_ms": 1900, "edge": "cancel", "button": 2, "emits": []},
+        {"t_ms": 3000, "edge": "key", "key": {"t": "key", "i": 2, "down": 0, "hold_ms": 900, "t_ms": 3000}, "emits": [{"gesture": "hold2", "t_ms": 2900, "hold_ms": 900}]}
       ]}
   ]
 }

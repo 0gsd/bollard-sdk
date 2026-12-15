@@ -74,12 +74,15 @@ class Factory:
                    ctx.plan_fixed
     part_bar_ticks optional: given a part, how long its bars are in ticks, for a host whose parts
                    have meters of their own (a 6/8 bar is 1440 ticks where a 4/4 one is 1920). A
-                   part ends at bars x this. None: every bar is ticks_per_bar, as before"""
+                   part ends at bars x this. None: every bar is ticks_per_bar, as before
+    part_meter     optional: given a part, its time signature as (numerator, denominator), which a
+                   routine reads as ctx.part["meter"]. None: every part is 4/4"""
     chords: Container[str]
     note_type: type
     ticks_per_bar: int
     plan_fixed: Optional[Callable[[Any], Iterable[str]]] = None
     part_bar_ticks: Optional[Callable[[Any], int]] = None
+    part_meter: Optional[Callable[[Any], Sequence[int]]] = None
 
 
 # What a host may hold fixed on one plan (Factory.plan_fixed): the part order and the part fields on_plan edits.
@@ -167,7 +170,9 @@ class RoutineContext:
     def __init__(self, *, routine: "Routine", hook: str, song_id: str, rng: random.Random,
                  corpus: CorpusView, roster: _Lazy, taste_dna: _Lazy, device: Mapping[str, Any],
                  part: Optional[Mapping[str, Any]], take: Optional[int], log: Callable[[str], None],
-                 plan_fixed: FrozenSet[str] = frozenset()):
+                 plan_fixed: FrozenSet[str] = frozenset(),
+                 bar_ticks: Optional[Callable[[Any], int]] = None,
+                 meter: Optional[Callable[[Any], Tuple[int, int]]] = None):
         self.routine_name = routine.name
         self.routine_version = routine.version
         self.hook = hook
@@ -183,6 +188,21 @@ class RoutineContext:
         self._log = log
         self.api = API_VERSION
         self.plan_fixed = frozenset(plan_fixed)
+        self._bar_ticks = bar_ticks
+        self._meter = meter
+
+    def bar_ticks(self, part: Any) -> int:
+        """How long one bar of `part` is, in ticks. `part` is a part object a hook was given: `on_part_candidate`'s
+        or `on_verdict`'s own, or one of `plan.parts`."""
+        if self._bar_ticks is None:
+            raise RoutineSetupError("this context has no factory to count bars with")
+        return self._bar_ticks(part)
+
+    def meter(self, part: Any) -> Tuple[int, int]:
+        """The time signature of `part`, (numerator, denominator): (4, 4), (6, 8) and so on."""
+        if self._meter is None:
+            raise RoutineSetupError("this context has no factory to read a meter with")
+        return self._meter(part)
 
     @property
     def roster(self) -> Mapping[str, Any]:
@@ -513,14 +533,16 @@ class RoutineSet:
 
         part_view = None
         if part is not None:
-            part_view = freeze({k: getattr(part, k) for k in ("part_index", "label", "category", "bars",
-                                                                "progression", "energy", "movement_index")})
+            part_view = freeze(dict({k: getattr(part, k) for k in ("part_index", "label", "category", "bars",
+                                                                   "progression", "energy", "movement_index")},
+                                    meter=self.part_meter(part), bar_ticks=self._bar_ticks(part)))
         ctx = RoutineContext(
             routine=r, hook=hook, song_id=self._song.get("song_id", ""),
             rng=random.Random(f"{self._song.get('seed')}|{r.name}|{hook}|"
                               f"{getattr(part, 'part_index', '')}|{take if take is not None else ''}"),
             corpus=self._song["corpus"], roster=self._song["roster"], taste_dna=self._song["taste"],
-            device=self._song["device"], part=part_view, take=take, log=_log, plan_fixed=plan_fixed)
+            device=self._song["device"], part=part_view, take=take, log=_log, plan_fixed=plan_fixed,
+            bar_ticks=self._bar_ticks, meter=self.part_meter)
         where = hook if part is None else f"{hook} part {part.part_index}" + (f" take {take}" if take else "")
         t0 = time.perf_counter()
         try:
@@ -535,15 +557,28 @@ class RoutineSet:
         rec["hooks_called"][hook] = rec["hooks_called"].get(hook, 0) + 1
         return True, result
 
-    def _part_end(self, part: Any) -> int:
-        """Where `part` ends, in ticks from its start: its bars times its own bar (Factory.part_bar_ticks), else
-        times ticks_per_bar. A note must start before it."""
+    def part_meter(self, part: Any) -> Tuple[int, int]:
+        """A part's time signature, (numerator, denominator): Factory.part_meter's answer, else (4, 4)."""
+        ask = self._need_factory().part_meter
+        sig = ask(part) if ask is not None else (4, 4)
+        if (not isinstance(sig, (list, tuple)) or len(sig) != 2
+                or any(isinstance(n, bool) or not isinstance(n, int) or n <= 0 for n in sig)):
+            raise RoutineSetupError(f"Factory.part_meter returned {sig!r} for part {getattr(part, 'part_index', '?')}: "
+                                    f"return (numerator, denominator), two whole numbers above 0")
+        return int(sig[0]), int(sig[1])
+
+    def _bar_ticks(self, part: Any) -> int:
+        """One bar of `part` in ticks: Factory.part_bar_ticks's answer, else ticks_per_bar."""
         factory = self._need_factory()
         bar = factory.part_bar_ticks(part) if factory.part_bar_ticks is not None else factory.ticks_per_bar
         if isinstance(bar, bool) or not isinstance(bar, int) or bar <= 0:
             raise RoutineSetupError(f"Factory.part_bar_ticks returned {bar!r} for part {getattr(part, 'part_index', '?')}: "
                                     f"return a whole number of ticks above 0")
-        return int(part.bars) * bar
+        return bar
+
+    def _part_end(self, part: Any) -> int:
+        """Where `part` ends, in ticks from its start: its bars times its own bar. A note must start before it."""
+        return int(part.bars) * self._bar_ticks(part)
 
     def _fail(self, r: Routine, where: str, exc: BaseException) -> None:
         self.state["failed"].append({"name": r.name, "version": r.version, "hook": where.split(" ")[0],

@@ -7,12 +7,12 @@
       "sha256": "893de4d3fc9d38ccb5704bcb1e350dedaf65c44f1ff04a338b94942f0f4d69e2"
     },
     "bollardeck.md": {
-      "bytes": 91640,
-      "sha256": "5f37eec62af0f67795e3e8eb8c5f48addc1df53db3af85a77ea7ed343cd3691c"
+      "bytes": 92533,
+      "sha256": "8f5a0e594c520f2755d50419ba1f971138428e1e72cd94cbd89dd0521c073815"
     },
     "index.md": {
-      "bytes": 21352,
-      "sha256": "4ffa9597bc0d789c21f35b987383b06fb0a3f7cc729865687e3fe518704812f0"
+      "bytes": 21362,
+      "sha256": "480c23558f61f061072e2acc116348956386b0082f2b04f9a5f46d85bed4a42b"
     },
     "popsniplish.md": {
       "bytes": 57397,
@@ -21,7 +21,7 @@
   },
   "published_at": "https://popboll.com/spec",
   "schema": "bollard-sdk.spec-sources/1",
-  "source_commit": "bc2bd366de8631630d6beb1eb731432fce46966c",
+  "source_commit": "49b669753354aa8806df66f987319b5beef209ce",
   "source_path": "docs/public/spec",
   "source_repository": "popbollard"
 }

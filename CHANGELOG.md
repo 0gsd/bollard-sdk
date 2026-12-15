@@ -1,7 +1,27 @@
 # Changelog
 
 What each version of the Bollawax Bollard SDK added and changed. The SDK has its own version, and
-its tags are the version number (`0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.7.1`, `0.7.2`, `0.8.0`); it is not the Bollawax image version.
+its tags are the version number (`0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.7.1`, `0.7.2`, `0.8.0`, `0.9.0`); it is not the Bollawax image version.
+
+## 0.9.0 (2026-12-15)
+
+For Bollawax 0.5.1. **Breaks first; the SDK has no outside users yet.** `MIN_BOLLAWAX` is 0.5.1. `SPEAKS` is unchanged.
+
+- **Changed: an announced tap hold is reported while the button is still down** (gesture engine, rule 11). A host that
+  feeds key events (a cart) used to get `tap2x2hold` at the release. Now the second `tick` past `HOLD_MS` with no
+  release read reports it, with the same `t_ms` (the third press plus `HOLD_MS`), `hold_ms` `HOLD_MS`, and the release
+  means nothing. One late tick is not enough, so a host catching up after a stall still reads a late tap as a tap.
+  `next_deadline_ms` / `nextDeadlineMs` then names the tick that finds the press, and after it the next one.
+  A host with no `tap_holds` sees no change. Four new vectors in `conformance/gestures/timelines.json`.
+- **Changed: `on_part_candidate` and `on_verdict` now need the set's factory** even where no note is checked, because
+  `ctx.part` says how long a bar is.
+- **Added: a routine can read a part's meter.** `ctx.bar_ticks(part)` is one bar of a part in ticks and
+  `ctx.meter(part)` its time signature, `(6, 8)` for example, for any part a hook was given (so `on_plan` and
+  `on_overdub` can ask for each of `plan.parts`). `ctx.part` gains the same two, `bar_ticks` and `meter`, for the
+  current part. A routine that counts bars should use them and not 1,920.
+- **Added: `Factory.part_meter`,** optional: `part_meter(part)` returns `(numerator, denominator)`. `None`, or no
+  `part_meter`, means every part is `(4, 4)`. Anything else that is not two whole numbers above 0 raises
+  `RoutineSetupError`.
 
 ## 0.8.0 (2026-12-09)
 
